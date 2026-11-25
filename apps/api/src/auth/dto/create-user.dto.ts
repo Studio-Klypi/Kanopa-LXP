@@ -5,9 +5,11 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Matches,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Language, Theme } from '@prisma/client';
+import { PASSWORD_REGEX } from '@kanopa/types';
 
 export class CreateUserDto {
   @IsString()
@@ -26,6 +28,7 @@ export class CreateUserDto {
   email: string;
 
   @IsString()
+  @Matches(new RegExp(PASSWORD_REGEX))
   @ApiProperty()
   password: string;
 

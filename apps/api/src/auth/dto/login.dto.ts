@@ -1,5 +1,12 @@
-import { IsBoolean, IsEmail, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsEmail,
+  IsOptional,
+  IsString,
+  Matches,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { PASSWORD_REGEX } from '@kanopa/types';
 
 export class LoginDto {
   @IsEmail()
@@ -7,6 +14,7 @@ export class LoginDto {
   email: string;
 
   @IsString()
+  @Matches(new RegExp(PASSWORD_REGEX))
   @ApiProperty()
   password: string;
 
