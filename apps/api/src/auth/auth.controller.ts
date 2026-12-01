@@ -1,7 +1,125 @@
-import { Controller } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
+import { CreateUserDto } from './dto/create-user.dto';
+import { ApiBadRequestResponse, ApiBody, ApiOperation } from '@nestjs/swagger';
+import { ApiResponse, App } from '@kanopa/types';
+import { AppGuard } from '../common/guards/app.guard';
+import { Throttle } from '@nestjs/throttler';
+import { VerifyUserDto } from './dto/verify-user.dto';
+import { AuthGuard } from '../common/guards/auth.guard';
+import { LoginDto } from './dto/login.dto';
+import { LogoutDto } from './dto/logout.dto';
+import { ActiveSession } from '../common/decorators/active-session.decorator';
+import type { Session } from '@prisma/client';
+import { RequestResetTokenDto } from './dto/request-reset-token.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+  @Get('me')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Get me user' })
+  me(@Req() req: Request) {
+    return new ApiResponse(req.ctx.user!);
+  }
+
+  @Post('signup')
+  @UseGuards(AppGuard.for(App.Auth))
+  @Throttle({
+    short: { limit: 1, ttl: 1_000 },
+    default: { limit: 3, ttl: 60_000 },
+  })
+  @ApiOperation({ summary: 'Create account' })
+  @ApiBody({ type: CreateUserDto })
+  async signup(@Body() body: CreateUserDto, @Req() req: Request) {
+    return this.authService.signup(body, req);
+  }
+
+  @Post('verify')
+  @UseGuards(AppGuard.for(App.Auth))
+  @Throttle({
+    short: { limit: 1, ttl: 15_000 },
+    default: { limit: 1, ttl: 86_400_000 },
+  })
+  @ApiOperation({ summary: 'Verify account' })
+  @ApiBody({ type: VerifyUserDto })
+  async verify(
+    @Body() body: VerifyUserDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.authService.verify(body, req, res);
+  }
+
+  @Post('login')
+  @UseGuards(AppGuard.for(App.Auth))
+  @Throttle({
+    short: { limit: 1, ttl: 1_000 },
+    default: { limit: 3, ttl: 60_000 },
+  })
+  @ApiOperation({ summary: 'Login' })
+  @ApiBody({ type: LoginDto })
+  @ApiBadRequestResponse({ description: 'Invalid credentials.' })
+  async login(
+    @Body() body: LoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.authService.login(body, req, res);
+  }
+
+  @Delete('logout')
+  @UseGuards(AuthGuard)
+  @Throttle({
+    short: { limit: 1, ttl: 1_000 },
+    default: { limit: 3, ttl: 60_000 },
+  })
+  @ApiOperation({ summary: 'Logout' })
+  @ApiBody({ type: LogoutDto })
+  async logout(
+    @ActiveSession() session: Session,
+    @Body() body: LogoutDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.authService.logout(session, body, res);
+  }
+
+  @Post('forgot-password')
+  @UseGuards(AppGuard.for(App.Auth))
+  @ApiOperation({ summary: 'Forgot password' })
+  @Throttle({
+    short: { limit: 1, ttl: 1_000 },
+    default: { limit: 3, ttl: 86_400_000 },
+  })
+  @ApiBody({ type: RequestResetTokenDto })
+  async forgotPassword(
+    @Body() body: RequestResetTokenDto,
+    @Req() req: Request,
+  ) {
+    return this.authService.requestResetToken(body, req);
+  }
+
+  @Post('reset-password')
+  @UseGuards(AppGuard.for(App.Auth))
+  @ApiOperation({ summary: 'Reset password' })
+  @Throttle({
+    short: { limit: 1, ttl: 1_000 },
+    default: { limit: 3, ttl: 86_400_000 },
+  })
+  @ApiBody({ type: ResetPasswordDto })
+  async resetPassword(@Body() body: ResetPasswordDto, @Req() req: Request) {
+    return this.authService.resetPassword(body, req);
+  }
 }

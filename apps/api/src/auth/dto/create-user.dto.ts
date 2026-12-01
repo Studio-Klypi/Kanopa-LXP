@@ -5,11 +5,12 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsTimeZone,
   Matches,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { Language, Theme } from '@prisma/client';
-import { PASSWORD_REGEX } from '@kanopa/types';
+import { Language } from '@prisma/client';
+import { INVITATION_CODE_REGEX } from '@kanopa/types';
 
 export class CreateUserDto {
   @IsString()
@@ -27,18 +28,19 @@ export class CreateUserDto {
   @ApiProperty()
   email: string;
 
-  @IsString()
-  @Matches(new RegExp(PASSWORD_REGEX))
-  @ApiProperty()
-  password: string;
-
   @IsOptional()
   @IsEnum(Language)
   @ApiProperty({ enum: Language, required: false })
   lang?: Language;
 
   @IsOptional()
-  @IsEnum(Theme)
-  @ApiProperty({ enum: Theme, required: false })
-  theme?: Theme;
+  @IsTimeZone()
+  @ApiProperty({ type: String, required: false })
+  timezone?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(new RegExp(INVITATION_CODE_REGEX))
+  @ApiProperty({ type: String, required: false })
+  invitationCode?: string;
 }

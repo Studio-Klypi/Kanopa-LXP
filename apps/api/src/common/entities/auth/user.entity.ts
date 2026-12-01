@@ -6,6 +6,7 @@ import {
   NotificationChannel,
   Theme,
   User,
+  UserPassword,
   UserPreference,
 } from '@prisma/client';
 
@@ -40,12 +41,26 @@ export class UserPreferenceEntity {
   }
 }
 
+export class UserContacts {
+  @ApiProperty() email: string;
+  @ApiProperty({ type: String, nullable: true }) phone: Nullable<string>;
+  @ApiProperty({ type: String, nullable: true }) linkedin: Nullable<string>;
+
+  constructor(
+    email: string,
+    phone: Nullable<string>,
+    linkedin: Nullable<string>,
+  ) {
+    this.email = email;
+    this.phone = phone;
+    this.linkedin = linkedin;
+  }
+}
+
 export class UserEntity {
   @ApiProperty() id: string;
   @ApiProperty({ type: UserName }) name: UserName;
-  @ApiProperty({ type: String, nullable: true }) phone: Nullable<string>;
-  @ApiProperty() email: string;
-  @ApiProperty({ type: String, nullable: true }) linkedin: Nullable<string>;
+  @ApiProperty({ type: UserContacts }) contacts: UserContacts;
   @ApiProperty() active: boolean;
   @ApiProperty({ type: Date, nullable: true }) emailVerifiedAt: Nullable<Date>;
   @ApiProperty() createdAt: Date;
@@ -57,12 +72,17 @@ export class UserEntity {
 
   @Exclude() firstName: string;
   @Exclude() lastName: string;
+  @Exclude() phone: Nullable<string>;
+  @Exclude() email: string;
+  @Exclude() linkedin: Nullable<string>;
   @Exclude() linkedPreferences: Nullable<UserPreference>;
+  @Exclude() linkedPassword: Nullable<UserPassword>;
 
   constructor(partial: Partial<User>) {
     Object.assign(this, partial);
 
     this.name = new UserName(this.firstName, this.lastName);
+    this.contacts = new UserContacts(this.email, this.phone, this.linkedin);
 
     if (!this.linkedPreferences)
       throw new Error('User preference not provided.');
