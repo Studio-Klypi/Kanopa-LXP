@@ -3,3 +3,9 @@ node_modules
 .env
 
 /generated/prisma
+*.tsbuildinfo
+
+# Compiled output of prisma7.config.ts (built in place by the Prisma CLI)
+/prisma7.config.js
+/prisma7.config.js.map
+/prisma7.config.d.ts
