@@ -1,9 +1,12 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
+  Param,
   Post,
+  Query,
   Req,
   Res,
   UseGuards,
@@ -11,7 +14,12 @@ import {
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { CreateUserDto } from './dto/create-user.dto';
-import { ApiBadRequestResponse, ApiBody, ApiOperation } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiOperation,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { ApiResponse, App } from '@kanopa/types';
 import { AppGuard } from '../common/guards/app.guard';
 import { Throttle } from '@nestjs/throttler';
@@ -20,7 +28,7 @@ import { AuthGuard } from '../common/guards/auth.guard';
 import { LoginDto } from './dto/login.dto';
 import { LogoutDto } from './dto/logout.dto';
 import { ActiveSession } from '../common/decorators/active-session.decorator';
-import type { Session } from '@prisma/client';
+import { type Session, VerificationPurpose } from '@prisma/client';
 import { RequestResetTokenDto } from './dto/request-reset-token.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 
@@ -121,5 +129,22 @@ export class AuthController {
   @ApiBody({ type: ResetPasswordDto })
   async resetPassword(@Body() body: ResetPasswordDto, @Req() req: Request) {
     return this.authService.resetPassword(body, req);
+  }
+
+  @Get('token/inspect/:token')
+  @UseGuards(AppGuard.for(App.Auth))
+  @ApiOperation({ summary: 'Inspect token' })
+  @ApiQuery({ name: 'p', enum: VerificationPurpose, required: false })
+  @Throttle({
+    short: { limit: 3, ttl: 1_000 },
+    default: { limit: 5, ttl: 60_000 },
+  })
+  async inspectToken(
+    @Param('token') token: string,
+    @Query('p') purpose?: VerificationPurpose,
+  ) {
+    if (purpose && !Object.values(VerificationPurpose).includes(purpose))
+      throw new BadRequestException('Invalid purpose.');
+    return this.authService.inspectToken(token, purpose);
   }
 }

@@ -1,5 +1,7 @@
 import {
   BadRequestException,
+  ConflictException,
+  GoneException,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -71,7 +73,7 @@ export class VerificationTokenService {
     }
   }
 
-  async validate(input: string, purpose: VerificationPurpose) {
+  async validate(input: string, purpose?: VerificationPurpose) {
     const split = input.split('.');
     if (split.length < 3) throw new BadRequestException('Invalid token.');
     const [userId, tokenId, token] = split;
@@ -81,20 +83,22 @@ export class VerificationTokenService {
         id: tokenId,
         userId,
         purpose,
-        usedAt: null,
+      },
+      include: {
+        relUser: true,
       },
     });
-    if (
-      !dbToken ||
-      DateUtils.isAfter(new Date(), dbToken.expiresAt) ||
-      !(await CryptoUtils.compare(token, dbToken.tokenHash))
-    )
+    if (!dbToken || !(await CryptoUtils.compare(token, dbToken.tokenHash)))
       throw new NotFoundException('Token not found.');
+    if (DateUtils.isAfter(new Date(), dbToken.expiresAt))
+      throw new GoneException('Token expired.');
+    if (dbToken.usedAt) throw new ConflictException('Token already used.');
 
     return {
       id: dbToken.id,
       userId: dbToken.userId,
       purpose: dbToken.purpose,
+      record: dbToken,
     };
   }
 

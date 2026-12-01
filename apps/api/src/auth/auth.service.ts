@@ -1,8 +1,11 @@
 import {
   BadRequestException,
+  ConflictException,
+  GoneException,
   Injectable,
   InternalServerErrorException,
   Logger,
+  NotFoundException,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { DatabaseService } from '../common/database/database.service';
@@ -391,6 +394,50 @@ export class AuthService {
       this.logger.error(e);
       throw new InternalServerErrorException(
         'Unable to reset password. (internal error)',
+      );
+    }
+  }
+
+  async inspectToken(input: string, purpose?: VerificationPurpose) {
+    if (!purpose) throw new BadRequestException('Purpose should be provided.');
+
+    try {
+      const { record } = await this.tokenService.validate(input, purpose);
+      if (purpose && record.purpose !== purpose)
+        return {
+          valid: false,
+          reason: 'invalid',
+        };
+
+      return {
+        valid: true,
+        purpose: record.purpose,
+        email: record.newEmail || record.relUser.email,
+        ...(record.purpose === VerificationPurpose.signup && {
+          firstName: record.relUser.firstName,
+          lastName: record.relUser.lastName,
+        }),
+      };
+    } catch (e) {
+      if (e instanceof BadRequestException || e instanceof NotFoundException)
+        return {
+          valid: false,
+          reason: 'invalid',
+        };
+      if (e instanceof GoneException)
+        return {
+          valid: false,
+          reason: 'expired',
+        };
+      if (e instanceof ConflictException)
+        return {
+          valid: false,
+          reason: 'used',
+        };
+
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to inspect. (internal error)',
       );
     }
   }
