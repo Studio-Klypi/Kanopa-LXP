@@ -1,10 +1,14 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
 import { DatabaseModule } from './common/database/database.module';
 import { ServicesModule } from './common/services/services.module';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ScheduleModule } from '@nestjs/schedule';
+import { InjectContextMiddleware } from './common/middleware/inject-context.middleware';
 
 @Module({
   imports: [
@@ -12,8 +16,17 @@ import { ServicesModule } from './common/services/services.module';
     AuthModule,
     DatabaseModule,
     ServicesModule,
+    ThrottlerModule.forRoot([
+      { name: 'short', limit: 10, ttl: 1000 },
+      { name: 'default', limit: 100, ttl: 60_000 },
+    ]),
+    ScheduleModule.forRoot(),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(InjectContextMiddleware).forRoutes('*');
+  }
+}
