@@ -12,6 +12,10 @@ export default defineNuxtConfig({
       website: {
         ur: '',
       },
+      apps: {
+        learner: '',
+        admin: '',
+      },
     },
   },
   compatibilityDate: '2025-07-15',
