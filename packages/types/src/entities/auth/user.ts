@@ -36,12 +36,16 @@ export interface UserName {
   initials: string;
 }
 
+export interface UserContacts {
+  email: string;
+  phone: Nullable<string>;
+  linkedin: Nullable<string>;
+}
+
 export interface User {
   id: string;
   name: UserName;
-  phone: Nullable<string>;
-  email: string;
-  linkedin: Nullable<string>;
+  contacts: UserContacts;
   active: boolean;
   emailVerifiedAt: Nullable<Date>;
   createdAt: Date;

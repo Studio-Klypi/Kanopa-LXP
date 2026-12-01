@@ -1,4 +1,5 @@
 export * from './constants/regex.js';
+export * from './constants/time.js';
 
 export * from './objects/api.js';
 export * from './objects/object.js';
@@ -7,6 +8,8 @@ export * from './utilities/crypto.js';
 export * from './utilities/list.js';
 export * from './utilities/number.js';
 export * from './utilities/string.js';
+export * from './utilities/app.js';
+export * from './utilities/date.js';
 
 export * from './entities/auth/user.js';
 export * from './entities/auth/device.js';
