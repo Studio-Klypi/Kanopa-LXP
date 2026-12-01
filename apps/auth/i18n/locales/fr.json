@@ -17,7 +17,19 @@
       "label": "Mot de passe",
       "placeholder": "· · · · · · · · · · · · · ·",
       "forgot": "Mot de passe oublié ?",
-      "description": "12 caractères minimum"
+      "criteria": [
+        "10 caractères minimum",
+        "au moins 1 lettre minuscule",
+        "au moins 1 lettre majuscule",
+        "au moins 1 nombre",
+        "au moins 1 caractère spécial"
+      ],
+      "levels": [
+        "Trop faible",
+        "Sécurisé",
+        "Fort",
+        "Très fort"
+      ]
     },
     "keep-session": "Rester connecter",
     "accept-terms": [
@@ -48,7 +60,61 @@
     "subtitle": "Créer un compte",
     "precision": ["Vous avez déjà un compte ? {link}", "Se connecter"],
     "action": "Créer mon compte",
-    "mail-sent": "Un e-mail de confirmation vous sera envoyé."
+    "mail-sent": "Un e-mail de confirmation vous sera envoyé.",
+    "success": {
+      "title": "Consultez votre boîte mail",
+      "description": "Si {email} peut recevoir un lien, il vient de partir. Ouvrez-le pour choisir votre mot de passe et finaliser votre inscription.",
+      "list": [
+        "Le lien est valable 1 heure et ne sert qu'une fois.",
+        "Vous pouvez l'ouvrir sur un autre appareil, votre téléphone par exemple.",
+        "Rien reçu ? Vérifiez les indésirables."
+      ],
+      "resend": "Renvoyer le lien",
+      "change-email": "Modifier l'email",
+      "new-send-in": "Nouvel envoi possible dans 1 seconde. | Nouvel envoi possible dans {value} secondes."
+    }
+  },
+  "finalize": {
+    "title": "Bienvenue sur Kanopa.",
+    "description": "Votre adresse est confirmée : il ne reste qu’à choisir votre mot de passe.",
+    "subtitle": "Finaliser mon inscription",
+    "precision": "Compte {email} · adresse vérifiée par ce lien",
+    "name-description": "Saisi à l'inscription : corrigez-les si besoin",
+    "action": "Créer mon compte",
+    "success": {
+      "title": "Compte créé",
+      "description": "Vous êtes connecté. Vous pouvez rejoindre une formation ou créer votre organisation.",
+      "action": {
+        "primary": "Accéder à mon espace",
+        "secondary": "Créer mon organisation"
+      }
+    },
+    "error": {
+      "expired": {
+        "title": "Lien expiré",
+        "description": "Ce lien a expiré ou a déjà été utilisé. Si vous avez déjà créé votre mot de passe, connectez-vous ; sinon, recommencez l'inscription avec la même adresse.",
+        "action": {
+          "primary": "Recevoir un nouveau lien",
+          "secondary": "Retour à la connexion"
+        }
+      },
+      "used": {
+        "title": "Lien expiré",
+        "description": "Ce lien a expiré ou a déjà été utilisé. Si vous avez déjà créé votre mot de passe, connectez-vous ; sinon, recommencez l'inscription avec la même adresse.",
+        "action": {
+          "primary": "Recevoir un nouveau lien",
+          "secondary": "Retour à la connexion"
+        }
+      },
+      "internal": {
+        "title": "Oups...",
+        "description": "Nous rencontrons des difficultés à vérifier la validité de votre lien. Rafraîchissez la page ou réessayez ultérieurement.",
+        "action": {
+          "primary": "Recevoir un nouveau lien",
+          "secondary": "Retour à la connexion"
+        }
+      }
+    }
   },
   "forgot-password": {
     "title": "Pas de panique.",

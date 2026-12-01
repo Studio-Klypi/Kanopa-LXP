@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LoaderCircle } from '@lucide/vue';
+import { MailCheck } from '@lucide/vue';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import { registerSchema } from '~/types/forms/register.form.ts';
@@ -27,24 +27,36 @@ const { loading } = storeToRefs(store);
 
 const invitationCode = useRoute().query.ic as string | undefined;
 
+const success = ref<boolean>(false);
+const canResend = ref<boolean>(false);
+
+const { remaining, start } = useCountdown(() => {
+  canResend.value = true;
+});
+watch(success, (value) => {
+  if (!value) return;
+  start();
+});
+
 const form = useForm({
   validationSchema: toTypedSchema(registerSchema),
   initialValues: {
     invitationCode,
   },
+  keepValuesOnUnmount: true,
 });
 const submit = form.handleSubmit(async (values) => {
-  await store.register(values);
+  success.value = await store.register(values);
 });
 </script>
 
 <template>
   <UiPage
     name="register"
-    class="grid grid-cols-2"
+    class="grid grid-cols-1 items-start @xl/layout:items-stretch @xl/layout:grid-cols-2"
   >
     <section
-      class="bg-primary text-primary-foreground grid grid-rows-3 p-8 relative overflow-hidden isolate"
+      class="bg-primary text-primary-foreground flex flex-col gap-16 @xl/layout:grid @xl/layout:grid-rows-3 p-8 relative overflow-hidden isolate"
     >
       <div
         class="absolute bottom-0 right-0 w-3/4 -z-1 aspect-square translate-x-1/4 translate-y-1/3"
@@ -87,7 +99,70 @@ const submit = form.handleSubmit(async (values) => {
     </section>
 
     <section class="flex flex-col justify-center py-8">
-      <UiContainer class="max-w-sm flex flex-col gap-8">
+      <UiContainer
+        v-if="success"
+        class="max-w-sm flex flex-col gap-8"
+      >
+        <header class="grid auto-rows-min gap-2">
+          <div
+            class="mb-4 size-12 grid place-items-center bg-primary/20 text-primary rounded-full"
+          >
+            <MailCheck />
+          </div>
+
+          <h2 class="text-3xl font-semibold">
+            {{ $t("register.success.title") }}
+          </h2>
+          <i18n-t
+            tag="p"
+            keypath="register.success.description"
+          >
+            <template #email>
+              <strong>{{ form.values.email }}</strong>
+            </template>
+          </i18n-t>
+        </header>
+
+        <main>
+          <ul class="pl-4 list-disc">
+            <li
+              v-for="i in 3"
+              :key="i"
+            >
+              {{ $t(`register.success.list[${i - 1}]`) }}
+            </li>
+          </ul>
+        </main>
+
+        <footer class="flex flex-col gap-2">
+          <UiButton
+            v-if="false"
+            :disabled="!canResend"
+          >
+            {{ $t("register.success.resend") }}
+          </UiButton>
+          <UiButton
+            variant="link"
+            @click="() => (success = false)"
+          >
+            {{ $t("register.success.change-email") }}
+          </UiButton>
+          <p
+            class="text-center text-sm text-muted-foreground"
+            :class="{ 'opacity-0': canResend }"
+          >
+            {{
+              $t("register.success.new-send-in", remaining, {
+                named: { value: remaining },
+              })
+            }}
+          </p>
+        </footer>
+      </UiContainer>
+      <UiContainer
+        v-else
+        class="max-w-sm flex flex-col gap-8"
+      >
         <header class="flex flex-col">
           <UiSelect
             :model-value="locale"
@@ -182,25 +257,6 @@ const submit = form.handleSubmit(async (values) => {
 
           <UiFormField
             v-slot="{ componentField }"
-            name="password"
-          >
-            <UiFormItem>
-              <UiFormLabel>{{ $t("fields.password.label") }}</UiFormLabel>
-              <UiFormControl>
-                <UiInput
-                  type="password"
-                  v-bind="componentField"
-                  :placeholder="$t('fields.password.placeholder')"
-                />
-              </UiFormControl>
-              <UiFormDescription class="text-xs">
-                {{ $t("fields.password.description") }}
-              </UiFormDescription>
-            </UiFormItem>
-          </UiFormField>
-
-          <UiFormField
-            v-slot="{ componentField }"
             name="invitationCode"
           >
             <UiFormItem>
@@ -255,12 +311,9 @@ const submit = form.handleSubmit(async (values) => {
           </UiFormField>
 
           <footer class="flex flex-col gap-6">
-            <UiButton :disabled="loading.register">
+            <UiButton :disabled="!form.meta.value.valid || loading.register">
               {{ $t("register.action") }}
-              <LoaderCircle
-                v-if="loading.register"
-                class="animate-spin"
-              />
+              <UiSpinner v-if="loading.register" />
             </UiButton>
             <p class="text-muted-foreground text-sm text-center">
               {{ $t("register.mail-sent") }}

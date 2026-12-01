@@ -5,6 +5,7 @@ export interface AuthState {
     login: boolean;
     forgotPassword: boolean;
     resetPassword: boolean;
+    finalize: boolean;
   };
 }
 export const initialState: AuthState = {
@@ -14,5 +15,6 @@ export const initialState: AuthState = {
     login: false,
     forgotPassword: false,
     resetPassword: false,
+    finalize: false,
   },
 };
