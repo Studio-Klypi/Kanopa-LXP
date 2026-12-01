@@ -232,7 +232,7 @@ describe('AuthService', () => {
         template: 'account-already-exists',
         context: {
           firstName: 'Loïc',
-          loginUrl: 'https://kanopa.app/login',
+          loginUrl: 'https://kanopa.app/login?email=user@example.com',
         },
       });
       expect(db.user.update).not.toHaveBeenCalled();
