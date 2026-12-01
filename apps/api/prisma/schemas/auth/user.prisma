@@ -22,7 +22,7 @@ model User {
   firstName       String
   lastName        String
   phone           String?
-  email           String    @unique @db.Citext
+  email           String    @db.Citext
   linkedin        String?
   active          Boolean   @default(true)
   emailVerifiedAt DateTime? @db.Timestamptz(3)
@@ -37,6 +37,7 @@ model User {
   linkedVerificationTokens VerificationToken[]
   linkedLogs               Log[]
 
+  @@unique([email, deletedAt])
   @@map("users")
 }
 

@@ -2,6 +2,7 @@ enum VerificationPurpose {
   passwordReset
   emailVerification
   emailChange
+  signup
 }
 
 model VerificationToken {
