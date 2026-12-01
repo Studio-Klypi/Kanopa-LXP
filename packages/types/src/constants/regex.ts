@@ -1,4 +1,4 @@
 export const PASSWORD_REGEX =
-  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,32}$/;
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{10,32}$/;
 
 export const INVITATION_CODE_REGEX = /^[A-Z]{3}-[A-Z]{3}$/;

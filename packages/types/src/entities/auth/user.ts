@@ -1,18 +1,18 @@
 import { List, Nullable } from "../../objects/object.js";
 
-enum Language {
+export enum Language {
   French = "fr",
   English = "en",
   German = "de",
   Spanish = "en",
   Japanese = "ja",
 }
-enum Theme {
+export enum Theme {
   System = "system",
   Light = "light",
   Dark = "dark",
 }
-enum NotificationChannel {
+export enum NotificationChannel {
   Push = "push",
   Email = "email",
 }
