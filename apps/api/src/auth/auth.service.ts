@@ -63,9 +63,6 @@ export class AuthService {
     return StringUtils.replace(
       this.config.get<string>('VERIFY_ACCOUNT_URL_TEMPLATE')!,
       {
-        firstName: user.firstName,
-        lastName: user.lastName,
-        email: user.email,
         token,
       },
     );
@@ -80,9 +77,6 @@ export class AuthService {
     return StringUtils.replace(
       this.config.get<string>('RESET_PASSWORD_URL_TEMPLATE')!,
       {
-        firstName: user.firstName,
-        lastName: user.lastName,
-        email: user.email,
         token,
       },
     );
@@ -323,6 +317,8 @@ export class AuthService {
     if (!user) return;
 
     try {
+      await this.tokenService.clear(user.id, VerificationPurpose.passwordReset);
+
       const resetUrl = await this.generateResetPasswordUrl(user, req.ip);
       const deviceInfo = await this.deviceService.describe(
         req,
@@ -347,7 +343,7 @@ export class AuthService {
     }
   }
 
-  async resetPassword(dto: ResetPasswordDto, req: Request) {
+  async resetPassword(dto: ResetPasswordDto, req: Request, res: Response) {
     const token = await this.tokenService.validate(
       dto.token,
       VerificationPurpose.passwordReset,
@@ -370,6 +366,8 @@ export class AuthService {
         },
       });
       await this.tokenService.consume(token.id, token.userId, token.purpose);
+
+      if (dto.logout) await this.sessionService.revokeForUser(user.id, res);
 
       const deviceInfo = await this.deviceService.describe(
         req,

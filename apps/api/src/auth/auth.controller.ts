@@ -127,8 +127,12 @@ export class AuthController {
     default: { limit: 3, ttl: 86_400_000 },
   })
   @ApiBody({ type: ResetPasswordDto })
-  async resetPassword(@Body() body: ResetPasswordDto, @Req() req: Request) {
-    return this.authService.resetPassword(body, req);
+  async resetPassword(
+    @Body() body: ResetPasswordDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.authService.resetPassword(body, req, res);
   }
 
   @Get('token/inspect/:token')
