@@ -193,19 +193,21 @@ const submit = form.handleSubmit(async (values) => {
                 class="animate-spin"
               />
             </UiButton>
-            <div
-              class="flex items-center gap-4 text-sm text-muted-foreground lowercase"
-            >
-              <UiSeparator class="flex-1" />
-              <p>{{ $t("common.labels.or") }}</p>
-              <UiSeparator class="flex-1" />
-            </div>
-            <UiButton
-              variant="outline"
-              type="button"
-            >
-              {{ $t("login.other-way") }}
-            </UiButton>
+            <template v-if="false">
+              <div
+                class="flex items-center gap-4 text-sm text-muted-foreground lowercase"
+              >
+                <UiSeparator class="flex-1" />
+                <p>{{ $t("common.labels.or") }}</p>
+                <UiSeparator class="flex-1" />
+              </div>
+              <UiButton
+                variant="outline"
+                type="button"
+              >
+                {{ $t("login.other-way") }}
+              </UiButton>
+            </template>
             <i18n-t
               tag="p"
               keypath="login.register[0]"

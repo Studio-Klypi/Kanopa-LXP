@@ -50,9 +50,26 @@ export const useAuth = defineStore('auth', {
       if (this.loading.login) return;
       this.loading.login = true;
 
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      console.log('[Login] Payload received', payload);
-      this.loading.login = false;
+      try {
+        const response = await $fetch<ApiResponse<User>>(
+          `${this.apiUrl}/auth/login`,
+          {
+            method: 'POST',
+            ...useApiOptions({
+              body: {
+                ...payload,
+              },
+            }),
+          },
+        );
+        this.user = response.data;
+      }
+      catch (e) {
+        console.error(e);
+      }
+      finally {
+        this.loading.login = false;
+      }
     },
 
     async finalizeAccount(token: string, payload: CreatePasswordPayload) {
