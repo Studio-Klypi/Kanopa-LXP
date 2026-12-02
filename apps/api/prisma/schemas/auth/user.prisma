@@ -36,6 +36,7 @@ model User {
   linkedDevices            Device[]
   linkedVerificationTokens VerificationToken[]
   linkedLogs               Log[]
+  linkedMemberships        OrganizationMembership[]
 
   @@unique([email, deletedAt])
   @@map("users")

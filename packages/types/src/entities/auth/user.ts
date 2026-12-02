@@ -1,4 +1,5 @@
 import { List, Nullable } from "../../objects/object.js";
+import { UserOrganization } from "../organization/organization.js";
 
 export enum Language {
   French = "fr",
@@ -53,4 +54,5 @@ export interface User {
   deletedAt: Nullable<Date>;
 
   preferences: UserPreference;
+  organizations: List<UserOrganization>;
 }

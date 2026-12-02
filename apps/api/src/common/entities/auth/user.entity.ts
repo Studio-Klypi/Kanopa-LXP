@@ -4,11 +4,13 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
   Language,
   NotificationChannel,
+  Prisma,
   Theme,
   User,
   UserPassword,
   UserPreference,
 } from '@prisma/client';
+import { UserOrganizationEntity } from '../organization/organization.entity';
 
 export class UserName {
   @ApiProperty() first: string;
@@ -69,6 +71,8 @@ export class UserEntity {
 
   @ApiProperty({ type: UserPreferenceEntity })
   preferences: UserPreferenceEntity;
+  @ApiProperty({ type: UserOrganizationEntity, isArray: true })
+  organizations: List<UserOrganizationEntity>;
 
   @Exclude() firstName: string;
   @Exclude() lastName: string;
@@ -77,6 +81,13 @@ export class UserEntity {
   @Exclude() linkedin: Nullable<string>;
   @Exclude() linkedPreferences: Nullable<UserPreference>;
   @Exclude() linkedPassword: Nullable<UserPassword>;
+  @Exclude() linkedMemberships?: List<
+    Prisma.OrganizationMembershipGetPayload<{
+      include: {
+        relOrganization: true;
+      };
+    }>
+  >;
 
   constructor(partial: Partial<User>) {
     Object.assign(this, partial);
@@ -87,5 +98,7 @@ export class UserEntity {
     if (!this.linkedPreferences)
       throw new Error('User preference not provided.');
     this.preferences = new UserPreferenceEntity(this.linkedPreferences);
+    this.organizations =
+      this.linkedMemberships?.map((o) => new UserOrganizationEntity(o)) ?? [];
   }
 }

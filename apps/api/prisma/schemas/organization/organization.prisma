@@ -1,0 +1,68 @@
+enum OrganizationType {
+  learningProvider
+  company
+  freelance
+}
+enum OrganizationStatus {
+  active
+  suspended
+  readOnly
+  deleted
+}
+enum OrganizationRole {
+  admin
+  creator
+  trainer
+  support_1
+  support_2
+  analyst
+  learner
+}
+enum OrganizationMembershipStatus {
+  active
+  suspended
+  left
+}
+
+model Organization {
+  id                        String             @id @default(cuid())
+  planId                    String
+  status                    OrganizationStatus @default(active)
+  alias                     String             @db.Citext @unique
+  name                      String
+  accentColor               String             @default("#1159a2")
+  logoKey                   String?
+  legalName                 String?
+  registrationNumber        String?
+  activityDeclarationNumber String?
+  country                   String             @db.Char(2)
+  qualiopiCertified         Boolean            @default(false)
+  type                      OrganizationType
+  createdAt                 DateTime           @db.Timestamptz(3) @default(now())
+  updatedAt                 DateTime           @db.Timestamptz(3) @updatedAt
+  deletedAt                 DateTime?          @db.Timestamptz(3)
+
+  relPlan Plan @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  linkedEntitlementsOverride OrganizationEntitlementOverride[]
+  linkedMemberships          OrganizationMembership[]
+
+  @@map("organizations")
+}
+
+model OrganizationMembership {
+  organizationId String
+  userId         String
+  status         OrganizationMembershipStatus @default(active)
+  role           OrganizationRole             @default(learner)
+  createdAt      DateTime                     @db.Timestamptz(3) @default(now())
+  updatedAt      DateTime                     @db.Timestamptz(3) @updatedAt
+  endedAt        DateTime?                    @db.Timestamptz(3)
+
+  relUser         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  relOrganization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@id([organizationId, userId], name: "id")
+  @@index([organizationId, role])
+  @@map("organization_memberships")
+}
