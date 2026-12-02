@@ -9,6 +9,8 @@ import { ServicesModule } from './common/services/services.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ScheduleModule } from '@nestjs/schedule';
 import { InjectContextMiddleware } from './common/middleware/inject-context.middleware';
+import { BillingModule } from './billing/billing.module';
+import { OrganizationsModule } from './organizations/organizations.module';
 
 @Module({
   imports: [
@@ -21,6 +23,8 @@ import { InjectContextMiddleware } from './common/middleware/inject-context.midd
       { name: 'default', limit: 100, ttl: 60_000 },
     ]),
     ScheduleModule.forRoot(),
+    BillingModule,
+    OrganizationsModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
