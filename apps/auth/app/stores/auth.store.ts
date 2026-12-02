@@ -16,7 +16,21 @@ export const useAuth = defineStore('auth', {
     isLoggedIn: state => !!state.user,
   },
   actions: {
-    async recover() {},
+    async recover() {
+      try {
+        const response = await $fetch<ApiResponse<User>>(
+          `${this.apiUrl}/auth/me`,
+          {
+            ...useApiOptions(),
+          },
+        );
+
+        this.user = response.data;
+      }
+      catch (e) {
+        console.error(e);
+      }
+    },
 
     async register(payload: RegisterPayload): Promise<boolean> {
       if (this.loading.register) return false;
@@ -102,21 +116,58 @@ export const useAuth = defineStore('auth', {
       return state;
     },
 
-    async forgotPassword(payload: ForgotPasswordPayload) {
-      if (this.loading.forgotPassword) return;
+    async forgotPassword(payload: ForgotPasswordPayload): Promise<boolean> {
+      if (this.loading.forgotPassword) return false;
       this.loading.forgotPassword = true;
+      let state = true;
 
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      console.log('[ForgotPassword] Payload received', payload);
-      this.loading.forgotPassword = false;
+      try {
+        await $fetch(`${this.apiUrl}/auth/forgot-password`, {
+          method: 'POST',
+          ...useApiOptions({
+            body: {
+              ...payload,
+            },
+          }),
+        });
+      }
+      catch (e) {
+        console.error(e);
+        state = false;
+      }
+      finally {
+        this.loading.forgotPassword = false;
+      }
+
+      return state;
     },
-    async resetPassword(payload: ResetPasswordPayload) {
-      if (this.loading.resetPassword) return;
+    async resetPassword(
+      token: string,
+      payload: ResetPasswordPayload,
+    ): Promise<boolean> {
+      if (this.loading.resetPassword) return false;
       this.loading.resetPassword = true;
+      let state = true;
 
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      console.log('[ResetPassword] Payload received', payload);
-      this.loading.resetPassword = false;
+      try {
+        await $fetch(`${this.apiUrl}/auth/reset-password`, {
+          method: 'POST',
+          ...useApiOptions({
+            body: {
+              token,
+              password: payload.new,
+              logout: payload.logout,
+            },
+          }),
+        });
+      }
+      catch {
+        state = false;
+      }
+      finally {
+        this.loading.resetPassword = false;
+      }
+      return state;
     },
   },
 });

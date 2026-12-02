@@ -1,3 +1,10 @@
-export default defineNuxtRouteMiddleware(() => {
-  console.log('Need to be authenticated to access this page or need not to be authenticated to authenticate.');
+const NEED_AUTHENTICATION = ['/organization', '/verify'];
+const NEED_LOGOUT = ['/login', '/register', '/password', '/finalize'];
+
+export default defineNuxtRouteMiddleware((to) => {
+  const store = useAuth();
+  const { user } = storeToRefs(store);
+
+  if (NEED_AUTHENTICATION.some(p => to.path.startsWith(p)) && !user.value) return navigateTo('/login');
+  if (NEED_LOGOUT.some(p => to.path.startsWith(p)) && user.value) return navigateTo('/organization/new');
 });

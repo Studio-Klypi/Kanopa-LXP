@@ -7,15 +7,15 @@ interface Options {
   signal?: AbortSignal;
 }
 
-export default function useApiOptions(options: Options) {
+export default function useApiOptions(options?: Options) {
   return {
     credentials: 'include' as RequestCredentials,
     headers: {
-      ...(options.headers || {}),
+      ...(options?.headers || {}),
       'x-app': App.Auth,
     },
-    ...(options.query && { query: options.query }),
-    ...(options.body && { body: options.body }),
-    ...(options.signal && { signal: options.signal }),
+    ...(options?.query && { query: options.query }),
+    ...(options?.body && { body: options.body }),
+    ...(options?.signal && { signal: options.signal }),
   };
 }

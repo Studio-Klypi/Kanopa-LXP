@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LoaderCircle } from '@lucide/vue';
+import { Clock, LoaderCircle, MailCheck, X } from '@lucide/vue';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import { resetPasswordSchema } from '~/types/forms/reset-password.form.ts';
@@ -25,7 +25,14 @@ const initials = computed(() => {
 const store = useAuth();
 const { loading } = storeToRefs(store);
 
-const email = useRoute().query.e as string | undefined;
+const { t: token } = useRoute().query as Record<string, string | undefined>;
+const {
+  loading: recoveringToken,
+  record,
+  error,
+} = useResetTokenInspection(token);
+
+const success = ref<boolean>(false);
 
 const form = useForm({
   validationSchema: toTypedSchema(resetPasswordSchema),
@@ -34,7 +41,7 @@ const form = useForm({
   },
 });
 const submit = form.handleSubmit(async (values) => {
-  await store.resetPassword(values);
+  success.value = await store.resetPassword(token!, values);
 });
 </script>
 
@@ -87,7 +94,80 @@ const submit = form.handleSubmit(async (values) => {
     </section>
 
     <section class="flex flex-col justify-center">
-      <UiContainer class="max-w-sm flex flex-col gap-8">
+      <UiContainer
+        v-if="recoveringToken"
+        class="max-w-sm flex flex-col items-center gap-8"
+      >
+        <UiSpinner />
+      </UiContainer>
+      <UiContainer
+        v-else-if="error"
+        class="max-w-sm flex flex-col gap-8"
+      >
+        <header class="grid auto-rows-min gap-2">
+          <div
+            class="mb-4 size-12 grid place-items-center bg-destructive/20 text-destructive rounded-full"
+          >
+            <Clock v-if="['used', 'expired'].includes(error)" />
+            <X v-else />
+          </div>
+
+          <h2 class="text-3xl font-semibold">
+            {{ $t(`reset-password.error.${error}.title`) }}
+          </h2>
+          <p>{{ $t(`reset-password.error.${error}.description`) }}</p>
+        </header>
+
+        <footer class="flex flex-col gap-2">
+          <UiButton v-if="false">
+            {{ $t(`reset-password.error.${error}.action.primary`) }}
+          </UiButton>
+          <UiButton
+            variant="link"
+            as-child
+          >
+            <NuxtLink to="/login">
+              {{ $t(`reset-password.error.${error}.action.secondary`) }}
+            </NuxtLink>
+          </UiButton>
+        </footer>
+      </UiContainer>
+      <UiContainer
+        v-else-if="success && record"
+        class="max-w-sm flex flex-col gap-8"
+      >
+        <header class="grid auto-rows-min gap-2">
+          <div
+            class="mb-4 size-12 grid place-items-center bg-primary/20 text-primary rounded-full"
+          >
+            <MailCheck />
+          </div>
+
+          <h2 class="text-3xl font-semibold">
+            {{ $t("reset-password.success.title") }}
+          </h2>
+          <p>{{ $t("reset-password.success.description") }}</p>
+        </header>
+
+        <footer class="flex flex-col gap-2">
+          <UiButton as-child>
+            <NuxtLink
+              :to="{
+                path: '/login',
+                query: {
+                  e: record.email,
+                },
+              }"
+            >
+              {{ $t("reset-password.success.action") }}
+            </NuxtLink>
+          </UiButton>
+        </footer>
+      </UiContainer>
+      <UiContainer
+        v-else-if="record"
+        class="max-w-sm flex flex-col gap-8"
+      >
         <header class="flex flex-col">
           <UiSelect
             :model-value="locale"
@@ -116,7 +196,7 @@ const submit = form.handleSubmit(async (values) => {
             keypath="reset-password.precision"
           >
             <template #email>
-              <strong class="font-semibold">{{ email }}</strong>
+              <strong class="font-semibold">{{ record.email }}</strong>
             </template>
           </i18n-t>
         </header>

@@ -22,11 +22,16 @@ const initials = computed(() => {
   return parts ? `${parts[0]![0]}${parts[1]![0]}` : 'KA';
 });
 
+const { e: email } = useRoute().query as Record<string, string | undefined>;
+
 const store = useAuth();
 const { loading } = storeToRefs(store);
 
 const form = useForm({
   validationSchema: toTypedSchema(loginSchema),
+  initialValues: {
+    email,
+  },
 });
 const submit = form.handleSubmit(async (values) => {
   await store.login(values);
@@ -148,9 +153,9 @@ const submit = form.handleSubmit(async (values) => {
                 <UiFormLabel>{{ $t("fields.password.label") }}</UiFormLabel>
                 <NuxtLink
                   :to="{
-                    path: 'forgot-password',
+                    path: 'password/forgot',
                     query: {
-                      email: form.values.email,
+                      e: form.values.email,
                     },
                   }"
                   class="text-sm text-primary underline-offset-4 hover:underline"

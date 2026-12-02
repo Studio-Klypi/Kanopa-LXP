@@ -122,7 +122,12 @@
     "subtitle": "Mot de passe oublié",
     "precision": "Saisissez l'e-mail de votre compte Kanopa.",
     "action": "Envoyer le lien",
-    "back-to-login": "Retour à la connexion"
+    "back-to-login": "Retour à la connexion",
+    "success": {
+      "title": "Lien envoyé",
+      "description": "Si {email} peut recevoir un lien, il vient de partir. Consultez votre boîte mail pour réinitialiser votre mot de passe.",
+      "action": "Retour à la connexion"
+    }
   },
   "reset-password": {
     "title": "Un nouveau départ.",
@@ -134,7 +139,38 @@
       "confirm-password": "Confirmer le mot de passe",
       "logout": "Déconnecter tous mes autres appareils"
     },
-    "action": "Enregistrer le mot de passe"
+    "action": "Enregistrer le mot de passe",
+    "success": {
+      "title": "Mot de passe modifié",
+      "description": "Vous pouvez maintenant vous connecter. Un e-mail de confirmation vous a été envoyé.",
+      "action": "Se connecter"
+    },
+    "error": {
+      "expired": {
+        "title": "Lien expiré",
+        "description": "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.",
+        "action": {
+          "primary": "Recevoir un nouveau lien",
+          "secondary": "Retour à la connexion"
+        }
+      },
+      "used": {
+        "title": "Lien expiré",
+        "description": "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.",
+        "action": {
+          "primary": "Recevoir un nouveau lien",
+          "secondary": "Retour à la connexion"
+        }
+      },
+      "internal": {
+        "title": "Oups...",
+        "description": "Nous rencontrons des difficultés à vérifier la validité de votre lien. Rafraîchissez la page ou réessayez ultérieurement.",
+        "action": {
+          "primary": "Recevoir un nouveau lien",
+          "secondary": "Retour à la connexion"
+        }
+      }
+    }
   },
 
   "organization": {

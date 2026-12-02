@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LoaderCircle } from '@lucide/vue';
+import { LoaderCircle, MailCheck } from '@lucide/vue';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import { forgotPasswordSchema } from '~/types/forms/forgot-password.form.ts';
@@ -25,16 +25,19 @@ const initials = computed(() => {
 const store = useAuth();
 const { loading } = storeToRefs(store);
 
-const email = useRoute().query.email as string | undefined;
+const email = useRoute().query.e as string | undefined;
+
+const success = ref<boolean>(false);
 
 const form = useForm({
   validationSchema: toTypedSchema(forgotPasswordSchema),
   initialValues: {
     email,
   },
+  keepValuesOnUnmount: true,
 });
 const submit = form.handleSubmit(async (values) => {
-  await store.forgotPassword(values);
+  success.value = await store.forgotPassword(values);
 });
 </script>
 
@@ -87,7 +90,49 @@ const submit = form.handleSubmit(async (values) => {
     </section>
 
     <section class="flex flex-col justify-center">
-      <UiContainer class="max-w-sm flex flex-col gap-8">
+      <UiContainer
+        v-if="success"
+        class="max-w-sm flex flex-col gap-8"
+      >
+        <header class="grid auto-rows-min gap-2">
+          <div
+            class="mb-4 size-12 grid place-items-center bg-primary/20 text-primary rounded-full"
+          >
+            <MailCheck />
+          </div>
+
+          <h2 class="text-3xl font-semibold">
+            {{ $t("forgot-password.success.title") }}
+          </h2>
+          <i18n-t
+            tag="p"
+            keypath="forgot-password.success.description"
+          >
+            <template #email>
+              <strong>{{ form.values.email }}</strong>
+            </template>
+          </i18n-t>
+        </header>
+
+        <footer class="flex flex-col gap-2">
+          <UiButton as-child>
+            <NuxtLink
+              :to="{
+                path: '/login',
+                query: {
+                  e: form.values.email,
+                },
+              }"
+            >
+              {{ $t("forgot-password.success.action") }}
+            </NuxtLink>
+          </UiButton>
+        </footer>
+      </UiContainer>
+      <UiContainer
+        v-else
+        class="max-w-sm flex flex-col gap-8"
+      >
         <header class="flex flex-col">
           <UiSelect
             :model-value="locale"
@@ -111,7 +156,7 @@ const submit = form.handleSubmit(async (values) => {
           <h2 class="text-3xl font-semibold">
             {{ $t("forgot-password.subtitle") }}
           </h2>
-          <p>{{ $t('forgot-password.precision') }}</p>
+          <p>{{ $t("forgot-password.precision") }}</p>
         </header>
 
         <form
@@ -123,7 +168,7 @@ const submit = form.handleSubmit(async (values) => {
             name="email"
           >
             <UiFormItem>
-              <UiFormLabel>{{ $t('fields.email.label') }}</UiFormLabel>
+              <UiFormLabel>{{ $t("fields.email.label") }}</UiFormLabel>
               <UiFormControl>
                 <UiInput
                   type="email"
@@ -136,7 +181,7 @@ const submit = form.handleSubmit(async (values) => {
 
           <footer class="flex flex-col gap-3">
             <UiButton :disabled="loading.forgotPassword">
-              {{ $t('forgot-password.action') }}
+              {{ $t("forgot-password.action") }}
               <LoaderCircle
                 v-if="loading.forgotPassword"
                 class="animate-spin"
@@ -148,7 +193,7 @@ const submit = form.handleSubmit(async (values) => {
               as-child
             >
               <NuxtLink to="/login">
-                {{ $t('forgot-password.back-to-login') }}
+                {{ $t("forgot-password.back-to-login") }}
               </NuxtLink>
             </UiButton>
           </footer>
