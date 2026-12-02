@@ -2,7 +2,7 @@ import { EntitlementKey } from '@prisma/client';
 
 export default [
   {
-    key: 'Kanopa S',
+    key: 'Core',
     public: true,
     monthlyPriceCents: 6900,
     yearlyPriceCents: 69600,
@@ -17,12 +17,12 @@ export default [
       },
       {
         key: EntitlementKey.limit_storeCommissionRate,
-        value: 0.075,
+        value: 10,
       },
     ],
   },
   {
-    key: 'Kanopa M',
+    key: 'Pro',
     public: true,
     monthlyPriceCents: 14900,
     yearlyPriceCents: 148800,
@@ -45,12 +45,12 @@ export default [
       },
       {
         key: EntitlementKey.limit_storeCommissionRate,
-        value: 0.05,
+        value: 5,
       },
     ],
   },
   {
-    key: 'Kanopa L',
+    key: 'Scale',
     public: true,
     monthlyPriceCents: 29900,
     yearlyPriceCents: 298800,
@@ -81,7 +81,7 @@ export default [
       },
       {
         key: EntitlementKey.limit_storeCommissionRate,
-        value: 0.03,
+        value: 3,
       },
     ],
   },
