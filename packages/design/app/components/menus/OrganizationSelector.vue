@@ -1,13 +1,36 @@
 <script setup lang="ts">
 import { ChevronDown, ChevronUp, Plus, Settings, Shield } from '@lucide/vue';
-import { StringUtils } from '@kanopa/types';
+import {
+  type Nullable,
+  type Organization,
+  StringUtils,
+  type User,
+  type UserOrganization,
+} from '@kanopa/types';
 
 const { locale } = useI18n();
 
-const user = useActiveUser();
-const organization = useActiveOrganization();
+const props = defineProps<{
+  user: User;
+  organization: Nullable<Organization>;
+  urls: {
+    adminPortal: string;
+    adminSettings: string;
+    learn: string;
+  };
+}>();
+
+function computeLink(link: string, organization?: UserOrganization): string {
+  if (organization)
+    return StringUtils.replace(link, { alias: organization.alias });
+
+  return props.organization
+    ? StringUtils.replace(link, { alias: props.organization.alias })
+    : link.replace('{alias}.', '');
+}
+
 const otherOrganizations = computed(() =>
-  user.value.organizations.filter(o => o.id !== organization.value.id),
+  props.user.organizations.filter(o => o.id !== props.organization?.id),
 );
 </script>
 
@@ -23,11 +46,11 @@ const otherOrganizations = computed(() =>
       >
         <UiAvatar class="size-7">
           <UiAvatarFallback>
-            {{ organization.name.slice(0, 2) }}
+            {{ organization?.name.slice(0, 2) }}
           </UiAvatarFallback>
         </UiAvatar>
 
-        {{ organization.name }}
+        {{ organization?.name }}
 
         <component
           :is="open ? ChevronUp : ChevronDown"
@@ -39,26 +62,22 @@ const otherOrganizations = computed(() =>
       <UiDropdownMenuGroup class="flex items-center gap-3 px-2 pt-1 pb-2">
         <UiAvatar>
           <UiAvatarFallback>
-            {{ organization.name.slice(0, 2) }}
+            {{ organization?.name.slice(0, 2) }}
           </UiAvatarFallback>
         </UiAvatar>
 
         <div class="*:leading-none">
           <p class="font-medium">
-            {{ organization.name }}
+            {{ organization?.name }}
           </p>
           <p class="text-sm text-muted-foreground">
-            {{ organization.plan.name[locale] }}
+            {{ organization?.plan.name[locale] }}
           </p>
         </div>
       </UiDropdownMenuGroup>
       <UiDropdownMenuGroup>
         <NuxtLink
-          :to="
-            StringUtils.replace(useRuntimeConfig().public.apps.admin.url, {
-              alias: organization.alias,
-            })
-          "
+          :to="computeLink(urls.adminPortal)"
           external
         >
           <UiDropdownMenuItem>
@@ -67,11 +86,7 @@ const otherOrganizations = computed(() =>
           </UiDropdownMenuItem>
         </NuxtLink>
         <NuxtLink
-          :to="
-            StringUtils.replace(useRuntimeConfig().public.apps.admin.settings, {
-              alias: organization.alias,
-            })
-          "
+          :to="computeLink(urls.adminSettings)"
           external
         >
           <UiDropdownMenuItem>
@@ -85,11 +100,7 @@ const otherOrganizations = computed(() =>
         <NuxtLink
           v-for="org in otherOrganizations"
           :key="org.id"
-          :to="
-            StringUtils.replace(useRuntimeConfig().public.apps.learn, {
-              alias: org.alias,
-            })
-          "
+          :to="computeLink(urls.learn, org)"
           external
         >
           <UiDropdownMenuItem>

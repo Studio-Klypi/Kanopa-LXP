@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import OrganizationSelector from '~/components/layout/entities/OrganizationSelector.vue';
-import UserMenu from '~/components/layout/entities/UserMenu.vue';
+import OrganizationSelector from '@kanopa/design/app/components/menus/OrganizationSelector.vue';
+import UserMenu from '@kanopa/design/app/components/menus/UserMenu.vue';
 
 const links = [
   {
@@ -36,6 +36,9 @@ const links = [
     url: '/support',
   },
 ];
+
+const user = useActiveUser();
+const { organization } = storeToRefs(useAuth());
 </script>
 
 <template>
@@ -43,7 +46,15 @@ const links = [
     <header
       class="sticky top-0 z-1 bg-background border-b py-3 px-8 flex items-center gap-8"
     >
-      <OrganizationSelector />
+      <OrganizationSelector
+        :user
+        :organization
+        :urls="{
+          adminPortal: useRuntimeConfig().public.apps.admin.url,
+          adminSettings: useRuntimeConfig().public.apps.admin.settings,
+          learn: useRuntimeConfig().public.apps.learn,
+        }"
+      />
 
       <nav class="flex-1">
         <UiButton
@@ -58,7 +69,14 @@ const links = [
         </UiButton>
       </nav>
 
-      <UserMenu />
+      <UserMenu
+        :user
+        :organization
+        :urls="{
+          api: useRuntimeConfig().public.api.url,
+          login: useRuntimeConfig().public.apps.auth.login,
+        }"
+      />
     </header>
 
     <NuxtPage />

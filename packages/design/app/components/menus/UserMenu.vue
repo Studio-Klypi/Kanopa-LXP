@@ -1,8 +1,55 @@
 <script setup lang="ts">
-import { LogOut, Settings, User } from '@lucide/vue';
+import { LogOut, Settings, UserIcon } from '@lucide/vue';
+import {
+  type Nullable,
+  type Organization,
+  StringUtils,
+  type User,
+} from '@kanopa/types';
 
-const user = useActiveUser();
-const store = useAuth();
+const props = defineProps<{
+  user: User;
+  organization: Nullable<Organization>;
+  urls: {
+    api: string;
+    login: string;
+  };
+}>();
+
+const apiUrl = props.urls.api;
+
+const loading = ref<boolean>(false);
+async function logout() {
+  if (loading.value) return;
+  loading.value = true;
+
+  try {
+    await $fetch(`${apiUrl}/auth/logout`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+
+    if (props.organization)
+      useExternalNavigation(
+        StringUtils.replace(props.urls.login, {
+          alias: props.organization.alias,
+        }),
+      );
+    else if (props.user.organizations.length === 1)
+      useExternalNavigation(
+        StringUtils.replace(props.urls.login, {
+          alias: props.user.organizations[0]!.alias,
+        }),
+      );
+    else useExternalNavigation(props.urls.login.replace('{alias}.', ''));
+  }
+  catch (e) {
+    console.error(e);
+  }
+  finally {
+    loading.value = false;
+  }
+}
 </script>
 
 <template>
@@ -40,7 +87,7 @@ const store = useAuth();
       <UiDropdownMenuGroup>
         <NuxtLink to="/account/profile">
           <UiDropdownMenuItem>
-            <User />
+            <UserIcon />
             {{ $t("navigation.user.profile") }}
           </UiDropdownMenuItem>
         </NuxtLink>
@@ -55,9 +102,11 @@ const store = useAuth();
       <UiDropdownMenuGroup>
         <UiDropdownMenuItem
           variant="destructive"
-          @click="() => store.logout()"
+          :disabled="loading"
+          @click="() => logout()"
         >
-          <LogOut />
+          <UiSpinner v-if="loading" />
+          <LogOut v-else />
           {{ $t("navigation.user.logout") }}
         </UiDropdownMenuItem>
       </UiDropdownMenuGroup>
