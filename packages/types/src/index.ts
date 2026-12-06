@@ -1,5 +1,6 @@
 export * from './constants/regex.js';
 export * from './constants/time.js';
+export * from './constants/alias.js';
 
 export * from './objects/api.js';
 export * from './objects/object.js';
