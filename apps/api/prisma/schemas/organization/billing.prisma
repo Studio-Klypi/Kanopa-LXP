@@ -12,6 +12,8 @@ enum EntitlementKey {
 model Plan {
   id                String   @id @default(cuid())
   key               String   @unique
+  name              Json
+  description       Json
   public            Boolean  @default(false)
   monthlyPriceCents Int      @default(0)
   yearlyPriceCents  Int      @default(0)

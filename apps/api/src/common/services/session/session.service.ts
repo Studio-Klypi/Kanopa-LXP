@@ -29,7 +29,7 @@ export class SessionService {
     private readonly mailService: MailService,
   ) {}
 
-  setSessionCookie(token: string, res: Response) {
+  private sessionCookieOptions() {
     const isDevelopment = process.env.ENVIRONMENT === 'development';
 
     let domain = '.kanopa.app';
@@ -42,20 +42,29 @@ export class SessionService {
         break;
     }
 
-    res.cookie(AUTH_COOKIE_NAME, token, {
+    return {
       path: '/',
-      httpOnly: true,
       domain,
       // *.localhost subdomains aren't same-site to each other (localhost
       // isn't on the public suffix list), so Lax blocks cross-subdomain
       // requests in dev. None works here because Chrome/Firefox treat
       // localhost as a secure context even over http.
-      sameSite: isDevelopment ? 'none' : 'lax',
+      sameSite: (isDevelopment ? 'none' : 'lax') as 'none' | 'lax',
       secure: true,
+    };
+  }
+
+  setSessionCookie(token: string, res: Response) {
+    res.cookie(AUTH_COOKIE_NAME, token, {
+      ...this.sessionCookieOptions(),
+      httpOnly: true,
     });
   }
   clearSessionCookie(res: Response) {
-    res.clearCookie(AUTH_COOKIE_NAME);
+    // clearCookie must be called with the same path/domain/sameSite/secure
+    // attributes used in setSessionCookie, otherwise the browser treats it
+    // as a different cookie and never actually removes the session one.
+    res.clearCookie(AUTH_COOKIE_NAME, this.sessionCookieOptions());
   }
 
   async register(
@@ -144,6 +153,10 @@ export class SessionService {
         where: {
           id: sessionId,
           userId: userId,
+          revokedAt: null,
+          expiresAt: {
+            gt: new Date(),
+          },
         },
         include: {
           relUser: {

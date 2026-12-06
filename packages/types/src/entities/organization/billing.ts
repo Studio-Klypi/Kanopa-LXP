@@ -1,4 +1,5 @@
 import { List, Nullable } from "../../objects/object.js";
+import { Translation } from "../translation.js";
 
 export enum EntitlementKey {
   Qualiopi = "feature_qualiopi",
@@ -15,6 +16,8 @@ export interface Plan {
   id: string;
   key: string;
   public: boolean;
+  name: Translation;
+  description: Translation;
   price: {
     monthlyCents: number;
     yearlyCents: number;

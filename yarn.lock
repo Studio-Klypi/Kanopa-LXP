@@ -2110,10 +2110,10 @@
   resolved "https://registry.yarnpkg.com/@keyv/serialize/-/serialize-1.1.1.tgz#0c01dd3a3483882af7cf3878d4e71d505c81fc4a"
   integrity sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==
 
-"@lucide/vue@^1.85.0":
-  version "1.85.0"
-  resolved "https://registry.yarnpkg.com/@lucide/vue/-/vue-1.85.0.tgz#f96acf2e89501f3afb7500f0df42b5df4c6480d8"
-  integrity sha512-y8KW08BgJqxE0TZOWihjWB8Ku5M/m/Odto2q7rdhXsxb7OhJrMWkNKYcz3zb4xZE0S+U2cOHFwZ/NYER/W5Crg==
+"@lucide/vue@^1.88.0":
+  version "1.88.0"
+  resolved "https://registry.yarnpkg.com/@lucide/vue/-/vue-1.88.0.tgz#6f5388d9d6bd0cc15ca78b98edda30ff00bd4bed"
+  integrity sha512-+wtuGkpUt7XrEzVWRt7Licm5rZRuNatdHtyBjKfqNipEnqGy4I8a6nC42u3+MLNvhU90i6TQ2AqZzZHTgt2UUQ==
 
 "@lukeed/csprng@^1.0.0":
   version "1.1.0"
@@ -10732,10 +10732,10 @@ regjsparser@^0.13.2:
   dependencies:
     jsesc "~3.1.0"
 
-reka-ui@^2.11.0:
-  version "2.11.0"
-  resolved "https://registry.yarnpkg.com/reka-ui/-/reka-ui-2.11.0.tgz#e456d5178c94391018c387bb0229b90922bbd6b9"
-  integrity sha512-ilkpm4bIAol4jwzm4tpm3WVcffyGOpqksNZL1k1qO9QmIwAA+q8jroxjkUGLEn/GddfdExFfvofWfQiKZszUeQ==
+reka-ui@^2.12.0:
+  version "2.12.0"
+  resolved "https://registry.yarnpkg.com/reka-ui/-/reka-ui-2.12.0.tgz#6804dfcfd5a3766db1835f4d490b8a277d3d05bc"
+  integrity sha512-MRH1Pn913Ddh/3z9AklI5AykWAkeCCkNcBBDRomCF6jW4liVlXUWwXLFYi8IgXWt7OAPO1wmOBMEvuO2Rgp9cw==
   dependencies:
     "@floating-ui/vue" "^2.0.1"
     "@internationalized/date" "^3.5.0"

@@ -1,4 +1,4 @@
-const BASE_DOMAINS = ['kanopa.app', 'localhost'];
+const BASE_DOMAINS = ['staging.kanopa.app', 'kanopa.app', 'localhost'];
 
 export function getSubdomain(hostname: string): string | null {
   const host = hostname.split(':')[0];
@@ -8,8 +8,8 @@ export function getSubdomain(hostname: string): string | null {
       return null;
     }
 
-    if (host.endsWith(`.${baseDomain}`)) {
-      return host.slice(0, -(baseDomain.length + 1)).split('.')[0];
+    if (host?.endsWith(`.${baseDomain}`)) {
+      return host.slice(0, -(baseDomain.length + 1)).split('.')[0]!;
     }
   }
 

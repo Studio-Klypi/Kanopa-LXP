@@ -9,6 +9,7 @@ import {
 import { Exclude } from 'class-transformer';
 import { asFeature, asLimit } from '../../utils/entitlement.utils';
 import type { List } from '@kanopa/types';
+import { TranslationEntity } from '../translation.entity';
 
 class PlanPrice {
   @ApiProperty() monthlyCents: number;
@@ -40,13 +41,16 @@ export class PlanEntitlementEntity {
 }
 
 export class PlanEntity {
-  id: string;
-  key: string;
-  public: boolean;
-  price: PlanPrice;
-  createdAt: Date;
-  updatedAt: Date;
+  @ApiProperty() id: string;
+  @ApiProperty() key: string;
+  @ApiProperty({ type: TranslationEntity }) name: TranslationEntity;
+  @ApiProperty({ type: TranslationEntity }) description: TranslationEntity;
+  @ApiProperty() public: boolean;
+  @ApiProperty({ type: PlanPrice }) price: PlanPrice;
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
 
+  @ApiProperty({ type: PlanEntitlementEntity, isArray: true })
   entitlements: List<PlanEntitlementEntity>;
 
   @Exclude() linkedEntitlements?: List<PlanEntitlement>;
@@ -54,8 +58,17 @@ export class PlanEntity {
   @Exclude() monthlyPriceCents: number;
   @Exclude() yearlyPriceCents: number;
 
-  constructor(partial: Partial<PlanEntity>) {
+  constructor(
+    partial: Prisma.PlanGetPayload<{
+      include: {
+        linkedEntitlements: true;
+      };
+    }>,
+  ) {
     Object.assign(this, partial);
+
+    this.name = new TranslationEntity(partial.name);
+    this.description = new TranslationEntity(partial.description);
 
     this.price = new PlanPrice(this.monthlyPriceCents, this.yearlyPriceCents);
     this.entitlements =

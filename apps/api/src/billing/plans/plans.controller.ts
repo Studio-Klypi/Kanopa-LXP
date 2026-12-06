@@ -10,7 +10,7 @@ export class PlansController {
   constructor(private readonly plansService: PlansService) {}
 
   @Get('public')
-  @UseGuards(AppGuard.for(App.Auth, App.Admin)) // todo: add website app to authorize list - @loicmaes
+  @UseGuards(AppGuard.for(App.Auth, App.Learn, App.Admin)) // todo: add website app to authorize list - @loicmaes
   @ApiOperation({ summary: 'Get public plans' })
   async getPublic() {
     return this.plansService.getPublic();

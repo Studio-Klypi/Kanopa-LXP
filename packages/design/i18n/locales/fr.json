@@ -5,7 +5,10 @@
       "leave": "Quitter",
       "cancel": "Annuler",
 
-      "new": "Nouveau | Nouvelle",
+      "new": {
+        "default": "Nouveau | Nouvelle",
+        "organization": "Nouvelle organisation"
+      },
       "create": "Créer",
       "add": "Ajouter",
 

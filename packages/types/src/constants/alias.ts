@@ -11,6 +11,7 @@ export const FORBIDDEN_ALIASES = [
   "shop",
   "account",
   "status",
+  "support",
 
   // Environnements
   "staging",
