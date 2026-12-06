@@ -31,7 +31,7 @@ export class CreateOrganizationDto {
 
   @IsOptional()
   @IsHexColor()
-  @ApiProperty()
+  @ApiProperty({ type: String, required: false })
   accentColor?: string;
 
   @IsOptional()

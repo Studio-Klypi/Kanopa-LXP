@@ -1,10 +1,12 @@
 import {
   type ApiResponse,
   type Organization,
+  OrganizationRole,
   StringUtils,
   type User,
 } from '@kanopa/types';
 import { type AuthState, initialState } from '~/types/states/auth.state.ts';
+import type { CreateOrganizationPayload } from '~/types/forms/create-organization.form.ts';
 
 export const useAuth = defineStore('auth', {
   state: (): AuthState => ({ ...initialState }),
@@ -85,6 +87,47 @@ export const useAuth = defineStore('auth', {
       }
       finally {
         this.loading.logout = false;
+      }
+    },
+
+    async createOrganization(payload: CreateOrganizationPayload) {
+      if (!this.user || this.loading.createOrganization) return;
+      this.loading.createOrganization = true;
+
+      try {
+        const response = await $fetch<ApiResponse<Organization>>(
+          `${this.apiUrl}/organizations`,
+          {
+            method: 'POST',
+            ...useApiOptions({
+              body: payload,
+            }),
+          },
+        );
+
+        const organization = response.data;
+        this.user.organizations = [
+          ...this.user.organizations,
+          {
+            id: organization.id,
+            alias: organization.alias,
+            name: organization.name,
+            accentColor: organization.accentColor,
+            role: OrganizationRole.Administrator,
+          },
+        ];
+
+        useExternalNavigation(
+          StringUtils.replace(useRuntimeConfig().public.apps.learn, {
+            alias: organization.alias,
+          }),
+        );
+      }
+      catch (e) {
+        console.error(e);
+      }
+      finally {
+        this.loading.createOrganization = false;
       }
     },
   },

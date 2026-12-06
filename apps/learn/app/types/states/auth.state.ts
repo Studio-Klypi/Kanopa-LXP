@@ -5,6 +5,8 @@ export interface AuthState {
   organization: Nullable<Organization>;
   loading: {
     logout: boolean;
+
+    createOrganization: boolean;
   };
 }
 export const initialState: AuthState = {
@@ -12,5 +14,7 @@ export const initialState: AuthState = {
   organization: null,
   loading: {
     logout: false,
+
+    createOrganization: false,
   },
 };

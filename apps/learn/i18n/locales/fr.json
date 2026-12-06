@@ -44,7 +44,7 @@
         "type": {
           "label": "Vous êtes",
           "options": {
-            "of": {
+            "learningProvider": {
               "title": "Organisme de formation",
               "description": "Formations certifiantes ou non, Qualiopi"
             },

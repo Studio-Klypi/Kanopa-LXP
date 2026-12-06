@@ -16,6 +16,7 @@ import { toTypedSchema } from '@vee-validate/zod';
 import { watchDebounced } from '@vueuse/core';
 import { createOrganizationSchema } from '~/types/forms/create-organization.form.ts';
 import PlanCard from '~/components/plan/PlanCard.vue';
+import { OrganizationType } from '@kanopa/types';
 
 const steps = [
   {
@@ -35,8 +36,7 @@ const steps = [
     icon: AppWindow,
   },
 ];
-
-const types = ['of', 'company', 'freelance'] as const;
+const types = Object.values(OrganizationType);
 const periods = ['monthly', 'yearly'];
 const activePeriod = ref<'monthly' | 'yearly'>('yearly');
 
@@ -48,21 +48,26 @@ const { plans } = storeToRefs(plansStore);
 void plansStore.load();
 watch(plans, (value) => {
   if (!value.length) return;
-  form.resetField('plan', {
+  form.resetField('planId', {
     value: value[1]?.id,
   });
 });
 
+const store = useAuth();
+const { loading } = storeToRefs(store);
+
 const form = useForm({
   validationSchema: toTypedSchema(createOrganizationSchema),
   initialValues: {
-    type: 'of',
-    country: 'fr',
-    plan: plans.value[1]?.id,
+    type: OrganizationType.LearningProvider,
+    country: 'FR',
+    planId: plans.value[1]?.id,
   },
   keepValuesOnUnmount: true,
 });
-const submit = form.handleSubmit(console.log);
+const submit = form.handleSubmit(async (values) => {
+  await store.createOrganization(values);
+});
 watchDebounced(
   () => form.values.name,
   (value) => {
@@ -264,7 +269,7 @@ watchDebounced(
                 <div class="grid grid-cols-1 @xl/wrapper:grid-cols-2 gap-6">
                   <UiFormField
                     v-slot="{ componentField }"
-                    name="businessName"
+                    name="legalName"
                   >
                     <UiFormItem>
                       <UiFormLabel class="inline-flex items-center gap-3">
@@ -302,7 +307,7 @@ watchDebounced(
 
                   <UiFormField
                     v-slot="{ componentField }"
-                    name="siret"
+                    name="registrationNumber"
                   >
                     <UiFormItem>
                       <UiFormLabel>
@@ -323,9 +328,11 @@ watchDebounced(
 
                 <div class="grid grid-cols-1 @xl/wrapper:grid-cols-2 gap-6">
                   <UiFormField
-                    v-if="form.values.type === 'of'"
+                    v-if="
+                      form.values.type === OrganizationType.LearningProvider
+                    "
                     v-slot="{ componentField }"
-                    name="activityNumber"
+                    name="activityDeclarationNumber"
                   >
                     <UiFormItem>
                       <UiFormLabel>
@@ -372,7 +379,7 @@ watchDebounced(
                         </UiFormControl>
 
                         <UiSelectContent>
-                          <UiSelectItem value="fr">
+                          <UiSelectItem value="FR">
                             France
                           </UiSelectItem>
                         </UiSelectContent>
@@ -382,7 +389,7 @@ watchDebounced(
                 </div>
 
                 <UiFormField
-                  v-if="form.values.type === 'of'"
+                  v-if="form.values.type === OrganizationType.LearningProvider"
                   v-slot="{ componentField }"
                   name="qualiopiCertified"
                 >
@@ -420,9 +427,9 @@ watchDebounced(
                     :key="plan.id"
                     :plan
                     :period="activePeriod"
-                    :selected="form.values.plan === plan.id"
+                    :selected="form.values.planId === plan.id"
                     @click="
-                      (value: string) => form.setFieldValue('plan', value)
+                      (value: string) => form.setFieldValue('planId', value)
                     "
                   />
                 </div>
@@ -458,8 +465,10 @@ watchDebounced(
               <UiButton
                 v-else
                 type="submit"
+                :disabled="loading.createOrganization"
               >
                 {{ $t("organization.new.action") }}
+                <UiSpinner v-if="loading.createOrganization" />
                 <Plus />
               </UiButton>
             </div>
