@@ -25,4 +25,11 @@ export class OrganizationsController {
   getCurrent(@ActiveOrganization() organization: OrganizationEntity) {
     return new ApiResponse(organization);
   }
+
+  @Get('check-availability/:alias')
+  @UseGuards(AppGuard.for(App.Learn, App.Admin, App.SuperAdmin))
+  @ApiOperation({ summary: 'Check alias availability' })
+  async checkAvailability(@Param('alias') alias: string) {
+    return this.organizationsService.checkAliasAvailability(alias);
+  }
 }

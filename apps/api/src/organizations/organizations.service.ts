@@ -15,6 +15,10 @@ export class OrganizationsService {
 
   constructor(private readonly db: DatabaseService) {}
 
+  private async aliasExists(alias: string): Promise<boolean> {
+    return !!(await this.db.organization.findUnique({ where: { alias } }));
+  }
+
   async getPublic(alias: string) {
     try {
       const organization = await this.db.organization.findUniqueOrThrow({
@@ -41,4 +45,13 @@ export class OrganizationsService {
   }
 
   async create() {}
+  async checkAliasAvailability(alias: string) {
+    alias = alias.trim().toLowerCase();
+
+    if (!ALIAS_REGEX.test(alias)) return { ok: false, reason: 'invalid' };
+    if (isForbiddenAlias(alias)) return { ok: false, reason: 'reserved' };
+    if (await this.aliasExists(alias))
+      return { ok: false, reason: 'unavailable' };
+    return { ok: true };
+  }
 }
