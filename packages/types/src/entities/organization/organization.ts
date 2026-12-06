@@ -66,3 +66,10 @@ export interface OrganizationMembership {
 
   user: User;
 }
+
+export interface OrganizationBranding {
+  alias: string;
+  name: string;
+  accentColor: string;
+  signupEnabled: boolean;
+}

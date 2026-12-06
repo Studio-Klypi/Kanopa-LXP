@@ -1,1 +1,8 @@
-export const AUTH_COOKIE_NAME = 'kanopa-sid';
+import 'dotenv/config';
+
+export const AUTH_COOKIE_NAME =
+  process.env.ENVIRONMENT === 'staging'
+    ? 'staging-kanopa-sid'
+    : process.env.ENVIRONMENT === 'development'
+      ? 'dev-kanopa-sid'
+      : 'kanopa-sid';

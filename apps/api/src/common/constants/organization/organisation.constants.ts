@@ -1,4 +1,8 @@
 export const ORGANIZATION_INCLUDES = {
-  relPlan: true,
+  relPlan: {
+    include: {
+      linkedEntitlements: true,
+    },
+  },
   linkedEntitlementsOverride: true,
 } as const;

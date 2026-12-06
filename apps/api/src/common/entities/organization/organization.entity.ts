@@ -1,5 +1,6 @@
 import {
   EntitlementKey,
+  Organization,
   OrganizationEntitlementOverride,
   OrganizationRole,
   OrganizationStatus,
@@ -75,13 +76,13 @@ export class OrganizationEntity {
   entitlementOverrides: List<OrganizationEntitlementOverrideEntity>;
 
   @Exclude() planId: string;
-  @Exclude() logoKey: string;
+  @Exclude() logoKey: Nullable<string>;
   @Exclude() relPlan: Prisma.PlanGetPayload<{
     include: {
       linkedEntitlements: true;
     };
   }>;
-  @Exclude() linkedEntitlementsOverride: List<OrganizationEntitlementOverride>;
+  @Exclude() linkedEntitlementsOverride?: List<OrganizationEntitlementOverride>;
 
   constructor(partial: Partial<OrganizationEntity>) {
     Object.assign(this, partial);
@@ -91,5 +92,19 @@ export class OrganizationEntity {
       this.linkedEntitlementsOverride?.map(
         (o) => new OrganizationEntitlementOverrideEntity(o),
       ) ?? [];
+  }
+}
+
+export class OrganizationBrandingEntity {
+  @ApiProperty() alias: string;
+  @ApiProperty() name: string;
+  @ApiProperty() accentColor: string;
+  @ApiProperty() signupEnabled: boolean;
+
+  constructor(partial: Organization) {
+    this.alias = partial.alias;
+    this.name = partial.name;
+    this.accentColor = partial.accentColor;
+    this.signupEnabled = partial.status === OrganizationStatus.active;
   }
 }

@@ -16,8 +16,8 @@ import {
 import { DeviceService } from '../device/device.service';
 import { MailService } from '../mail/mail.service';
 import { USER_INCLUDES } from '../../constants/auth/user.constants';
-import { AUTH_COOKIE_NAME } from '../../constants/auth/session';
 import { DEVICE_INCLUDES } from '../../constants/auth/device.constants';
+import { AUTH_COOKIE_NAME } from '../../constants/auth/session';
 
 @Injectable()
 export class SessionService {
@@ -30,14 +30,28 @@ export class SessionService {
   ) {}
 
   setSessionCookie(token: string, res: Response) {
+    const isDevelopment = process.env.ENVIRONMENT === 'development';
+
+    let domain = '.kanopa.app';
+    switch (process.env.ENVIRONMENT) {
+      case 'development':
+        domain = 'localhost';
+        break;
+      case 'staging':
+        domain = '.staging.kanopa.app';
+        break;
+    }
+
     res.cookie(AUTH_COOKIE_NAME, token, {
       path: '/',
-      secure: false,
       httpOnly: true,
-      ...(process.env.ENVIRONMENT !== 'development' && {
-        domain: '.kanopa.app',
-        secure: true,
-      }),
+      domain,
+      // *.localhost subdomains aren't same-site to each other (localhost
+      // isn't on the public suffix list), so Lax blocks cross-subdomain
+      // requests in dev. None works here because Chrome/Firefox treat
+      // localhost as a secure context even over http.
+      sameSite: isDevelopment ? 'none' : 'lax',
+      secure: true,
     });
   }
   clearSessionCookie(res: Response) {

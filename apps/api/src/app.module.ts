@@ -11,6 +11,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { InjectContextMiddleware } from './common/middleware/inject-context.middleware';
 import { BillingModule } from './billing/billing.module';
 import { OrganizationsModule } from './organizations/organizations.module';
+import { InjectOrganizationMiddleware } from './common/middleware/inject-organization.middleware';
 
 @Module({
   imports: [
@@ -32,5 +33,6 @@ import { OrganizationsModule } from './organizations/organizations.module';
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(InjectContextMiddleware).forRoutes('*');
+    consumer.apply(InjectOrganizationMiddleware).forRoutes('*');
   }
 }

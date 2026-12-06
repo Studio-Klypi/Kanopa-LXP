@@ -11,27 +11,21 @@ export class InjectContextMiddleware implements NestMiddleware {
 
   async use(req: Request, _: Response, next: NextFunction) {
     const token = req.cookies[AUTH_COOKIE_NAME] as string;
-    if (!token) {
-      req.ctx = {
-        user: null,
-        session: null,
-        device: null,
-      };
-      return next();
-    }
+    req.ctx = req.ctx ?? {
+      user: null,
+      session: null,
+      device: null,
+      organization: null,
+      role: null,
+    };
+    if (!token) return next();
 
     const authenticated = await this.sessionService.validate(token);
-    if (!authenticated) {
-      req.ctx = {
-        user: null,
-        session: null,
-        device: null,
-      };
-      return next();
-    }
+    if (!authenticated) return next();
 
     const { user, device, session } = authenticated;
     req.ctx = {
+      ...req.ctx,
       user: user ? new UserEntity(user) : null,
       session: session ?? null,
       device: device ? new DeviceEntity(device) : null,
