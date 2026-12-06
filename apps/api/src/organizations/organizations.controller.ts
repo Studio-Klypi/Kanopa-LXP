@@ -1,12 +1,15 @@
-import { Controller, Get, Param, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { OrganizationsService } from './organizations.service';
 import { AuthGuard } from '../common/guards/auth.guard';
 import { ActiveOrganizationGuard } from '../common/guards/organization/active-organization.guard';
 import { ActiveOrganization } from '../common/decorators/active-organization.decorator';
 import { OrganizationEntity } from '../common/entities/organization/organization.entity';
 import { ApiResponse, App } from '@kanopa/types';
-import { ApiOperation } from '@nestjs/swagger';
+import { ApiBody, ApiOperation } from '@nestjs/swagger';
 import { AppGuard } from '../common/guards/app.guard';
+import { CreateOrganizationDto } from './dto/create-organization.dto';
+import { ActiveUser } from '../common/decorators/active-user.decorator';
+import { UserEntity } from '../common/entities/auth/user.entity';
 
 @Controller('organizations')
 export class OrganizationsController {
@@ -31,5 +34,16 @@ export class OrganizationsController {
   @ApiOperation({ summary: 'Check alias availability' })
   async checkAvailability(@Param('alias') alias: string) {
     return this.organizationsService.checkAliasAvailability(alias);
+  }
+
+  @Post()
+  @UseGuards(AuthGuard, AppGuard.for(App.Learn, App.Admin))
+  @ApiOperation({ summary: 'Create organization' })
+  @ApiBody({ type: CreateOrganizationDto })
+  async create(
+    @ActiveUser() user: UserEntity,
+    @Body() body: CreateOrganizationDto,
+  ) {
+    return this.organizationsService.create(user.id, body);
   }
 }

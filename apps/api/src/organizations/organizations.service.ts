@@ -1,13 +1,19 @@
 import {
+  BadRequestException,
   Injectable,
   InternalServerErrorException,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { DatabaseService } from '../common/database/database.service';
-import { OrganizationStatus, Prisma } from '@prisma/client';
-import { ApiResponse } from '@kanopa/types';
-import { OrganizationBrandingEntity } from '../common/entities/organization/organization.entity';
+import { OrganizationRole, OrganizationStatus, Prisma } from '@prisma/client';
+import { ALIAS_REGEX, ApiResponse, isForbiddenAlias } from '@kanopa/types';
+import {
+  OrganizationBrandingEntity,
+  OrganizationEntity,
+} from '../common/entities/organization/organization.entity';
+import { CreateOrganizationDto } from './dto/create-organization.dto';
+import { ORGANIZATION_INCLUDES } from '../common/constants/organization/organisation.constants';
 
 @Injectable()
 export class OrganizationsService {
@@ -17,6 +23,9 @@ export class OrganizationsService {
 
   private async aliasExists(alias: string): Promise<boolean> {
     return !!(await this.db.organization.findUnique({ where: { alias } }));
+  }
+  private async planExists(id: string): Promise<boolean> {
+    return !!(await this.db.plan.findUnique({ where: { id, public: true } }));
   }
 
   async getPublic(alias: string) {
@@ -44,7 +53,6 @@ export class OrganizationsService {
     }
   }
 
-  async create() {}
   async checkAliasAvailability(alias: string) {
     alias = alias.trim().toLowerCase();
 
@@ -53,5 +61,47 @@ export class OrganizationsService {
     if (await this.aliasExists(alias))
       return { ok: false, reason: 'unavailable' };
     return { ok: true };
+  }
+
+  async create(userId: string, dto: CreateOrganizationDto) {
+    const availability = await this.checkAliasAvailability(dto.alias);
+    if (!availability.ok)
+      throw new BadRequestException(
+        `Alias couldn't be used (${availability.reason}).`,
+      );
+
+    if (!(await this.planExists(dto.planId)))
+      throw new NotFoundException('Plan not found.');
+
+    try {
+      const organization = await this.db.organization.create({
+        data: {
+          ...dto,
+          linkedMemberships: {
+            create: {
+              userId,
+              role: OrganizationRole.admin,
+            },
+          },
+        },
+        include: {
+          ...ORGANIZATION_INCLUDES,
+        },
+      });
+
+      return new ApiResponse(new OrganizationEntity(organization));
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if (e.code === 'P2002')
+          throw new BadRequestException(
+            `Alias couldn't be used (unavailable).`,
+          );
+      }
+
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to create organization. (internal error)',
+      );
+    }
   }
 }
