@@ -1,7 +1,7 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import AccountProfile from '@kanopa/design/app/components/pages/account/AccountProfile.vue';
+</script>
 
 <template>
-  <UiPage name="account.profile">
-    account.profile
-  </UiPage>
+  <AccountProfile />
 </template>
