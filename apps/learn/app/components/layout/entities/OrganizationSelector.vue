@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { ChevronDown, Plus, Settings, Shield } from '@lucide/vue';
+import { ChevronDown, ChevronUp, Plus, Settings, Shield } from '@lucide/vue';
 import { StringUtils } from '@kanopa/types';
+
+const { locale } = useI18n();
 
 const user = useActiveUser();
 const organization = useActiveOrganization();
@@ -10,7 +12,10 @@ const otherOrganizations = computed(() =>
 </script>
 
 <template>
-  <UiDropdownMenu v-if="user.organizations.length">
+  <UiDropdownMenu
+    v-if="user.organizations.length"
+    v-slot="{ open }"
+  >
     <UiDropdownMenuTrigger as-child>
       <UiButton
         variant="ghost"
@@ -24,35 +29,56 @@ const otherOrganizations = computed(() =>
 
         {{ organization.name }}
 
-        <ChevronDown class="text-muted-foreground" />
+        <component
+          :is="open ? ChevronUp : ChevronDown"
+          class="text-muted-foreground"
+        />
       </UiButton>
     </UiDropdownMenuTrigger>
     <UiDropdownMenuContent align="start">
-      <UiDropdownMenuGroup class="flex items-center gap-3 px-2 py-1">
+      <UiDropdownMenuGroup class="flex items-center gap-3 px-2 pt-1 pb-2">
         <UiAvatar>
           <UiAvatarFallback>
             {{ organization.name.slice(0, 2) }}
           </UiAvatarFallback>
         </UiAvatar>
 
-        <div>
+        <div class="*:leading-none">
           <p class="font-medium">
             {{ organization.name }}
           </p>
           <p class="text-sm text-muted-foreground">
-            {plan_name}
+            {{ organization.plan.name[locale] }}
           </p>
         </div>
       </UiDropdownMenuGroup>
       <UiDropdownMenuGroup>
-        <UiDropdownMenuItem>
-          <Shield />
-          {{ $t("navigation.organization.admin-portal") }}
-        </UiDropdownMenuItem>
-        <UiDropdownMenuItem>
-          <Settings />
-          {{ $t("navigation.organization.settings") }}
-        </UiDropdownMenuItem>
+        <NuxtLink
+          :to="
+            StringUtils.replace(useRuntimeConfig().public.apps.admin.url, {
+              alias: organization.alias,
+            })
+          "
+          external
+        >
+          <UiDropdownMenuItem>
+            <Shield />
+            {{ $t("navigation.organization.admin-portal") }}
+          </UiDropdownMenuItem>
+        </NuxtLink>
+        <NuxtLink
+          :to="
+            StringUtils.replace(useRuntimeConfig().public.apps.admin.settings, {
+              alias: organization.alias,
+            })
+          "
+          external
+        >
+          <UiDropdownMenuItem>
+            <Settings />
+            {{ $t("navigation.organization.settings") }}
+          </UiDropdownMenuItem>
+        </NuxtLink>
       </UiDropdownMenuGroup>
       <UiDropdownMenuSeparator />
       <UiDropdownMenuGroup>
@@ -67,8 +93,8 @@ const otherOrganizations = computed(() =>
           external
         >
           <UiDropdownMenuItem>
-            <UiAvatar>
-              <UiAvatarFallback>
+            <UiAvatar class="size-6 rounded-sm">
+              <UiAvatarFallback class="text-xs">
                 {{ org.name.slice(0, 2) }}
               </UiAvatarFallback>
             </UiAvatar>

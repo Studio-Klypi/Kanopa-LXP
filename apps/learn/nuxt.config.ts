@@ -15,6 +15,10 @@ export default defineNuxtConfig({
           login: '',
         },
         learn: '',
+        admin: {
+          url: '',
+          settings: '',
+        },
       },
     },
   },

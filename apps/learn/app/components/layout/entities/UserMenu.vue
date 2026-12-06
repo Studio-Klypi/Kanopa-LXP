@@ -21,14 +21,14 @@ const store = useAuth();
     </UiDropdownMenuTrigger>
 
     <UiDropdownMenuContent align="end">
-      <UiDropdownMenuGroup class="px-2 py-1 flex items-center gap-3">
+      <UiDropdownMenuGroup class="px-2 pt-1 pb-2 flex items-center gap-3">
         <UiAvatar>
           <UiAvatarFallback>
             {{ user.name.initials }}
           </UiAvatarFallback>
         </UiAvatar>
 
-        <div>
+        <div class="*:leading-none">
           <p class="font-semibold">
             {{ user.name.full }}
           </p>
