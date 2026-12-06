@@ -13,13 +13,12 @@ definePageMeta({
   layout: 'empty',
 });
 
-const company = useSubdomain();
-const companyName = computed(
-  () => company.value?.split('-').join(' ') ?? 'Kanopa',
-);
+const { organization } = storeToRefs(useOrganization());
+const companyName = computed(() => organization.value?.name ?? 'Kanopa');
 const initials = computed(() => {
-  const parts = company.value?.split('-');
-  return parts ? `${parts[0]![0]}${parts[1]![0]}` : 'KA';
+  if (!organization.value) return 'KA';
+  const parts = organization.value.name.split('-');
+  return `${parts[0]![0]}${parts.length > 1 ? parts[1]![0] : ''}`;
 });
 
 const store = useAuth();

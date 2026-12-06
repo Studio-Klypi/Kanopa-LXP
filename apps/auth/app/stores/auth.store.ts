@@ -3,7 +3,12 @@ import type { RegisterPayload } from '~/types/forms/register.form.ts';
 import type { LoginPayload } from '~/types/forms/login.form.ts';
 import type { ForgotPasswordPayload } from '~/types/forms/forgot-password.form.ts';
 import type { ResetPasswordPayload } from '~/types/forms/reset-password.form.ts';
-import type { ApiResponse, Language, User } from '@kanopa/types';
+import {
+  type ApiResponse,
+  type Language,
+  StringUtils,
+  type User,
+} from '@kanopa/types';
 import type { CreatePasswordPayload } from '~/types/forms/create-password.form.ts';
 
 export const useAuth = defineStore('auth', {
@@ -12,6 +17,7 @@ export const useAuth = defineStore('auth', {
     apiUrl: () => useRuntimeConfig().public.api.url,
     translate: () => useNuxtApp().$i18n.t,
     locale: () => useNuxtApp().$i18n.locale.value,
+    organization: () => storeToRefs(useOrganization()).organization.value,
 
     isLoggedIn: state => !!state.user,
   },
@@ -77,6 +83,17 @@ export const useAuth = defineStore('auth', {
           },
         );
         this.user = response.data;
+
+        const organizationToNavigateTo = this.organization
+          ? StringUtils.replace(useRuntimeConfig().public.apps.learner, {
+              alias: this.organization.alias,
+            })
+          : this.user?.organizations.length === 1
+            ? StringUtils.replace(useRuntimeConfig().public.apps.learner, {
+                alias: this.user.organizations[0]!.alias,
+              })
+            : useRuntimeConfig().public.apps.learner.replace('{alias}.', '');
+        useExternalNavigation(organizationToNavigateTo);
       }
       catch (e) {
         console.error(e);
