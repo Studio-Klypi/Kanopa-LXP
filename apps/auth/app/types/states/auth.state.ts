@@ -1,5 +1,7 @@
+import type { User } from '@kanopa/types';
+
 export interface AuthState {
-  user: unknown | null;
+  user: User | null;
   loading: {
     register: boolean;
     login: boolean;
