@@ -23,6 +23,9 @@ export const useAuth = defineStore('auth', {
     },
   },
   actions: {
+    storeUser(user: User) {
+      this.user = user;
+    },
     async recoverUser() {
       try {
         const response = await $fetch<ApiResponse<User>>(

@@ -3,11 +3,14 @@ import AccountPreferencesSettings from '@kanopa/design/app/components/pages/acco
 import { App } from '@kanopa/types';
 
 const user = useActiveUser();
+
+const store = useAuth();
 </script>
 
 <template>
   <AccountPreferencesSettings
     :user
     :app="App.Learn"
+    @user-updated="store.storeUser"
   />
 </template>
