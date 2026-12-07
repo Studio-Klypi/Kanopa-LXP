@@ -37,6 +37,17 @@ export default defineNuxtConfig({
     fallback: 'light',
     storageKey: 'kanopa-scheme',
   },
+
+  runtimeConfig: {
+    public: {
+      api: {
+        url: '',
+      },
+      apps: {
+        login: '',
+      },
+    },
+  },
   vite: {
     plugins: [tailwindcss()],
     vue: {

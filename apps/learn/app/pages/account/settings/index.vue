@@ -1,7 +1,9 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import AccountProfileSettings from '@kanopa/design/app/components/pages/account/settings/AccountProfileSettings.vue';
+
+const user = useActiveUser();
+</script>
 
 <template>
-  <UiPage name="account.settings">
-    account.settings
-  </UiPage>
+  <AccountProfileSettings :user />
 </template>

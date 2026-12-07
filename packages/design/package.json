@@ -46,6 +46,6 @@
     "tailwind-merge": "^3.7.1",
     "vee-validate": "^4.15.1",
     "vue-sonner": "^2.0.9",
-    "zod": "3.25.76"
+    "zod": "^4.6.7"
   }
 }

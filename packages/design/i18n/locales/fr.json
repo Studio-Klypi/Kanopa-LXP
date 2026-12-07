@@ -19,7 +19,10 @@
       "continue": "Continuer",
       "back": "Retour",
       "next": "Suivant",
-      "previous": "Précédent"
+      "previous": "Précédent",
+
+      "edit": "Modifier",
+      "save": "Enregistrer"
     },
     "labels": {
       "or": "Ou",
@@ -88,6 +91,49 @@
             "finished": "formations terminées",
             "time": "heures de formation"
           }
+        }
+      },
+      "settings": {
+        "navigation": {
+          "title": "Mon compte Kanopa",
+          "foot": "Ce compte est commun à toutes les formations qui utilisent Kanopa.",
+          "profile": "Profil",
+          "preferences": "Préférences",
+          "security": "Sécurité & mot de passe",
+          "devices": "Appareils connectés",
+          "organizations": "Mes organisations",
+          "data": "Mes données"
+        },
+
+        "profile": {
+          "title": "Profil",
+          "contacts": "Coordonnées et visibilité pour les autres participants",
+          "fields": {
+            "avatar": "Importer une photo | Changer la photo",
+            "first-name": {
+              "label": "Prénom",
+              "placeholder": "John"
+            },
+            "last-name": {
+              "label": "Nom",
+              "placeholder": "DOE"
+            },
+            "email": {
+              "label": "Adresse e-mail",
+              "placeholder": "john.doe{'@'}example.xyz"
+            },
+            "phone": {
+              "label": "Téléphone",
+              "placeholder": "+33 1 23 45 67 89"
+            },
+            "linkedin": {
+              "label": "LinkedIn",
+              "placeholder": "john-doe"
+            },
+            "visible": "Visible",
+            "visibility-caption": "Les formateurs et administrateurs de vos organisations voient toujours vos coordonnées."
+          },
+          "see-public-profile": "Voir mon profil tel que le voient les autres"
         }
       }
     }
