@@ -8,7 +8,7 @@ const props = defineProps<{
   user: User;
   app: App;
 }>();
-defineEmits<{
+const emit = defineEmits<{
   userUpdated: [User];
 }>();
 
@@ -41,6 +41,7 @@ const form = useForm({
 const submit = form.handleSubmit(async (values) => {
   const user = await send(values);
   if (!user) return;
+  emit('userUpdated', user);
   resetForm(user);
 });
 function resetForm(user?: User) {
