@@ -31,6 +31,7 @@ import { LogoutDto } from './dto/logout.dto';
 import { RequestResetTokenDto } from './dto/request-reset-token.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { ConfigService } from '@nestjs/config';
+import { UpdateAccountDto } from './dto/update-account.dto';
 
 @Injectable()
 export class AuthService {
@@ -51,6 +52,11 @@ export class AuthService {
         email,
         deletedAt: null,
       },
+    }));
+  }
+  private async userExists(id: string): Promise<boolean> {
+    return !!(await this.db.user.findUnique({
+      where: { id, deletedAt: null },
     }));
   }
   private async generateVerificationUrl(user: User, ip?: string) {
@@ -436,6 +442,48 @@ export class AuthService {
       this.logger.error(e);
       throw new InternalServerErrorException(
         'Unable to inspect. (internal error)',
+      );
+    }
+  }
+
+  async saveAccountDetails(userId: string, dto: UpdateAccountDto) {
+    if (!(await this.userExists(userId)))
+      throw new NotFoundException('User not found.');
+
+    try {
+      const { preferences, ...data } = dto;
+
+      const user = await this.db.user.update({
+        where: {
+          id: userId,
+          deletedAt: null,
+        },
+        data: {
+          ...data,
+          linkedPreferences: {
+            update: {
+              data: {
+                ...preferences,
+              },
+            },
+          },
+        },
+        include: {
+          ...USER_INCLUDES,
+        },
+      });
+
+      return new ApiResponse(new UserEntity(user));
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if (e.code === 'P2025') throw new NotFoundException('User not found.');
+        if (e.code === 'P2002')
+          throw new ConflictException('Email already exists.');
+      }
+
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to save account details. (internal error)',
       );
     }
   }

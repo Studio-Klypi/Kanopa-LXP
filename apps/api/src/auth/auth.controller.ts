@@ -6,6 +6,7 @@ import {
   Get,
   Param,
   Post,
+  Put,
   Query,
   Req,
   Res,
@@ -17,6 +18,8 @@ import { CreateUserDto } from './dto/create-user.dto';
 import {
   ApiBadRequestResponse,
   ApiBody,
+  ApiConflictResponse,
+  ApiNotFoundResponse,
   ApiOperation,
   ApiQuery,
 } from '@nestjs/swagger';
@@ -31,6 +34,9 @@ import { ActiveSession } from '../common/decorators/active-session.decorator';
 import { type Session, VerificationPurpose } from '@prisma/client';
 import { RequestResetTokenDto } from './dto/request-reset-token.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { UpdateAccountDto } from './dto/update-account.dto';
+import { ActiveUser } from '../common/decorators/active-user.decorator';
+import { UserEntity } from '../common/entities/auth/user.entity';
 
 @Controller('auth')
 export class AuthController {
@@ -150,5 +156,21 @@ export class AuthController {
     if (purpose && !Object.values(VerificationPurpose).includes(purpose))
       throw new BadRequestException('Invalid purpose.');
     return this.authService.inspectToken(token, purpose);
+  }
+
+  @Put('save')
+  @UseGuards(
+    AppGuard.for(App.Admin, App.Invitation, App.Shop, App.Learn),
+    AuthGuard,
+  )
+  @ApiOperation({ summary: 'Save account details' })
+  @ApiBody({ type: UpdateAccountDto })
+  @ApiNotFoundResponse({ description: 'User not found.' })
+  @ApiConflictResponse({ description: 'Email already exists.' })
+  async saveAccountDetails(
+    @ActiveUser() user: UserEntity,
+    @Body() body: UpdateAccountDto,
+  ) {
+    return this.authService.saveAccountDetails(user.id, body);
   }
 }
