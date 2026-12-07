@@ -30,6 +30,61 @@
           "year": "an | ans",
           "month": "mois"
         }
+      },
+      "timing": {
+        "date": {
+          "short": "dd/MM/yyyy",
+          "medium": "d MMM yyyy",
+          "long": "eee d MMM yyyy",
+          "full": "eeee d MMMM yyyy"
+        },
+        "time": {
+          "short": "hh:mm",
+          "medium": "hh:mm:ss",
+          "long": "hh:mm:ss (ms)"
+        },
+        "date-time": {
+          "simple": "{date}, {time}",
+          "verbose": "{date} à {time}",
+          "sentence": "Le {date} à {time}"
+        }
+      },
+      "signed-up-since": "sur Kanopa depuis {date}",
+      "member-of": "Membre de 1 organisation | Membre de {count} organisations"
+    },
+    "roles": {
+      "admin": "Administrateur",
+      "creator": "Créateur",
+      "trainer": "Formateur",
+      "support_1": "Support niveau 1",
+      "support_2": "Support niveau 2",
+      "analyst": "Analyste",
+      "learner": "Apprenant"
+    }
+  },
+  "pages": {
+    "account": {
+      "profile": {
+        "title": "Mon profil",
+        "description": "Vos réussites et ce que les autres participants voient de vous.",
+        "views": {
+          "me": "Ma vue",
+          "public": "Vue des participants"
+        },
+        "update": "Modifier mon profil",
+        "intro": {
+          "socials": {
+            "linkedin": "LinkedIn : {value}",
+            "email": "E-mail : {value}",
+            "phone": "Téléphone : {value}",
+            "hidden": "Masqué"
+          },
+          "statistics": {
+            "badges": "badges",
+            "finished": "formations terminées",
+            "time": "heures de formation"
+          }
+        }
       }
     }
   }
