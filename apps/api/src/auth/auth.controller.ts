@@ -40,6 +40,8 @@ import { ActiveUser } from '../common/decorators/active-user.decorator';
 import { UserEntity } from '../common/entities/auth/user.entity';
 import { UpdateThemeDto } from './dto/update-theme.dto';
 import { UpdateLangDto } from './dto/update-lang.dto';
+import { UpdateTimezoneDto } from './dto/update-timezone.dto';
+import { UpdateNotificationsDto } from './dto/update-notifications.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -202,5 +204,35 @@ export class AuthController {
   @ApiNotFoundResponse({ description: 'User not found.' })
   async saveLang(@ActiveUser() user: UserEntity, @Body() body: UpdateLangDto) {
     return this.authService.updateLanguage(user.id, body);
+  }
+
+  @Patch('save/timezone')
+  @UseGuards(
+    AppGuard.for(App.Admin, App.Invitation, App.Shop, App.Learn),
+    AuthGuard,
+  )
+  @ApiOperation({ summary: 'Update timezone' })
+  @ApiBody({ type: UpdateTimezoneDto })
+  @ApiNotFoundResponse({ description: 'User not found.' })
+  async saveTimezone(
+    @ActiveUser() user: UserEntity,
+    @Body() body: UpdateTimezoneDto,
+  ) {
+    return this.authService.updateTimezone(user.id, body);
+  }
+
+  @Patch('save/notifications')
+  @UseGuards(
+    AppGuard.for(App.Admin, App.Invitation, App.Shop, App.Learn),
+    AuthGuard,
+  )
+  @ApiOperation({ summary: 'Update notifications' })
+  @ApiBody({ type: UpdateNotificationsDto })
+  @ApiNotFoundResponse({ description: 'User not found.' })
+  async saveNotifications(
+    @ActiveUser() user: UserEntity,
+    @Body() body: UpdateNotificationsDto,
+  ) {
+    return this.authService.updateNotifications(user.id, body);
   }
 }

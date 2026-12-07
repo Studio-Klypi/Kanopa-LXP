@@ -34,6 +34,8 @@ import { ConfigService } from '@nestjs/config';
 import { UpdateAccountDto } from './dto/update-account.dto';
 import { UpdateThemeDto } from './dto/update-theme.dto';
 import { UpdateLangDto } from './dto/update-lang.dto';
+import { UpdateTimezoneDto } from './dto/update-timezone.dto';
+import { UpdateNotificationsDto } from './dto/update-notifications.dto';
 
 @Injectable()
 export class AuthService {
@@ -556,6 +558,76 @@ export class AuthService {
       this.logger.error(e);
       throw new InternalServerErrorException(
         'Unable to update theme. (internal error)',
+      );
+    }
+  }
+
+  async updateNotifications(userId: string, dto: UpdateNotificationsDto) {
+    if (!(await this.userExists(userId)))
+      throw new NotFoundException('User not found.');
+
+    try {
+      const user = await this.db.user.update({
+        where: {
+          id: userId,
+          deletedAt: null,
+        },
+        data: {
+          linkedPreferences: {
+            update: {
+              ...dto,
+            },
+          },
+        },
+        include: {
+          ...USER_INCLUDES,
+        },
+      });
+
+      return new ApiResponse(new UserEntity(user));
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if (e.code === 'P2025') throw new NotFoundException('User not found.');
+      }
+
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to save notifications. (internal error)',
+      );
+    }
+  }
+
+  async updateTimezone(userId: string, dto: UpdateTimezoneDto) {
+    if (!(await this.userExists(userId)))
+      throw new NotFoundException('User not found.');
+
+    try {
+      const user = await this.db.user.update({
+        where: {
+          id: userId,
+          deletedAt: null,
+        },
+        data: {
+          linkedPreferences: {
+            update: {
+              ...dto,
+            },
+          },
+        },
+        include: {
+          ...USER_INCLUDES,
+        },
+      });
+
+      return new ApiResponse(new UserEntity(user));
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if (e.code === 'P2025') throw new NotFoundException('User not found.');
+      }
+
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to save timezone. (internal error)',
       );
     }
   }
