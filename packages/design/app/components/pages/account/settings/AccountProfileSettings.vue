@@ -41,6 +41,7 @@ const form = useForm({
 const submit = form.handleSubmit(async (values) => {
   const user = await send(values);
   if (!user) return;
+  resetForm(user);
 });
 function resetForm(user?: User) {
   form.resetForm({
