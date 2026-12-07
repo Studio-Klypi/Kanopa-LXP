@@ -11,6 +11,10 @@
       },
       "create": "Créer",
       "add": "Ajouter",
+      "join": {
+        "default": "Rejoindre",
+        "organization": "Rejoindre une organisation"
+      },
 
       "continue": "Continuer",
       "back": "Retour",
