@@ -67,6 +67,22 @@
       "support_2": "Support niveau 2",
       "analyst": "Analyste",
       "learner": "Apprenant"
+    },
+    "languages": {
+      "fr": "Français",
+      "en": "Anglais",
+      "es": "Espagnol",
+      "de": "Allemand",
+      "ja": "Japonais"
+    },
+    "themes": {
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "notification-channels": {
+      "push": "Push (application et navigateur)",
+      "email": "E-mail"
     }
   },
   "pages": {
@@ -134,6 +150,24 @@
             "visibility-caption": "Les formateurs et administrateurs de vos organisations voient toujours vos coordonnées."
           },
           "see-public-profile": "Voir mon profil tel que le voient les autres"
+        },
+        "preferences": {
+          "title": "Préférences",
+          "fields": {
+            "language": {
+              "label": "Langue",
+              "placeholder": "Sélectionnez une langue"
+            },
+            "timezone": {
+              "label": "Fuseau horaire",
+              "placeholder": "Sélectionnez un fuseau horaire"
+            },
+            "theme": "Thème",
+            "notifications": {
+              "label": "Recevoir des notifications",
+              "placeholder": "Sélectionnez au moins 1 canal"
+            }
+          }
         }
       }
     }
