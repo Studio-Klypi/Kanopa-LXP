@@ -5,7 +5,7 @@ export enum Language {
   French = "fr",
   English = "en",
   German = "de",
-  Spanish = "en",
+  Spanish = "es",
   Japanese = "ja",
 }
 export enum Theme {
