@@ -32,6 +32,8 @@ import { RequestResetTokenDto } from './dto/request-reset-token.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { ConfigService } from '@nestjs/config';
 import { UpdateAccountDto } from './dto/update-account.dto';
+import { UpdateThemeDto } from './dto/update-theme.dto';
+import { UpdateLangDto } from './dto/update-lang.dto';
 
 @Injectable()
 export class AuthService {
@@ -484,6 +486,76 @@ export class AuthService {
       this.logger.error(e);
       throw new InternalServerErrorException(
         'Unable to save account details. (internal error)',
+      );
+    }
+  }
+
+  async updateTheme(userId: string, dto: UpdateThemeDto) {
+    if (!(await this.userExists(userId)))
+      throw new NotFoundException('User not found.');
+
+    try {
+      const user = await this.db.user.update({
+        where: {
+          id: userId,
+          deletedAt: null,
+        },
+        data: {
+          linkedPreferences: {
+            update: {
+              theme: dto.theme,
+            },
+          },
+        },
+        include: {
+          ...USER_INCLUDES,
+        },
+      });
+
+      return new ApiResponse(new UserEntity(user));
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if (e.code === 'P2025') throw new NotFoundException('User not found.');
+      }
+
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to update theme. (internal error)',
+      );
+    }
+  }
+
+  async updateLanguage(userId: string, dto: UpdateLangDto) {
+    if (!(await this.userExists(userId)))
+      throw new NotFoundException('User not found.');
+
+    try {
+      const user = await this.db.user.update({
+        where: {
+          id: userId,
+          deletedAt: null,
+        },
+        data: {
+          linkedPreferences: {
+            update: {
+              lang: dto.lang,
+            },
+          },
+        },
+        include: {
+          ...USER_INCLUDES,
+        },
+      });
+
+      return new ApiResponse(new UserEntity(user));
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if (e.code === 'P2025') throw new NotFoundException('User not found.');
+      }
+
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to update theme. (internal error)',
       );
     }
   }

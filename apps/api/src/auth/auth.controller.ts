@@ -5,6 +5,7 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -37,6 +38,8 @@ import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UpdateAccountDto } from './dto/update-account.dto';
 import { ActiveUser } from '../common/decorators/active-user.decorator';
 import { UserEntity } from '../common/entities/auth/user.entity';
+import { UpdateThemeDto } from './dto/update-theme.dto';
+import { UpdateLangDto } from './dto/update-lang.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -172,5 +175,32 @@ export class AuthController {
     @Body() body: UpdateAccountDto,
   ) {
     return this.authService.saveAccountDetails(user.id, body);
+  }
+
+  @Patch('save/theme')
+  @UseGuards(
+    AppGuard.for(App.Admin, App.Invitation, App.Shop, App.Learn),
+    AuthGuard,
+  )
+  @ApiOperation({ summary: 'Update theme' })
+  @ApiBody({ type: UpdateThemeDto })
+  @ApiNotFoundResponse({ description: 'User not found.' })
+  async saveTheme(
+    @ActiveUser() user: UserEntity,
+    @Body() body: UpdateThemeDto,
+  ) {
+    return this.authService.updateTheme(user.id, body);
+  }
+
+  @Patch('save/lang')
+  @UseGuards(
+    AppGuard.for(App.Admin, App.Invitation, App.Shop, App.Learn),
+    AuthGuard,
+  )
+  @ApiOperation({ summary: 'Update language' })
+  @ApiBody({ type: UpdateLangDto })
+  @ApiNotFoundResponse({ description: 'User not found.' })
+  async saveLang(@ActiveUser() user: UserEntity, @Body() body: UpdateLangDto) {
+    return this.authService.updateLanguage(user.id, body);
   }
 }
