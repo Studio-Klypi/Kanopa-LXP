@@ -7,6 +7,7 @@ import {
   type User,
   type UserOrganization,
 } from '@kanopa/types';
+import OrganizationSelectorItem from '~/components/menus/OrganizationSelectorItem.vue';
 
 const { locale } = useI18n();
 
@@ -45,7 +46,7 @@ const otherOrganizations = computed(() =>
         class="pl-1! py-1! h-auto!"
       >
         <UiAvatar class="size-7">
-          <UiAvatarFallback>
+          <UiAvatarFallback class="bg-primary text-primary-foreground">
             {{ organization?.name.slice(0, 2) }}
           </UiAvatarFallback>
         </UiAvatar>
@@ -61,7 +62,7 @@ const otherOrganizations = computed(() =>
     <UiDropdownMenuContent align="start">
       <UiDropdownMenuGroup class="flex items-center gap-3 px-2 pt-1 pb-2">
         <UiAvatar>
-          <UiAvatarFallback>
+          <UiAvatarFallback class="bg-primary text-primary-foreground">
             {{ organization?.name.slice(0, 2) }}
           </UiAvatarFallback>
         </UiAvatar>
@@ -97,22 +98,12 @@ const otherOrganizations = computed(() =>
       </UiDropdownMenuGroup>
       <UiDropdownMenuSeparator />
       <UiDropdownMenuGroup>
-        <NuxtLink
+        <OrganizationSelectorItem
           v-for="org in otherOrganizations"
           :key="org.id"
-          :to="computeLink(urls.learn, org)"
-          external
-        >
-          <UiDropdownMenuItem>
-            <UiAvatar class="size-6 rounded-sm">
-              <UiAvatarFallback class="text-xs">
-                {{ org.name.slice(0, 2) }}
-              </UiAvatarFallback>
-            </UiAvatar>
-
-            {{ org.name }}
-          </UiDropdownMenuItem>
-        </NuxtLink>
+          :organization="org"
+          :link="computeLink(urls.learn, org)"
+        />
         <NuxtLink to="/organizations/new">
           <UiDropdownMenuItem>
             <Plus />
