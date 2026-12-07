@@ -12,6 +12,7 @@ const { organization } = storeToRefs(useAuth());
     class="sticky top-0 z-1 bg-background flex items-center gap-8 border-b px-8 py-3"
   >
     <OrganizationSelector
+      v-if="organization"
       :user
       :organization
       :urls="{
@@ -20,6 +21,17 @@ const { organization } = storeToRefs(useAuth());
         learn: useRuntimeConfig().public.apps.learn,
       }"
     />
+    <div
+      v-else
+      class="py-1 px-2 flex items-center gap-2 font-medium text-sm"
+    >
+      <UiAvatar>
+        <UiAvatarFallback class="bg-primary text-primary-foreground">
+          KA
+        </UiAvatarFallback>
+      </UiAvatar>
+      <p>Kanopa</p>
+    </div>
 
     <nav class="flex-1">
       <NavigationButton
