@@ -25,7 +25,8 @@
       "edit": "Modifier",
       "save": "Enregistrer",
       "logout": "Déconnecter",
-      "forget": "Oublier"
+      "forget": "Oublier",
+      "download": "Télécharger"
     },
     "labels": {
       "or": "Ou",
@@ -119,7 +120,11 @@
             "finished": "formations terminées",
             "time": "heures de formation"
           }
-        }
+        },
+        "footnote": [
+          "Les participants d'une organisation ne voient que vos réussites dans cet organisation et vos badges Kanopa, jamais ce que vous suivez ailleurs. Les coordonnées affichées se règlent dans {link}.",
+          "Paramètres > Profil"
+        ]
       },
       "settings": {
         "navigation": {
@@ -209,6 +214,33 @@
         },
         "organizations": {
           "title": "Mes organisations"
+        },
+        "data": {
+          "title": "Mes données",
+          "description": "Votre compte Kanopa est commun à toutes vos organisations. Vous pouvez récupérer vos données à tout moment.",
+          "download-data": {
+            "title": "Télécharger mes données",
+            "description": "Archive ZIP (JSON, CSV et PDF). Vous recevrez un e-mail quand elle sera prête, avec un lien valable 7 jours.",
+            "fields": {
+              "account": {
+                "label": "Mon compte",
+                "value": "Identité, coordonnées, préférences, appareils et historique de connexion"
+              },
+              "organizations": {
+                "label": "Mes organisations",
+                "description": "Progression, réponses aux quiz et formulaires, dépôts, émargements, badges, messages"
+              }
+            },
+            "action": "Demander mon archive"
+          },
+          "delete-account": {
+            "title": "Supprimer mon compte Kanopa",
+            "description": [
+              "Votre compte sera supprimé de toutes vos organisations. Celles-ci peuvent conserver, sous forme anonymisée ou au titre de leurs obligations légales, certaines preuves de formation (émargements, certificats).",
+              "Pour quitter une seule organisation, rendez-vous dans {organizations}."
+            ],
+            "action": "Supprimer mon compte"
+          }
         }
       }
     }
