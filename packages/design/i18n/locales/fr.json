@@ -168,6 +168,26 @@
               "placeholder": "Sélectionnez au moins 1 canal"
             }
           }
+        },
+        "security": {
+          "title": "Sécurité & mot de passe",
+          "fields": {
+            "current-password": {
+              "label": "Mot de passe actuel",
+              "placeholder": "· · · · · · · · · · · · · · · ·"
+            },
+            "new-password": {
+              "label": "Nouveau mot de passe",
+              "placeholder": "· · · · · · · · · · · · · · · ·"
+            },
+            "confirm-password": {
+              "label": "Confirmation du mot de passe",
+              "placeholder": "· · · · · · · · · · · · · · · ·"
+            },
+            "logout": "Déconnecter mes autres appareils"
+          },
+          "action": "Modifier le mot de passe",
+          "footnote": "Ce changement s'applique à votre compte Kanopa, donc à toutes vos organisations. | Ce changement s'applique à votre compte Kanopa, donc à toutes vos organisations. Vos autres appareils seront déconnectés."
         }
       }
     }
