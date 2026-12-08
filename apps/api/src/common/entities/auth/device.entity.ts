@@ -1,6 +1,12 @@
-import { Device, DeviceOs, DevicePlatform, Prisma } from '@prisma/client';
+import {
+  Device,
+  DeviceOs,
+  DevicePlatform,
+  Prisma,
+  Session,
+} from '@prisma/client';
 import { ApiProperty } from '@nestjs/swagger';
-import type { Nullable } from '@kanopa/types';
+import type { List, Nullable } from '@kanopa/types';
 import { Exclude } from 'class-transformer';
 import { UserEntity } from './user.entity';
 
@@ -13,6 +19,8 @@ export class DeviceEntity {
   @ApiProperty({ enum: DeviceOs, nullable: true }) os: Nullable<DeviceOs>;
   @ApiProperty() firstSeenAt: Date;
   @ApiProperty() lastSeenAt: Date;
+  @ApiProperty() connected: boolean;
+  @ApiProperty() current: boolean;
 
   @ApiProperty({ type: UserEntity }) user: UserEntity;
 
@@ -21,10 +29,13 @@ export class DeviceEntity {
       linkedPreferences: true;
     };
   }>;
+  @Exclude() linkedSessions: List<Session>;
 
-  constructor(partial: Partial<Device>) {
+  constructor(partial: Partial<Device>, currentId?: string) {
     Object.assign(this, partial);
 
     this.user = new UserEntity(this.relUser);
+    this.connected = this.linkedSessions.length > 0;
+    this.current = this.id === currentId;
   }
 }

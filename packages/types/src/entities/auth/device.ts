@@ -1,12 +1,12 @@
 import { User } from "./user.js";
 import { Nullable } from "../../objects/object.js";
 
-enum DevicePlatform {
+export enum DevicePlatform {
   Desktop = "desktop",
   Tablet = "tablet",
   Mobile = "mobile",
 }
-enum DeviceOs {
+export enum DeviceOs {
   MacOs = "macOS",
   IOs = "iOs",
   Android = "android",
@@ -24,6 +24,8 @@ export interface Device {
   os: Nullable<DeviceOs>;
   firstSeenAt: Date;
   lastSeenAt: Date;
+  connected: boolean;
+  current: boolean;
 
   user: User;
 }

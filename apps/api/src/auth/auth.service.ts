@@ -38,6 +38,7 @@ import { UpdateLangDto } from './dto/update-lang.dto';
 import { UpdateTimezoneDto } from './dto/update-timezone.dto';
 import { UpdateNotificationsDto } from './dto/update-notifications.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { DeviceEntity } from '../common/entities/auth/device.entity';
 
 @Injectable()
 export class AuthService {
@@ -696,6 +697,25 @@ export class AuthService {
         'Unable to change password. (internal error)',
       );
     }
+  }
+
+  async recoverUserDevices(userId: string, deviceId: string) {
+    const devices = await this.deviceService.listForUser(userId);
+    return new ApiResponse(
+      devices.map((device) => new DeviceEntity(device, deviceId)),
+    );
+  }
+
+  async disconnectDevice(userId: string, deviceId: string) {
+    await this.deviceService.disconnect(userId, deviceId);
+  }
+
+  async disconnectAllDevices(userId: string, deviceId: string) {
+    await this.deviceService.disconnectForUserExcept(userId, deviceId);
+  }
+
+  async forgetDevice(userId: string, deviceId: string) {
+    await this.deviceService.forget(userId, deviceId);
   }
 
   @Cron('*/15 * * * *')

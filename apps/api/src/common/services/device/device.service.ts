@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { UAParser } from 'ua-parser-js';
-import type { Request, Response } from 'express';
+import type { CookieOptions, Request, Response } from 'express';
 import { Device, DeviceOs, DevicePlatform, Prisma } from '@prisma/client';
 import { DatabaseService } from '../../database/database.service';
 import { CryptoUtils } from '@kanopa/types';
@@ -14,6 +14,30 @@ import {
 export class DeviceService {
   constructor(private readonly db: DatabaseService) {}
 
+  private cookieOptions(): CookieOptions {
+    const isDevelopment = process.env.ENVIRONMENT === 'development';
+
+    let domain = '.kanopa.app';
+    switch (process.env.ENVIRONMENT) {
+      case 'development':
+        domain = 'localhost';
+        break;
+      case 'staging':
+        domain = '.staging.kanopa.app';
+        break;
+    }
+
+    return {
+      path: '/',
+      domain,
+      // *.localhost subdomains aren't same-site to each other (localhost
+      // isn't on the public suffix list), so Lax blocks cross-subdomain
+      // requests in dev. None works here because Chrome/Firefox treat
+      // localhost as a secure context even over http.
+      sameSite: isDevelopment ? 'none' : 'lax',
+      secure: true,
+    };
+  }
   private async hashKey(input: string) {
     return CryptoUtils.hash(input);
   }
@@ -65,13 +89,8 @@ export class DeviceService {
 
   setFingerprint(device: Device, res: Response) {
     res.cookie(DEVICE_FINGERPRINT_KEY, device.keyHash, {
-      secure: false,
+      ...this.cookieOptions(),
       httpOnly: true,
-      path: '/',
-      ...(process.env.ENVIRONMENT !== 'development' && {
-        domain: '.kanopa.app',
-        secure: true,
-      }),
     });
   }
 
@@ -157,6 +176,42 @@ export class DeviceService {
       where: {
         id: deviceId,
         userId,
+      },
+    });
+  }
+  async disconnect(userId: string, deviceId: string) {
+    const now = new Date();
+
+    await this.db.session.updateMany({
+      where: {
+        userId,
+        deviceId,
+        expiresAt: {
+          gt: now,
+        },
+        revokedAt: null,
+      },
+      data: {
+        revokedAt: now,
+      },
+    });
+  }
+  async disconnectForUserExcept(userId: string, deviceId: string) {
+    const now = new Date();
+
+    await this.db.session.updateMany({
+      where: {
+        userId,
+        deviceId: {
+          not: deviceId,
+        },
+        expiresAt: {
+          gt: now,
+        },
+        revokedAt: null,
+      },
+      data: {
+        revokedAt: now,
       },
     });
   }

@@ -8,4 +8,12 @@ export const DEVICE_INCLUDES = {
       ...USER_INCLUDES,
     },
   },
+  linkedSessions: {
+    where: {
+      revokedAt: null,
+      expiresAt: {
+        gt: new Date(),
+      },
+    },
+  },
 } as const;

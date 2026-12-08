@@ -118,8 +118,6 @@ export class SessionService {
           session.relUser?.linkedPreferences?.timezone,
         );
 
-        this.deviceService.setFingerprint(device, res);
-
         await this.mailService.send({
           to: session.relUser.email,
           template: 'new-device-detected',
@@ -129,6 +127,7 @@ export class SessionService {
           },
         });
       }
+      this.deviceService.setFingerprint(device, res);
 
       const publicToken = `${userId}.${session.id}.${token}`;
       this.setSessionCookie(publicToken, res);

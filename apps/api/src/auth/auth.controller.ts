@@ -44,6 +44,8 @@ import { UpdateLangDto } from './dto/update-lang.dto';
 import { UpdateTimezoneDto } from './dto/update-timezone.dto';
 import { UpdateNotificationsDto } from './dto/update-notifications.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { ActiveDevice } from '../common/decorators/active-device.decorator';
+import { DeviceEntity } from '../common/entities/auth/device.entity';
 
 @Controller('auth')
 export class AuthController {
@@ -254,5 +256,57 @@ export class AuthController {
     @Body() body: ChangePasswordDto,
   ) {
     return this.authService.changePassword(user.id, session.id, body);
+  }
+
+  @Get('devices')
+  @UseGuards(
+    AppGuard.for(App.Admin, App.Invitation, App.Shop, App.Learn),
+    AuthGuard,
+  )
+  @ApiOperation({ summary: 'Get user devices' })
+  async getDevices(
+    @ActiveUser() user: UserEntity,
+    @ActiveDevice() device: DeviceEntity,
+  ) {
+    return this.authService.recoverUserDevices(user.id, device.id);
+  }
+
+  @Delete('devices/disconnect/all')
+  @UseGuards(
+    AppGuard.for(App.Admin, App.Invitation, App.Shop, App.Learn),
+    AuthGuard,
+  )
+  @ApiOperation({ summary: 'Disconnect all devices' })
+  async disconnectAllDevices(
+    @ActiveUser() user: UserEntity,
+    @ActiveDevice() device: DeviceEntity,
+  ) {
+    return this.authService.disconnectAllDevices(user.id, device.id);
+  }
+
+  @Delete('devices/disconnect/:deviceId')
+  @UseGuards(
+    AppGuard.for(App.Admin, App.Invitation, App.Shop, App.Learn),
+    AuthGuard,
+  )
+  @ApiOperation({ summary: 'Disconnect device' })
+  async disconnect(
+    @ActiveUser() user: UserEntity,
+    @Param('deviceId') deviceId: string,
+  ) {
+    return this.authService.disconnectDevice(user.id, deviceId);
+  }
+
+  @Delete('devices/forget/:deviceId')
+  @UseGuards(
+    AppGuard.for(App.Admin, App.Invitation, App.Shop, App.Learn),
+    AuthGuard,
+  )
+  @ApiOperation({ summary: 'Forget device' })
+  async forgetDevice(
+    @ActiveUser() user: UserEntity,
+    @Param('deviceId') deviceId: string,
+  ) {
+    return this.authService.forgetDevice(user.id, deviceId);
   }
 }
