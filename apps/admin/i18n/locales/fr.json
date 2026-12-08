@@ -1,0 +1,40 @@
+{
+  "navigation": {
+    "general": {
+      "dashboard": "Tableau de bord"
+    },
+    "learning": {
+      "label": "Formation",
+      "programs": "Programmes",
+      "cohorts": "Cohortes"
+    },
+    "sells": {
+      "label": "Vente",
+      "shop": "Boutique"
+    },
+    "admin": {
+      "label": "Administration",
+      "users": "Utilisateurs",
+      "support": "Support",
+      "qualiopi-audit": "Audit Qualiopi",
+      "settings": "Paramètres"
+    },
+    "events": "Événements",
+    "resources": "Ressources",
+    "news": "Nouveautés",
+    "subscription": {
+      "title": "Abonnement Kanopa",
+      "renews-on": "Renouvellement le {date}",
+      "manage": "Gérer l'abonnement"
+    }
+  },
+
+  "settings": {
+    "navigation": {
+      "organization": "Organisation",
+      "shop": "Boutique en ligne",
+      "billing": "Facturation",
+      "data": "Données"
+    }
+  }
+}
