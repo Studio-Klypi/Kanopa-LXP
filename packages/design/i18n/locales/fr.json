@@ -22,7 +22,9 @@
       "previous": "Précédent",
 
       "edit": "Modifier",
-      "save": "Enregistrer"
+      "save": "Enregistrer",
+      "logout": "Déconnecter",
+      "forget": "Oublier"
     },
     "labels": {
       "or": "Ou",
@@ -83,6 +85,15 @@
     "notification-channels": {
       "push": "Push (application et navigateur)",
       "email": "E-mail"
+    },
+    "device-os": {
+      "macOs": "Mac OS",
+      "iOs": "iOs",
+      "android": "Android",
+      "windows": "Windows",
+      "linux": "Linux",
+      "chromeOs": "Chrome OS",
+      "other": "Inconnu"
     }
   },
   "pages": {
@@ -188,6 +199,12 @@
           },
           "action": "Modifier le mot de passe",
           "footnote": "Ce changement s'applique à votre compte Kanopa, donc à toutes vos organisations. | Ce changement s'applique à votre compte Kanopa, donc à toutes vos organisations. Vos autres appareils seront déconnectés."
+        },
+        "devices": {
+          "title": "Appareils connectés",
+          "logout-devices": "Déconnecter tous les appareils",
+          "current-device": "Cet appareil",
+          "last-activity": "dernière activité le {date}"
         }
       }
     }
