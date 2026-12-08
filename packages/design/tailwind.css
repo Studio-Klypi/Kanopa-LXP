@@ -110,6 +110,7 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-safe-background: color-mix(in oklch, var(--secondary) 15%, oklch(from var(--background) l 0 h));
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -167,7 +168,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-safe-background text-foreground;
   }
   *::selection {
     @apply bg-primary/20 text-primary;
