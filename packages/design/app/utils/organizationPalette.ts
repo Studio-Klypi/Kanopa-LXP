@@ -11,10 +11,14 @@ interface Oklch {
 export type OrganizationPaletteToken
   = | 'primary'
     | 'primary-foreground'
+    | 'sidebar-primary'
+    | 'sidebar-primary-foreground'
     | 'secondary'
     | 'secondary-foreground'
     | 'accent'
     | 'accent-foreground'
+    | 'sidebar-accent'
+    | 'sidebar-accent-foreground'
     | 'muted'
     | 'muted-foreground'
     | 'card'
@@ -22,7 +26,9 @@ export type OrganizationPaletteToken
     | 'popover'
     | 'popover-foreground'
     | 'border'
+    | 'sidebar-border'
     | 'input'
+    | 'sidebar-ring'
     | 'ring';
 
 export type OrganizationPalette = Record<OrganizationPaletteToken, string>;
@@ -163,6 +169,12 @@ export function generateOrganizationPalette(accentColor: string): {
         light.inkDark,
         light.inkLight,
       ),
+      'sidebar-primary': css(primaryLight),
+      'sidebar-primary-foreground': foregroundFor(
+        primaryLight,
+        light.inkDark,
+        light.inkLight,
+      ),
       'secondary': css(light.secondary),
       'secondary-foreground': foregroundFor(
         light.secondary,
@@ -171,6 +183,12 @@ export function generateOrganizationPalette(accentColor: string): {
       ),
       'accent': css(light.accent),
       'accent-foreground': foregroundFor(
+        light.accent,
+        light.inkDark,
+        light.inkLight,
+      ),
+      'sidebar-accent': css(light.accent),
+      'sidebar-accent-foreground': foregroundFor(
         light.accent,
         light.inkDark,
         light.inkLight,
@@ -190,12 +208,20 @@ export function generateOrganizationPalette(accentColor: string): {
         light.inkLight,
       ),
       'border': css(light.border),
+      'sidebar-border': css(light.border),
       'input': css(light.border),
       'ring': css(light.ring),
+      'sidebar-ring': css(light.ring),
     },
     dark: {
       'primary': css(primaryDark),
       'primary-foreground': foregroundFor(
+        primaryDark,
+        dark.inkDark,
+        dark.inkLight,
+      ),
+      'sidebar-primary': css(primaryDark),
+      'sidebar-primary-foreground': foregroundFor(
         primaryDark,
         dark.inkDark,
         dark.inkLight,
@@ -212,6 +238,12 @@ export function generateOrganizationPalette(accentColor: string): {
         dark.inkDark,
         dark.inkLight,
       ),
+      'sidebar-accent': css(dark.accent),
+      'sidebar-accent-foreground': foregroundFor(
+        dark.accent,
+        dark.inkDark,
+        dark.inkLight,
+      ),
       'muted': css(dark.muted),
       'muted-foreground': css(dark.mutedForeground),
       'card': css(dark.card),
@@ -223,8 +255,10 @@ export function generateOrganizationPalette(accentColor: string): {
         dark.inkLight,
       ),
       'border': css(dark.border),
+      'sidebar-border': css(dark.border),
       'input': css(dark.border),
       'ring': css(dark.ring),
+      'sidebar-ring': css(dark.ring),
     },
   };
 }

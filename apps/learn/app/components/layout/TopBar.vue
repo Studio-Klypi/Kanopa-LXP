@@ -2,6 +2,7 @@
 import UserMenu from '@kanopa/design/app/components/menus/UserMenu.vue';
 import OrganizationSelector from '@kanopa/design/app/components/menus/OrganizationSelector.vue';
 import NavigationButton from '~/components/layout/entities/NavigationButton.vue';
+import { App } from '@kanopa/types';
 
 const user = useActiveUser();
 const { organization } = storeToRefs(useAuth());
@@ -15,6 +16,7 @@ const { organization } = storeToRefs(useAuth());
       v-if="organization"
       :user
       :organization
+      :app="App.Learn"
       :urls="{
         adminPortal: useRuntimeConfig().public.apps.admin.url,
         adminSettings: useRuntimeConfig().public.apps.admin.settings,

@@ -6,6 +6,7 @@ import basicAuth from 'express-basic-auth';
 import cookieParser from 'cookie-parser';
 import { isAllowedOrigin } from './common/utils/cors.utils';
 import { HttpClassSerializerInterceptor } from './common/interceptors/http-class-serializer.interceptor';
+import { CacheControlInterceptor } from './common/interceptors/cache-control.interceptor';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { apiReference } from '@scalar/nestjs-api-reference';
 
@@ -18,6 +19,7 @@ function computePort() {
 
 function configApp(app: NestExpressApplication) {
   app.set('query parser', 'extended');
+  app.set('etag', false);
   app.use(cookieParser());
   app.enableCors({
     origin: (origin, cb) => {
@@ -62,6 +64,7 @@ async function bootstrap() {
   );
   app.useGlobalInterceptors(
     new HttpClassSerializerInterceptor(app.get(Reflector)),
+    new CacheControlInterceptor(app.get(Reflector)),
   );
 
   setupReference(app);

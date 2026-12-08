@@ -33,7 +33,7 @@ const activeClasses: HTMLAttributes['class'] = 'bg-primary/15! text-primary!';
 
 <template>
   <nav
-    class="flex flex-row overflow-x-auto bg-background sticky top-18 @3xl/layout:top-24 @3xl/layout:flex-col @3xl/layout:overflow-x-hidden @3xl/layout:max-w-3xs"
+    class="shrink-0 flex flex-row overflow-x-auto w-full bg-safe-background @3xl/layout:flex-col @3xl/layout:overflow-x-hidden @3xl/layout:max-w-3xs"
   >
     <p
       class="hidden @3xl/layout:block text-sm uppercase font-medium text-muted-foreground mb-3"

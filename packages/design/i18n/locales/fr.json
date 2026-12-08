@@ -30,6 +30,7 @@
     },
     "labels": {
       "or": "Ou",
+      "soon": "Bientôt",
       "popular": "Populaire",
       "logged-as": "Connecté en tant que {name}",
       "billing-period": {
@@ -96,6 +97,19 @@
       "linux": "Linux",
       "chromeOs": "Chrome OS",
       "other": "Inconnu"
+    },
+    "navigation": {
+      "organization": {
+        "learn-portal": "Portail apprenant",
+        "admin-portal": "Portail d'administration",
+        "settings": "Paramètres de l'organisation",
+        "other-organizations": "Autres organisations"
+      },
+      "user": {
+        "profile": "Mon profil",
+        "settings": "Paramètres",
+        "logout": "Déconnexion"
+      }
     }
   },
   "pages": {

@@ -1,6 +1,14 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronUp, Plus, Settings, Shield } from '@lucide/vue';
 import {
+  ChevronDown,
+  ChevronUp,
+  GraduationCap,
+  Plus,
+  Settings,
+  Shield,
+} from '@lucide/vue';
+import {
+  App,
   type Nullable,
   type Organization,
   StringUtils,
@@ -14,6 +22,7 @@ const { locale } = useI18n();
 const props = defineProps<{
   user: User;
   organization: Nullable<Organization>;
+  app: App;
   urls: {
     adminPortal: string;
     adminSettings: string;
@@ -41,23 +50,25 @@ const otherOrganizations = computed(() =>
     v-slot="{ open }"
   >
     <UiDropdownMenuTrigger as-child>
-      <UiButton
-        variant="ghost"
-        class="pl-1! py-1! h-auto!"
-      >
-        <UiAvatar class="size-7">
-          <UiAvatarFallback class="bg-primary text-primary-foreground">
-            {{ organization?.name.slice(0, 2) }}
-          </UiAvatarFallback>
-        </UiAvatar>
+      <slot>
+        <UiButton
+          variant="ghost"
+          class="pl-1! py-1! h-auto!"
+        >
+          <UiAvatar class="size-7">
+            <UiAvatarFallback class="bg-primary text-primary-foreground">
+              {{ organization?.name.slice(0, 2) }}
+            </UiAvatarFallback>
+          </UiAvatar>
 
-        {{ organization?.name }}
+          {{ organization?.name }}
 
-        <component
-          :is="open ? ChevronUp : ChevronDown"
-          class="text-muted-foreground"
-        />
-      </UiButton>
+          <component
+            :is="open ? ChevronUp : ChevronDown"
+            class="text-muted-foreground"
+          />
+        </UiButton>
+      </slot>
     </UiDropdownMenuTrigger>
     <UiDropdownMenuContent align="start">
       <UiDropdownMenuGroup class="flex items-center gap-3 px-2 pt-1 pb-2">
@@ -78,33 +89,44 @@ const otherOrganizations = computed(() =>
       </UiDropdownMenuGroup>
       <UiDropdownMenuGroup>
         <NuxtLink
-          :to="computeLink(urls.adminPortal)"
+          :to="computeLink(app === App.Admin ? urls.learn : urls.adminPortal)"
           external
         >
           <UiDropdownMenuItem>
-            <Shield />
-            {{ $t("navigation.organization.admin-portal") }}
+            <template v-if="app === App.Admin">
+              <GraduationCap />
+              {{ $t("common.navigation.organization.learn-portal") }}
+            </template>
+            <template v-else>
+              <Shield />
+              {{ $t("common.navigation.organization.admin-portal") }}
+            </template>
           </UiDropdownMenuItem>
         </NuxtLink>
         <NuxtLink
           :to="computeLink(urls.adminSettings)"
-          external
+          :external="urls.adminSettings.startsWith('http')"
         >
           <UiDropdownMenuItem>
             <Settings />
-            {{ $t("navigation.organization.settings") }}
+            {{ $t("common.navigation.organization.settings") }}
           </UiDropdownMenuItem>
         </NuxtLink>
       </UiDropdownMenuGroup>
       <UiDropdownMenuSeparator />
       <UiDropdownMenuGroup>
+        <UiDropdownMenuLabel>
+          {{ $t("common.navigation.organization.other-organizations") }}
+        </UiDropdownMenuLabel>
         <OrganizationSelectorItem
           v-for="org in otherOrganizations"
           :key="org.id"
           :organization="org"
-          :link="computeLink(urls.learn, org)"
+          :link="
+            computeLink(app === App.Admin ? urls.adminPortal : urls.learn, org)
+          "
         />
-        <NuxtLink to="/organizations/new">
+        <NuxtLink :to="`${computeLink(urls.learn)}/organizations/new`">
           <UiDropdownMenuItem>
             <Plus />
             {{ $t("common.buttons.new.organization") }}

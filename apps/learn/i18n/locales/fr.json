@@ -7,17 +7,7 @@
     "documents": "Documents",
     "badges": "Badges",
     "activity": "Activité",
-    "support": "Support",
-
-    "organization": {
-      "admin-portal": "Portail d'administration",
-      "settings": "Paramètres de l'organisation"
-    },
-    "user": {
-      "profile": "Mon profil",
-      "settings": "Paramètres",
-      "logout": "Déconnexion"
-    }
+    "support": "Support"
   },
 
   "organization": {

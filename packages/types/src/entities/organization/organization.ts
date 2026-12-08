@@ -53,7 +53,7 @@ export interface Organization {
   deletedAt: Nullable<Date>;
 
   plan: Plan;
-  entitlementsOverride: List<OrganizationEntitlementOverride>;
+  entitlementOverrides: List<OrganizationEntitlementOverride>;
 }
 
 export interface OrganizationMembership {

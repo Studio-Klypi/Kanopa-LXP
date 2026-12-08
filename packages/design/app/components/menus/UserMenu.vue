@@ -88,13 +88,13 @@ async function logout() {
         <NuxtLink to="/account/profile">
           <UiDropdownMenuItem>
             <UserIcon />
-            {{ $t("navigation.user.profile") }}
+            {{ $t("common.navigation.user.profile") }}
           </UiDropdownMenuItem>
         </NuxtLink>
         <NuxtLink to="/account/settings">
           <UiDropdownMenuItem>
             <Settings />
-            {{ $t("navigation.user.settings") }}
+            {{ $t("common.navigation.user.settings") }}
           </UiDropdownMenuItem>
         </NuxtLink>
       </UiDropdownMenuGroup>
@@ -107,7 +107,7 @@ async function logout() {
         >
           <UiSpinner v-if="loading" />
           <LogOut v-else />
-          {{ $t("navigation.user.logout") }}
+          {{ $t("common.navigation.user.logout") }}
         </UiDropdownMenuItem>
       </UiDropdownMenuGroup>
     </UiDropdownMenuContent>

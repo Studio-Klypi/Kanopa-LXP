@@ -10,6 +10,7 @@ import { AppGuard } from '../common/guards/app.guard';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { ActiveUser } from '../common/decorators/active-user.decorator';
 import { UserEntity } from '../common/entities/auth/user.entity';
+import { CacheControl } from '../common/decorators/cache-control.decorator';
 
 @Controller('organizations')
 export class OrganizationsController {
@@ -17,6 +18,7 @@ export class OrganizationsController {
 
   @Get('public/:alias')
   @UseGuards(AppGuard.for(App.Auth, App.Shop, App.Invitation))
+  @CacheControl('public, max-age=60')
   @ApiOperation({ summary: 'Get organization public details' })
   async getPublicOrganization(@Param('alias') alias: string) {
     return this.organizationsService.getPublic(alias);
