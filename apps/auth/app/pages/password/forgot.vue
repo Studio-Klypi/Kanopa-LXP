@@ -179,7 +179,10 @@ const submit = form.handleSubmit(async (values) => {
           </UiFormField>
 
           <footer class="flex flex-col gap-3">
-            <UiButton :disabled="loading.forgotPassword">
+            <UiButton
+              type="submit"
+              :disabled="loading.forgotPassword"
+            >
               {{ $t("forgot-password.action") }}
               <LoaderCircle
                 v-if="loading.forgotPassword"

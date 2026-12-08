@@ -310,7 +310,10 @@ const submit = form.handleSubmit(async (values) => {
           </UiFormField>
 
           <footer class="flex flex-col gap-6">
-            <UiButton :disabled="!form.meta.value.valid || loading.register">
+            <UiButton
+              type="submit"
+              :disabled="!form.meta.value.valid || loading.register"
+            >
               {{ $t("register.action") }}
               <UiSpinner v-if="loading.register" />
             </UiButton>
