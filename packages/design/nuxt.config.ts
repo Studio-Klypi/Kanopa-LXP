@@ -45,6 +45,7 @@ export default defineNuxtConfig({
       },
       apps: {
         login: '',
+        learn: '',
       },
     },
   },

@@ -21,6 +21,7 @@
       "next": "Suivant",
       "previous": "Précédent",
 
+      "open": "Ouvrir",
       "edit": "Modifier",
       "save": "Enregistrer",
       "logout": "Déconnecter",
@@ -205,6 +206,9 @@
           "logout-devices": "Déconnecter tous les appareils",
           "current-device": "Cet appareil",
           "last-activity": "dernière activité le {date}"
+        },
+        "organizations": {
+          "title": "Mes organisations"
         }
       }
     }
