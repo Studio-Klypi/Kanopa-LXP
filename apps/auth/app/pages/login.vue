@@ -42,7 +42,6 @@ const submit = form.handleSubmit(async (values) => {
     name="login"
     class="grid grid-cols-2"
   >
-    {{ form.errors }}
     <section
       class="bg-primary text-primary-foreground grid grid-rows-3 p-8 relative overflow-hidden isolate"
     >
