@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 import { Cron } from '@nestjs/schedule';
-import type { Request, Response } from 'express';
+import type { CookieOptions, Request, Response } from 'express';
 import {
   CryptoUtils,
   DateUtils,
@@ -29,7 +29,7 @@ export class SessionService {
     private readonly mailService: MailService,
   ) {}
 
-  private sessionCookieOptions() {
+  private sessionCookieOptions(): CookieOptions {
     const isDevelopment = process.env.ENVIRONMENT === 'development';
 
     let domain = '.kanopa.app';
@@ -49,7 +49,7 @@ export class SessionService {
       // isn't on the public suffix list), so Lax blocks cross-subdomain
       // requests in dev. None works here because Chrome/Firefox treat
       // localhost as a secure context even over http.
-      sameSite: (isDevelopment ? 'none' : 'lax') as 'none' | 'lax',
+      sameSite: isDevelopment ? 'none' : 'lax',
       secure: true,
     };
   }
@@ -236,6 +236,27 @@ export class SessionService {
       this.clearSessionCookie(res);
     } catch (e) {
       this.logger.error(e);
+    }
+  }
+
+  async revokeForUserExcept(userId: string, sessionId: string) {
+    try {
+      await this.db.session.updateMany({
+        where: {
+          userId,
+          id: {
+            not: sessionId,
+          },
+        },
+        data: {
+          revokedAt: new Date(),
+        },
+      });
+    } catch (e) {
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to revoke sessions. (internal error)',
+      );
     }
   }
 

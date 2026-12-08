@@ -20,6 +20,7 @@ import {
   ApiBadRequestResponse,
   ApiBody,
   ApiConflictResponse,
+  ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOperation,
   ApiQuery,
@@ -42,6 +43,7 @@ import { UpdateThemeDto } from './dto/update-theme.dto';
 import { UpdateLangDto } from './dto/update-lang.dto';
 import { UpdateTimezoneDto } from './dto/update-timezone.dto';
 import { UpdateNotificationsDto } from './dto/update-notifications.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -234,5 +236,23 @@ export class AuthController {
     @Body() body: UpdateNotificationsDto,
   ) {
     return this.authService.updateNotifications(user.id, body);
+  }
+
+  @Patch('save/password')
+  @UseGuards(AppGuard.for(App.Admin, App.Invitation, App.Shop, App.Learn))
+  @ApiOperation({ summary: 'Update password' })
+  @ApiBody({ type: ChangePasswordDto })
+  @ApiNotFoundResponse({
+    description: 'User not found or no password authentication configured.',
+  })
+  @ApiForbiddenResponse({
+    description: 'New password should be different from the current one.',
+  })
+  async savePassword(
+    @ActiveUser() user: UserEntity,
+    @ActiveSession() session: Session,
+    @Body() body: ChangePasswordDto,
+  ) {
+    return this.authService.changePassword(user.id, session.id, body);
   }
 }

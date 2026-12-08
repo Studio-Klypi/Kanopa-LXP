@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   GoneException,
   Injectable,
   InternalServerErrorException,
@@ -36,6 +37,7 @@ import { UpdateThemeDto } from './dto/update-theme.dto';
 import { UpdateLangDto } from './dto/update-lang.dto';
 import { UpdateTimezoneDto } from './dto/update-timezone.dto';
 import { UpdateNotificationsDto } from './dto/update-notifications.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 @Injectable()
 export class AuthService {
@@ -628,6 +630,70 @@ export class AuthService {
       this.logger.error(e);
       throw new InternalServerErrorException(
         'Unable to save timezone. (internal error)',
+      );
+    }
+  }
+
+  async changePassword(
+    userId: string,
+    sessionId: string,
+    dto: ChangePasswordDto,
+  ) {
+    if (!(await this.userExists(userId)))
+      throw new NotFoundException('User not found.');
+
+    if (dto.current === dto.new)
+      throw new BadRequestException(
+        "Password couldn't be the same as the current one.",
+      );
+
+    try {
+      const userPassword = await this.db.userPassword.findUniqueOrThrow({
+        where: {
+          userId,
+        },
+      });
+      if (!(await argon2.verify(userPassword.passwordHash, dto.current)))
+        throw new ForbiddenException('Current password is incorrect.');
+
+      const user = await this.db.user.update({
+        where: {
+          id: userId,
+          deletedAt: null,
+        },
+        data: {
+          linkedPassword: {
+            update: {
+              passwordHash: await argon2.hash(dto.new),
+            },
+          },
+        },
+        include: {
+          ...USER_INCLUDES,
+        },
+      });
+
+      if (dto.logout)
+        await this.sessionService.revokeForUserExcept(userId, sessionId);
+      await this.mailService.send({
+        to: user.email,
+        template: 'password-changed',
+        context: {
+          firstName: user.firstName,
+        },
+      });
+
+      return new ApiResponse(new UserEntity(user));
+    } catch (e) {
+      if (e instanceof InternalServerErrorException) throw e;
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if (e.code === 'P2025')
+          throw new NotFoundException('User has no password authentication.');
+      }
+
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to change password. (internal error)',
       );
     }
   }
