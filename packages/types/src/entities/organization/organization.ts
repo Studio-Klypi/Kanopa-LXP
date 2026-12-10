@@ -1,6 +1,6 @@
 import { OrganizationEntitlementOverride, Plan } from "./billing.js";
 import { List, Nullable } from "../../objects/object.js";
-import { User } from "../auth/user.js";
+import { Language, User } from "../auth/user.js";
 
 export enum OrganizationType {
   LearningProvider = "learningProvider",
@@ -38,6 +38,7 @@ export interface UserOrganization {
 
 export interface Organization {
   id: string;
+  type: OrganizationType;
   status: OrganizationStatus;
   alias: string;
   name: string;
@@ -46,8 +47,9 @@ export interface Organization {
   registrationNumber: Nullable<string>;
   activityDeclarationNumber: Nullable<string>;
   country: string;
+  defaultLanguage: Language;
+  timezone: string;
   qualiopiCertified: boolean;
-  type: OrganizationType;
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Nullable<Date>;

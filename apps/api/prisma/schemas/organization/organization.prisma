@@ -3,12 +3,14 @@ enum OrganizationType {
   company
   freelance
 }
+
 enum OrganizationStatus {
   active
   suspended
   readOnly
   deleted
 }
+
 enum OrganizationRole {
   admin
   creator
@@ -18,6 +20,7 @@ enum OrganizationRole {
   analyst
   learner
 }
+
 enum OrganizationMembershipStatus {
   active
   suspended
@@ -27,8 +30,9 @@ enum OrganizationMembershipStatus {
 model Organization {
   id                        String             @id @default(cuid())
   planId                    String
+  type                      OrganizationType
   status                    OrganizationStatus @default(active)
-  alias                     String             @db.Citext @unique
+  alias                     String             @unique @db.Citext
   name                      String
   accentColor               String             @default("#1159a2")
   logoKey                   String?
@@ -36,10 +40,11 @@ model Organization {
   registrationNumber        String?
   activityDeclarationNumber String?
   country                   String             @db.Char(2)
+  defaultLanguage           Language           @default(fr)
+  timezone                  String             @default("Europe/Paris")
   qualiopiCertified         Boolean            @default(false)
-  type                      OrganizationType
-  createdAt                 DateTime           @db.Timestamptz(3) @default(now())
-  updatedAt                 DateTime           @db.Timestamptz(3) @updatedAt
+  createdAt                 DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt                 DateTime           @updatedAt @db.Timestamptz(3)
   deletedAt                 DateTime?          @db.Timestamptz(3)
 
   relPlan Plan @relation(fields: [planId], references: [id], onDelete: Restrict)
@@ -55,8 +60,8 @@ model OrganizationMembership {
   userId         String
   status         OrganizationMembershipStatus @default(active)
   role           OrganizationRole             @default(learner)
-  createdAt      DateTime                     @db.Timestamptz(3) @default(now())
-  updatedAt      DateTime                     @db.Timestamptz(3) @updatedAt
+  createdAt      DateTime                     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime                     @updatedAt @db.Timestamptz(3)
   endedAt        DateTime?                    @db.Timestamptz(3)
 
   relUser         User         @relation(fields: [userId], references: [id], onDelete: Restrict)

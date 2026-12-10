@@ -1,5 +1,6 @@
 import {
   EntitlementKey,
+  Language,
   Organization,
   OrganizationEntitlementOverride,
   OrganizationRole,
@@ -55,6 +56,7 @@ export class OrganizationEntitlementOverrideEntity {
 
 export class OrganizationEntity {
   @ApiProperty() id: string;
+  @ApiProperty({ enum: OrganizationType }) type: OrganizationType;
   @ApiProperty({ enum: OrganizationStatus }) status: OrganizationStatus;
   @ApiProperty() alias: string;
   @ApiProperty() name: string;
@@ -65,8 +67,9 @@ export class OrganizationEntity {
   @ApiProperty({ type: String, nullable: true })
   activityDeclarationNumber: Nullable<string>;
   @ApiProperty({ example: 'FR' }) country: string;
+  @ApiProperty({ enum: Language }) defaultLanguage: Language;
+  @ApiProperty() timezone: string;
   @ApiProperty({ type: Boolean, default: false }) qualiopiCertified: boolean;
-  @ApiProperty({ enum: OrganizationType }) type: OrganizationType;
   @ApiProperty() createdAt: Date;
   @ApiProperty() updatedAt: Date;
   @ApiProperty({ type: Date, nullable: true }) deletedAt: Nullable<Date>;
