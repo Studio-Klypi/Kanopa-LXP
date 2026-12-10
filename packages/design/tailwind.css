@@ -6,7 +6,7 @@
 @source "./app/**";
 @source "../../apps/**";
 
-:root {
+:root, .light {
   --background: oklch(0.9904 0.0045 258.3243);
   --foreground: oklch(0.2022 0.0101 248.3268);
   --card: oklch(0.9904 0.0045 258.3243);
