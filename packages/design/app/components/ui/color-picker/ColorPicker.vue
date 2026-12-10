@@ -87,8 +87,13 @@ const colorHsv = ref<HsvaColor>(getColorAsHsva(props.value));
 watch(
   () => props.value,
   (newValue) => {
-    if (newValue) {
+    if (!newValue) return;
+
+    try {
       colorHsv.value = getColorAsHsva(newValue);
+    }
+    catch {
+      // Invalid/incomplete color value (e.g. mid-typed hex), ignore
     }
   },
   { deep: true },

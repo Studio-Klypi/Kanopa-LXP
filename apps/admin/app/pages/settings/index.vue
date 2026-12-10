@@ -151,6 +151,9 @@ const themePreview = useColorThemeVars(
           <UiCardTitle class="text-lg">
             {{ $t("settings.organization.appearance.title") }}
           </UiCardTitle>
+          <UiCardDescription>
+            {{ $t("settings.organization.appearance.description") }}
+          </UiCardDescription>
         </UiCardHeader>
 
         <UiCardContent class="flex flex-col gap-6">

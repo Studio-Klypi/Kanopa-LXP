@@ -56,6 +56,7 @@
       },
       "appearance": {
         "title": "Apparence",
+        "description": "Les nuances (fonds, survols, textes) sont calculées automatiquement et vérifiées pour le contraste.",
         "fields": {
           "accent-color": {
             "label": "Couleur principale",
