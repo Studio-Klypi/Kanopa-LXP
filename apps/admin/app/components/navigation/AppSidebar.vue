@@ -23,7 +23,7 @@ const groups = useNavigation();
 const activeClasses: HTMLAttributes['class']
   = 'bg-sidebar-primary! text-sidebar-primary-foreground!';
 
-const maxLearners = useOrganizationEntitlement(
+const maxLearners = useOrganizationEntitlement<number | null>(
   EntitlementKey.MaxActiveLearners,
 );
 </script>
@@ -116,18 +116,28 @@ const maxLearners = useOrganizationEntitlement(
         v-if="state === 'collapsed'"
         class="size-8 grid place-items-center"
       >
-        <UiProgress
-          variant="circular"
-          :model-value="
-            (organization.statistics.usage.users.learners
-              / (useOrganizationEntitlement<number | null>(
-                EntitlementKey.MaxActiveLearners,
-              ).value ?? 1))
-              * 100
-          "
-          class="size-6"
-          :stroke-width="12"
-        />
+        <UiTooltip>
+          <UiTooltipTrigger>
+            <UiProgress
+              variant="circular"
+              :model-value="
+                (organization.statistics.usage.users.learners
+                  / (maxLearners ?? 1))
+                  * 100
+              "
+              class="size-6"
+              :stroke-width="12"
+            />
+          </UiTooltipTrigger>
+
+          <UiTooltipContent side="right">
+            <p>
+              {{ $t("navigation.subscription.active-learners") }}:
+              {{ organization.statistics.usage.users.learners }} /
+              {{ maxLearners }}
+            </p>
+          </UiTooltipContent>
+        </UiTooltip>
       </div>
       <UiCard
         v-else
@@ -155,9 +165,7 @@ const maxLearners = useOrganizationEntitlement(
           <UiProgress
             :model-value="
               (organization.statistics.usage.users.learners
-                / (useOrganizationEntitlement<number | null>(
-                  EntitlementKey.MaxActiveLearners,
-                ).value ?? 1))
+                / (maxLearners ?? 1))
                 * 100
             "
           />
