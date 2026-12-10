@@ -26,7 +26,8 @@
       "save": "Enregistrer",
       "logout": "Déconnecter",
       "forget": "Oublier",
-      "download": "Télécharger"
+      "download": "Télécharger",
+      "resume": "Reprendre"
     },
     "labels": {
       "or": "Ou",
@@ -109,6 +110,20 @@
         "profile": "Mon profil",
         "settings": "Paramètres",
         "logout": "Déconnexion"
+      }
+    },
+    "organization-types": {
+      "learningProvider": {
+        "title": "Organisme de formation",
+        "description": "Formations certifiantes ou non, Qualiopi"
+      },
+      "company": {
+        "title": "Entreprise",
+        "description": "Formation interne de vos équipes"
+      },
+      "freelance": {
+        "title": "Individuel",
+        "description": "Formateur ou coach en solo"
       }
     }
   },

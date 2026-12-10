@@ -5,7 +5,7 @@ const activeClasses = 'bg-primary/15! text-primary!';
 </script>
 
 <template>
-  <UiContainer class="max-w-7xl flex flex-col gap-8">
+  <UiContainer class="max-w-7xl w-full! flex flex-col gap-8">
     <header>
       <h1 class="text-4xl font-semibold">
         Paramètres

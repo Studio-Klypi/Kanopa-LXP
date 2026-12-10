@@ -35,6 +35,86 @@
       "shop": "Boutique en ligne",
       "billing": "Facturation",
       "data": "Données"
+    },
+
+    "organization": {
+      "identity": {
+        "title": "Identité et adresse",
+        "fields": {
+          "logo": {
+            "change": "Changer le logo"
+          },
+          "name": {
+            "label": "Nom affiché",
+            "placeholder": "Atelier Horizon"
+          },
+          "alias": {
+            "label": "Adresse Kanopa",
+            "placeholder": "atelier-horizon"
+          }
+        }
+      },
+      "appearance": {
+        "title": "Apparence",
+        "fields": {
+          "accent-color": {
+            "label": "Couleur principale",
+            "placeholder": "#FAFBF0"
+          }
+        },
+        "themes": {
+          "light": "Thème claire",
+          "dark": "Thème sombre"
+        }
+      },
+      "language": {
+        "title": "Langue et fuseau horaire",
+        "fields": {
+          "default-language": {
+            "label": "Langue par défaut",
+            "placeholder": "Sélectionnez une langue"
+          },
+          "timezone": {
+            "label": "Fuseau horaire",
+            "placeholder": "Sélectionnez un fuseau horaire"
+          }
+        },
+        "caption": "Utilisés pour les e-mails, les convocations et les horaires des séances, sauf préférence contraire de chaque utilisateur."
+      },
+      "legal": {
+        "title": "Informations légales",
+        "description": "Reprises sur les factures, convocations, attestations et certificats de réalisation.",
+        "fields": {
+          "type": {
+            "label": "Type d'organisation",
+            "placeholder": "Sélectionnez un type"
+          },
+          "country": {
+            "label": "Pays",
+            "placeholder": "Sélectionnez un pays"
+          },
+          "legal-name": {
+            "label": "Raison sociale",
+            "placeholder": "Atelier Horizon Inc."
+          },
+          "registration-number": {
+            "label": "SIRET",
+            "placeholder": "123 456 789 00012"
+          },
+          "activity-declaration-number": {
+            "label": "N° de déclaration d'activité",
+            "placeholder": "123 456 789 00012"
+          },
+          "handicap-referrer": {
+            "label": "Référent handicap",
+            "placeholder": "John DOE"
+          },
+          "qualiopi-certified": "Organisme certifié Qualiopi",
+          "certificate-valid-until": {
+            "placeholder": "Expiration de la certification"
+          }
+        }
+      }
     }
   }
 }
