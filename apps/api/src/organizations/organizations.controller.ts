@@ -1,16 +1,31 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
 import { OrganizationsService } from './organizations.service';
 import { AuthGuard } from '../common/guards/auth.guard';
 import { ActiveOrganizationGuard } from '../common/guards/organization/active-organization.guard';
 import { ActiveOrganization } from '../common/decorators/active-organization.decorator';
 import { OrganizationEntity } from '../common/entities/organization/organization.entity';
 import { ApiResponse, App } from '@kanopa/types';
-import { ApiBody, ApiOperation } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiConflictResponse,
+  ApiNotFoundResponse,
+  ApiOperation,
+} from '@nestjs/swagger';
 import { AppGuard } from '../common/guards/app.guard';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { ActiveUser } from '../common/decorators/active-user.decorator';
 import { UserEntity } from '../common/entities/auth/user.entity';
 import { CacheControl } from '../common/decorators/cache-control.decorator';
+import { RoleGuard } from '../common/guards/role.guard';
+import { UpdateOrganizationDto } from './dto/update-organization.dto';
 
 @Controller('organizations')
 export class OrganizationsController {
@@ -47,5 +62,19 @@ export class OrganizationsController {
     @Body() body: CreateOrganizationDto,
   ) {
     return this.organizationsService.create(user.id, body);
+  }
+
+  @Put('save')
+  @UseGuards(AppGuard.for(App.Admin), AuthGuard, RoleGuard.for())
+  @ApiOperation({ summary: 'Update organization' })
+  @ApiBody({ type: UpdateOrganizationDto })
+  @ApiConflictResponse({ description: 'Alias is already taken.' })
+  @ApiNotFoundResponse({ description: 'Organization not found.' })
+  async update(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Body() body: UpdateOrganizationDto,
+  ) {
+    return this.organizationsService.update(user.id, organization.id, body);
   }
 }

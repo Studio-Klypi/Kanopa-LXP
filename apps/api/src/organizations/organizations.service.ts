@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -14,6 +15,7 @@ import {
 } from '../common/entities/organization/organization.entity';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { ORGANIZATION_INCLUDES } from '../common/constants/organization/organisation.constants';
+import { UpdateOrganizationDto } from './dto/update-organization.dto';
 
 @Injectable()
 export class OrganizationsService {
@@ -101,6 +103,62 @@ export class OrganizationsService {
       this.logger.error(e);
       throw new InternalServerErrorException(
         'Unable to create organization. (internal error)',
+      );
+    }
+  }
+
+  async update(
+    userId: string,
+    organizationId: string,
+    dto: UpdateOrganizationDto,
+  ) {
+    try {
+      const old = await this.db.organization.findUniqueOrThrow({
+        where: {
+          id: organizationId,
+          linkedMemberships: {
+            some: {
+              userId,
+              role: OrganizationRole.admin,
+            },
+          },
+        },
+      });
+      if (dto.alias !== old.alias)
+        if (await this.aliasExists(dto.alias))
+          throw new ConflictException('Alias is already taken.');
+
+      const organization = await this.db.organization.update({
+        where: {
+          id: old.id,
+          linkedMemberships: {
+            some: {
+              userId,
+              role: OrganizationRole.admin,
+            },
+          },
+        },
+        data: {
+          ...dto,
+        },
+        include: {
+          ...ORGANIZATION_INCLUDES,
+        },
+      });
+
+      return new ApiResponse(new OrganizationEntity(organization));
+    } catch (e) {
+      if (e instanceof ConflictException) throw e;
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if (e.code === 'P2025')
+          throw new NotFoundException('Organization not found.');
+        if (e.code === 'P2002')
+          throw new ConflictException('Alias is already taken.');
+      }
+
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to update organization. (internal error)',
       );
     }
   }
