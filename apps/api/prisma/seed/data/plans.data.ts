@@ -19,11 +19,15 @@ export default [
         value: 50,
       },
       {
+        key: EntitlementKey.limit_maxPowerUsers,
+        value: 2,
+      },
+      {
         key: EntitlementKey.feature_store,
         value: true,
       },
       {
-        key: EntitlementKey.limit_storeCommissionRate,
+        key: EntitlementKey.value_storeCommissionRate,
         value: 10,
       },
     ],
@@ -46,6 +50,10 @@ export default [
         value: 100,
       },
       {
+        key: EntitlementKey.limit_maxPowerUsers,
+        value: 5,
+      },
+      {
         key: EntitlementKey.feature_store,
         value: true,
       },
@@ -58,7 +66,7 @@ export default [
         value: true,
       },
       {
-        key: EntitlementKey.limit_storeCommissionRate,
+        key: EntitlementKey.value_storeCommissionRate,
         value: 5,
       },
     ],
@@ -81,6 +89,10 @@ export default [
         value: 250,
       },
       {
+        key: EntitlementKey.limit_maxPowerUsers,
+        value: 10,
+      },
+      {
         key: EntitlementKey.feature_store,
         value: true,
       },
@@ -101,7 +113,7 @@ export default [
         value: true,
       },
       {
-        key: EntitlementKey.limit_storeCommissionRate,
+        key: EntitlementKey.value_storeCommissionRate,
         value: 3,
       },
     ],

@@ -26,6 +26,13 @@ const activeClasses: HTMLAttributes['class']
 const maxLearners = useOrganizationEntitlement<number | null>(
   EntitlementKey.MaxActiveLearners,
 );
+const learnersProgress = computed(() => {
+  const value = organization.value.statistics.usage.users.learners;
+  const limit = maxLearners.value;
+
+  if (!limit) return 100;
+  return (value / limit) * 100;
+});
 </script>
 
 <template>
@@ -120,11 +127,7 @@ const maxLearners = useOrganizationEntitlement<number | null>(
           <UiTooltipTrigger>
             <UiProgress
               variant="circular"
-              :model-value="
-                (organization.statistics.usage.users.learners
-                  / (maxLearners ?? 1))
-                  * 100
-              "
+              :model-value="learnersProgress"
               class="size-6"
               :stroke-width="12"
             />
@@ -162,13 +165,7 @@ const maxLearners = useOrganizationEntitlement<number | null>(
               {{ maxLearners ?? "∞" }}
             </p>
           </div>
-          <UiProgress
-            :model-value="
-              (organization.statistics.usage.users.learners
-                / (maxLearners ?? 1))
-                * 100
-            "
-          />
+          <UiProgress :model-value="learnersProgress" />
         </UiCardContent>
       </UiCard>
 

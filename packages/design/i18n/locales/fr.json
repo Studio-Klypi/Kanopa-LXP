@@ -27,12 +27,15 @@
       "logout": "Déconnecter",
       "forget": "Oublier",
       "download": "Télécharger",
+      "export": "Exporter",
       "resume": "Reprendre"
     },
     "labels": {
       "or": "Ou",
       "soon": "Bientôt",
       "popular": "Populaire",
+      "current": "Actuel | Actuelle",
+      "all": "Tous | Toutes",
       "logged-as": "Connecté en tant que {name}",
       "billing-period": {
         "label": {
