@@ -1,5 +1,10 @@
 <script setup lang="ts">
-const navigation = ['organization', 'shop', 'billing', 'data'];
+const navigation = [
+  'organization',
+  // 'shop',
+  'billing',
+  'data',
+];
 
 const activeClasses = 'bg-primary/15! text-primary!';
 </script>

@@ -67,6 +67,7 @@ export default function useNavigation() {
       {
         key: 'sells',
         showLabel: true,
+        display: false,
         items: [
           {
             key: 'shop',
