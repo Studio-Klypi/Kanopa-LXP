@@ -24,7 +24,7 @@
     "news": "Nouveautés",
     "subscription": {
       "title": "Abonnement Kanopa",
-      "renews-on": "Renouvellement le {date}",
+      "active-learners": "Apprenants actifs inclus",
       "manage": "Gérer l'abonnement"
     }
   },

@@ -1,9 +1,11 @@
 import type { EntitlementKey } from '@kanopa/types';
 
-export default function useOrganizationEntitlement(key: EntitlementKey) {
+export default function useOrganizationEntitlement<T = number | boolean | null>(
+  key: EntitlementKey,
+) {
   const organization = useActiveOrganization();
 
-  return computed(() => {
+  return computed((): T => {
     const organizationEntitlement
       = organization.value.entitlementOverrides.find(e => e.key === key)?.value;
     const planEntitlement = organization.value.plan.entitlements.find(
@@ -11,8 +13,9 @@ export default function useOrganizationEntitlement(key: EntitlementKey) {
     )?.value;
     const defaultValue = key.startsWith('limit') ? 0 : false;
 
-    if (organizationEntitlement !== undefined) return organizationEntitlement;
-    if (planEntitlement !== undefined) return planEntitlement;
-    return defaultValue;
+    if (organizationEntitlement !== undefined)
+      return organizationEntitlement as T;
+    if (planEntitlement !== undefined) return planEntitlement as T;
+    return defaultValue as T;
   });
 }

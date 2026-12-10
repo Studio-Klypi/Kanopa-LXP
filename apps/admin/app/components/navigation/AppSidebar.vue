@@ -118,7 +118,13 @@ const maxLearners = useOrganizationEntitlement(
       >
         <UiProgress
           variant="circular"
-          :model-value="50"
+          :model-value="
+            (organization.statistics.usage.users.learners
+              / (useOrganizationEntitlement<number | null>(
+                EntitlementKey.MaxActiveLearners,
+              ).value ?? 1))
+              * 100
+          "
           class="size-6"
           :stroke-width="12"
         />
@@ -139,13 +145,22 @@ const maxLearners = useOrganizationEntitlement(
         <UiCardContent class="px-4 flex flex-col gap-2">
           <div class="flex items-center justify-between">
             <p class="text-xs text-muted-foreground">
-              Apprenants actifs inclus
+              {{ $t("navigation.subscription.active-learners") }}
             </p>
             <p class="text-xs font-semibold">
-              125 / {{ maxLearners ?? "∞" }}
+              {{ organization.statistics.usage.users.learners }} /
+              {{ maxLearners ?? "∞" }}
             </p>
           </div>
-          <UiProgress :model-value="50" />
+          <UiProgress
+            :model-value="
+              (organization.statistics.usage.users.learners
+                / (useOrganizationEntitlement<number | null>(
+                  EntitlementKey.MaxActiveLearners,
+                ).value ?? 1))
+                * 100
+            "
+          />
         </UiCardContent>
       </UiCard>
 
