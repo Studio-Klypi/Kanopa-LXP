@@ -36,6 +36,15 @@ export interface UserOrganization {
   accentColor: string;
 }
 
+export interface OrganizationStatistics {
+  usage: {
+    users: {
+      learners: number;
+      power: number;
+    };
+  };
+}
+
 export interface Organization {
   id: string;
   type: OrganizationType;
@@ -56,6 +65,7 @@ export interface Organization {
 
   plan: Plan;
   entitlementOverrides: List<OrganizationEntitlementOverride>;
+  statistics: OrganizationStatistics;
 }
 
 export interface OrganizationMembership {

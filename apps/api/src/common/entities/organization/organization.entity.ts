@@ -54,6 +54,19 @@ export class OrganizationEntitlementOverrideEntity {
   }
 }
 
+export class OrganizationUsageUsersStatistics {
+  @ApiProperty() learners: number;
+  @ApiProperty() power: number;
+}
+export class OrganizationUsageStatistics {
+  @ApiProperty({ type: OrganizationUsageUsersStatistics })
+  users: OrganizationUsageUsersStatistics;
+}
+export class OrganizationStatistics {
+  @ApiProperty({ type: OrganizationUsageStatistics })
+  usage: OrganizationUsageStatistics;
+}
+
 export class OrganizationEntity {
   @ApiProperty() id: string;
   @ApiProperty({ enum: OrganizationType }) type: OrganizationType;
@@ -77,6 +90,8 @@ export class OrganizationEntity {
   @ApiProperty({ type: PlanEntity }) plan: PlanEntity;
   @ApiProperty({ type: OrganizationEntitlementOverrideEntity, isArray: true })
   entitlementOverrides: List<OrganizationEntitlementOverrideEntity>;
+  @ApiProperty({ type: OrganizationStatistics })
+  statistics: OrganizationStatistics;
 
   @Exclude() planId: string;
   @Exclude() logoKey: Nullable<string>;
@@ -86,6 +101,13 @@ export class OrganizationEntity {
     };
   }>;
   @Exclude() linkedEntitlementsOverride?: List<OrganizationEntitlementOverride>;
+  @Exclude() linkedMemberships: List<
+    Prisma.OrganizationMembershipGetPayload<{
+      select: {
+        role: true;
+      };
+    }>
+  >;
 
   constructor(partial: Partial<OrganizationEntity>) {
     Object.assign(this, partial);
@@ -95,6 +117,19 @@ export class OrganizationEntity {
       this.linkedEntitlementsOverride?.map(
         (o) => new OrganizationEntitlementOverrideEntity(o),
       ) ?? [];
+
+    this.statistics = {
+      usage: {
+        users: {
+          learners: this.linkedMemberships.filter(
+            (mbr) => mbr.role === OrganizationRole.learner,
+          ).length,
+          power: this.linkedMemberships.filter(
+            (mbr) => mbr.role !== OrganizationRole.learner,
+          ).length,
+        },
+      },
+    };
   }
 }
 

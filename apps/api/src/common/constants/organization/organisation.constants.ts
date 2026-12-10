@@ -5,4 +5,9 @@ export const ORGANIZATION_INCLUDES = {
     },
   },
   linkedEntitlementsOverride: true,
+  linkedMemberships: {
+    select: {
+      role: true,
+    },
+  },
 } as const;
