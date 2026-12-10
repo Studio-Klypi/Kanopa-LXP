@@ -1,5 +1,6 @@
 import type { ApiResponse, Organization, User } from '@kanopa/types';
 import { type AuthState, initialState } from '~/types/states/auth.state.ts';
+import type { OrganizationIdentityPayload } from '~/types/forms/organization/organization-identity.form.ts';
 
 export const useAuth = defineStore('auth', {
   state: (): AuthState => ({ ...initialState }),
@@ -40,6 +41,40 @@ export const useAuth = defineStore('auth', {
       catch {
         /* empty */
       }
+    },
+
+    async saveOrganizationDetails(
+      payload: OrganizationIdentityPayload,
+    ): Promise<boolean> {
+      if (this.loading.save.organizationDetails) return false;
+      this.loading.save.organizationDetails = true;
+      let state = true;
+
+      try {
+        const response = await $fetch<ApiResponse<Organization>>(
+          `${this.apiUrl}/organizations/save`,
+          {
+            method: 'PUT',
+            ...useApiOptions({
+              body: {
+                ...payload,
+                accentColor: `#${payload.accentColor}`.toUpperCase(),
+              },
+            }),
+          },
+        );
+
+        this.organization = response.data;
+        useOrganizationTheme(response.data);
+      }
+      catch {
+        state = false;
+      }
+      finally {
+        this.loading.save.organizationDetails = false;
+      }
+
+      return state;
     },
   },
 });

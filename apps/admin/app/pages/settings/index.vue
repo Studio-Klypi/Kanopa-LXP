@@ -10,6 +10,9 @@ const avatarVars = useOrganizationThemeVars(organization, [
   'primary-foreground',
 ]);
 
+const store = useAuth();
+const { loading } = storeToRefs(store);
+
 const form = useForm({
   validationSchema: toTypedSchema(organizationIdentitySchema),
   initialValues: {
@@ -28,8 +31,18 @@ const form = useForm({
   },
   keepValuesOnUnmount: true,
 });
-const submit = form.handleSubmit(console.log);
+const submit = form.handleSubmit(async (values) => {
+  await store.saveOrganizationDetails(values);
+});
 
+watch(
+  organization,
+  (value) => {
+    if (!value) return;
+    resetForm();
+  },
+  { deep: true },
+);
 function resetForm() {
   form.resetForm({
     values: {
@@ -105,6 +118,7 @@ const themePreview = useColorThemeVars(
                         'settings.organization.identity.fields.name.placeholder',
                       )
                     "
+                    :disabled="loading.save.organizationDetails"
                   />
                 </UiFormControl>
               </UiFormItem>
@@ -133,6 +147,7 @@ const themePreview = useColorThemeVars(
                           'settings.organization.identity.fields.alias.placeholder',
                         )
                       "
+                      :disabled="loading.save.organizationDetails"
                     />
                   </UiFormControl>
                   <div
@@ -196,6 +211,7 @@ const themePreview = useColorThemeVars(
                         'settings.organization.appearance.fields.accent-color.placeholder',
                       )
                     "
+                    :disabled="loading.save.organizationDetails"
                   />
                 </UiFormControl>
               </div>
@@ -261,7 +277,10 @@ const themePreview = useColorThemeVars(
                   }}
                 </UiFormLabel>
 
-                <UiSelect v-bind="componentField">
+                <UiSelect
+                  v-bind="componentField"
+                  :disabled="loading.save.organizationDetails"
+                >
                   <UiFormControl>
                     <UiSelectTrigger class="w-full">
                       <UiSelectValue
@@ -297,7 +316,10 @@ const themePreview = useColorThemeVars(
                     $t("settings.organization.language.fields.timezone.label")
                   }}
                 </UiFormLabel>
-                <UiSelect v-bind="componentField">
+                <UiSelect
+                  v-bind="componentField"
+                  :disabled="loading.save.organizationDetails"
+                >
                   <UiFormControl>
                     <UiSelectTrigger class="w-full">
                       <UiSelectValue
@@ -345,7 +367,10 @@ const themePreview = useColorThemeVars(
                   {{ $t("settings.organization.legal.fields.type.label") }}
                 </UiFormLabel>
 
-                <UiSelect v-bind="componentField">
+                <UiSelect
+                  v-bind="componentField"
+                  :disabled="loading.save.organizationDetails"
+                >
                   <UiFormControl>
                     <UiSelectTrigger class="w-full">
                       <UiSelectValue
@@ -381,7 +406,7 @@ const themePreview = useColorThemeVars(
                 </UiFormLabel>
                 <UiSelect
                   v-bind="componentField"
-                  disabled
+                  :disabled="true || loading.save.organizationDetails"
                 >
                   <UiFormControl>
                     <UiSelectTrigger class="w-full">
@@ -422,6 +447,7 @@ const themePreview = useColorThemeVars(
                         'settings.organization.legal.fields.legal-name.placeholder',
                       )
                     "
+                    :disabled="loading.save.organizationDetails"
                   />
                 </UiFormControl>
               </UiFormItem>
@@ -447,6 +473,7 @@ const themePreview = useColorThemeVars(
                         'settings.organization.legal.fields.registration-number.placeholder',
                       )
                     "
+                    :disabled="loading.save.organizationDetails"
                   />
                 </UiFormControl>
               </UiFormItem>
@@ -474,6 +501,7 @@ const themePreview = useColorThemeVars(
                       'settings.organization.legal.fields.activity-declaration-number.placeholder',
                     )
                   "
+                  :disabled="loading.save.organizationDetails"
                 />
               </UiFormControl>
             </UiFormItem>
@@ -486,7 +514,10 @@ const themePreview = useColorThemeVars(
           >
             <UiFormItem class="space-y-0 flex items-center gap-2">
               <UiFormControl>
-                <UiCheckbox v-bind="componentField" />
+                <UiCheckbox
+                  v-bind="componentField"
+                  :disabled="loading.save.organizationDetails"
+                />
               </UiFormControl>
               <UiFormLabel>
                 {{
@@ -499,8 +530,12 @@ const themePreview = useColorThemeVars(
       </UiCard>
 
       <footer class="flex justify-end">
-        <UiButton type="submit">
+        <UiButton
+          type="submit"
+          :disabled="loading.save.organizationDetails"
+        >
           {{ $t("common.buttons.save") }}
+          <UiSpinner v-if="loading.save.organizationDetails" />
         </UiButton>
       </footer>
     </form>
