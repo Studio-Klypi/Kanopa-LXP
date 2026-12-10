@@ -6,7 +6,9 @@ enum EntitlementKey {
   feature_customLrs
 
   limit_maxActiveLearners
-  limit_storeCommissionRate
+  limit_maxPowerUsers
+
+  value_storeCommissionRate
 }
 
 model Plan {

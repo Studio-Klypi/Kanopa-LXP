@@ -9,7 +9,9 @@ export enum EntitlementKey {
   CustomLrs = "feature_customLrs",
 
   MaxActiveLearners = "limit_maxActiveLearners",
-  StoreCommissionRate = "limit_storeCommissionRate",
+  MaxPowerUsers = "limit_maxPowerUsers",
+
+  StoreCommissionRate = "value_storeCommissionRate",
 }
 
 export interface Plan {
