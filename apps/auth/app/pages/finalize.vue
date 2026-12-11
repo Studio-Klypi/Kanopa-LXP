@@ -3,6 +3,7 @@ import { Clock, Eye, EyeOff, MailCheck, X } from '@lucide/vue';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import { createPasswordSchema } from '~/types/forms/create-password.form.ts';
+import { StringUtils } from '@kanopa/types';
 
 definePageMeta({
   layout: 'empty',
@@ -37,7 +38,7 @@ watch(record, (value) => {
 });
 
 const store = useAuth();
-const { loading } = storeToRefs(store);
+const { user, loading } = storeToRefs(store);
 
 const success = ref<boolean>(false);
 
@@ -50,6 +51,14 @@ const submit = form.handleSubmit(async (values) => {
 });
 
 const passwordLevel = usePasswordLevel(computed(() => form.values.password));
+const learnLink = computed(() => {
+  if (!user.value) return null;
+  if (user.value.organizations.length === 1)
+    return StringUtils.replace(useRuntimeConfig().public.apps.learner, {
+      alias: user.value.organizations[0]!.alias,
+    });
+  return useRuntimeConfig().public.apps.learner.replace('{alias}.', '');
+});
 </script>
 
 <template>
@@ -140,7 +149,7 @@ const passwordLevel = usePasswordLevel(computed(() => form.values.password));
         </footer>
       </UiContainer>
       <UiContainer
-        v-else-if="success"
+        v-else-if="user && success"
         class="max-w-sm flex flex-col gap-8"
       >
         <header class="grid auto-rows-min gap-2">
@@ -157,11 +166,18 @@ const passwordLevel = usePasswordLevel(computed(() => form.values.password));
         </header>
 
         <footer class="flex flex-col gap-2">
-          <UiButton>
-            {{ $t("finalize.success.action.primary") }}
-          </UiButton>
-          <UiButton variant="link">
-            {{ $t("finalize.success.action.secondary") }}
+          <UiButton as-child>
+            <NuxtLink
+              :to="learnLink!"
+              external
+            >
+              <template v-if="!user?.organizations.length">
+                {{ $t("finalize.success.action.secondary") }}
+              </template>
+              <template v-else>
+                {{ $t("finalize.success.action.primary") }}
+              </template>
+            </NuxtLink>
           </UiButton>
         </footer>
       </UiContainer>
