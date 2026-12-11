@@ -1,0 +1,93 @@
+{
+  "common": {
+    "rights": "Tous droits réservés.",
+    "deviceBrowserLabel": "Navigateur",
+    "deviceOsLabel": "Système",
+    "deviceDateLabel": "Date",
+    "deviceIpLabel": "Adresse IP"
+  },
+  "password-reset": {
+    "subject": "Réinitialisation de votre mot de passe",
+    "heading": "Réinitialisation de votre mot de passe",
+    "greeting": "Bonjour {{firstName}},",
+    "body": "Vous avez demandé la réinitialisation de votre mot de passe. Cliquez sur le bouton ci-dessous pour en choisir un nouveau. Ce lien expire dans {{expiresInMinutes}} minutes.",
+    "cta": "Réinitialiser mon mot de passe",
+    "footnote": "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet email en toute sécurité : votre mot de passe actuel reste inchangé."
+  },
+  "email-verification": {
+    "subject": "Vérifiez votre adresse email",
+    "heading": "Vérifiez votre adresse email",
+    "greeting": "Bonjour {{firstName}},",
+    "body": "Merci de confirmer votre adresse email en cliquant sur le bouton ci-dessous. Ce lien expire dans {{expiresInMinutes}} minutes.",
+    "cta": "Vérifier mon adresse email",
+    "footnote": "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet email."
+  },
+  "email-change": {
+    "subject": "Confirmez votre nouvelle adresse email",
+    "heading": "Confirmez votre nouvelle adresse email",
+    "greeting": "Bonjour {{firstName}},",
+    "body": "Vous avez demandé à changer votre adresse email pour <strong>{{newEmail}}</strong>. Cliquez sur le bouton ci-dessous pour confirmer ce changement. Ce lien expire dans {{expiresInMinutes}} minutes.",
+    "cta": "Confirmer ma nouvelle adresse",
+    "footnote": "Si vous n'êtes pas à l'origine de cette demande, votre adresse email actuelle reste inchangée — vous pouvez ignorer cet email."
+  },
+  "account-created": {
+    "subject": "Bienvenue sur Kanopa",
+    "heading": "Bienvenue sur Kanopa",
+    "greeting": "Bonjour {{firstName}},",
+    "body": "Votre compte a été créé avec succès. Pour commencer à l'utiliser, merci de vérifier votre adresse email en cliquant sur le bouton ci-dessous. Ce lien expire dans {{expiresInMinutes}} minutes.",
+    "cta": "Vérifier mon adresse email",
+    "footnote": "Si vous n'êtes pas à l'origine de la création de ce compte, vous pouvez ignorer cet email."
+  },
+  "signup-attempt-unverified": {
+    "subject": "Nouvelle tentative de création de compte",
+    "heading": "Nouvelle tentative de création de compte",
+    "greeting": "Bonjour {{firstName}},",
+    "body": "Une nouvelle tentative de création de compte avec votre adresse email a été effectuée. Un compte existe déjà mais n'a pas encore été vérifié. Cliquez sur le bouton ci-dessous pour le vérifier grâce à ce nouveau lien. Ce lien expire dans {{expiresInMinutes}} minutes.",
+    "cta": "Vérifier mon adresse email",
+    "footnote": "Si vous n'êtes pas à l'origine de cette tentative, vous pouvez ignorer cet email : votre compte reste inchangé tant qu'il n'est pas vérifié."
+  },
+  "account-already-exists": {
+    "subject": "Un compte existe déjà",
+    "heading": "Un compte existe déjà",
+    "greeting": "Bonjour {{firstName}},",
+    "body": "Une tentative de création de compte a été effectuée avec votre adresse email, mais un compte existe déjà et est vérifié. Vous pouvez vous connecter directement en cliquant sur le bouton ci-dessous.",
+    "cta": "Me connecter",
+    "footnote": "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet email. Si vous avez oublié votre mot de passe, vous pouvez le réinitialiser depuis la page de connexion."
+  },
+  "email-verified": {
+    "subject": "Votre adresse email est vérifiée",
+    "heading": "Votre adresse email est vérifiée",
+    "greeting": "Bonjour {{firstName}},",
+    "body": "Votre adresse email a bien été vérifiée. Vous pouvez désormais profiter pleinement de votre compte Kanopa.",
+    "footnote": "Si vous n'êtes pas à l'origine de cette action, contactez-nous dès que possible."
+  },
+  "password-changed": {
+    "subject": "Votre mot de passe a été mis à jour",
+    "heading": "Votre mot de passe a été mis à jour",
+    "greeting": "Bonjour {{firstName}},",
+    "body": "Nous vous confirmons que le mot de passe de votre compte vient d'être modifié.",
+    "cta": "Me connecter",
+    "footnote": "Si vous n'êtes pas à l'origine de ce changement, contactez-nous immédiatement : votre compte pourrait être compromis."
+  },
+  "new-device-detected": {
+    "subject": "Nouvel appareil détecté",
+    "heading": "Nouvel appareil détecté",
+    "greeting": "Bonjour {{firstName}},",
+    "body": "Une connexion à votre compte vient d'être effectuée depuis un nouvel appareil.",
+    "footnote": "Si vous reconnaissez cet appareil, vous pouvez ignorer cet email. Sinon, nous vous recommandons de changer votre mot de passe immédiatement."
+  },
+  "email-change-requested": {
+    "subject": "Demande de changement d'adresse email",
+    "heading": "Demande de changement d'adresse email",
+    "greeting": "Bonjour {{firstName}},",
+    "body": "Vous avez demandé à changer l'adresse email associée à votre compte vers <strong>{{newEmail}}</strong>. Ce changement ne sera effectif qu'après vérification de la nouvelle adresse.",
+    "footnote": "Si vous n'êtes pas à l'origine de cette demande, nous vous recommandons de changer votre mot de passe immédiatement."
+  },
+  "email-changed": {
+    "subject": "Votre adresse email a été changée",
+    "heading": "Votre adresse email a été changée",
+    "greeting": "Bonjour {{firstName}},",
+    "body": "Votre adresse email a bien été changée vers <strong>{{newEmail}}</strong>. Elle est désormais utilisée pour vous connecter à votre compte.",
+    "footnote": "Si vous n'êtes pas à l'origine de ce changement, contactez-nous immédiatement : votre compte pourrait être compromis."
+  }
+}

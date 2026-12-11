@@ -1,0 +1,280 @@
+{
+  "common": {
+    "buttons": {
+      "close": "Fermer",
+      "leave": "Quitter",
+      "cancel": "Annuler",
+
+      "new": {
+        "default": "Nouveau | Nouvelle",
+        "organization": "Nouvelle organisation"
+      },
+      "create": "Créer",
+      "add": "Ajouter",
+      "join": {
+        "default": "Rejoindre",
+        "organization": "Rejoindre une organisation"
+      },
+
+      "continue": "Continuer",
+      "back": "Retour",
+      "next": "Suivant",
+      "previous": "Précédent",
+
+      "open": "Ouvrir",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "logout": "Déconnecter",
+      "forget": "Oublier",
+      "download": "Télécharger",
+      "export": "Exporter",
+      "resume": "Reprendre"
+    },
+    "labels": {
+      "or": "Ou",
+      "soon": "Bientôt",
+      "popular": "Populaire",
+      "current": "Actuel | Actuelle",
+      "all": "Tous | Toutes",
+      "logged-as": "Connecté en tant que {name}",
+      "billing-period": {
+        "label": {
+          "yearly": "Annuel | Annuelle",
+          "monthly": "Mensuel | Mensuelle"
+        },
+        "unit": {
+          "year": "an | ans",
+          "month": "mois"
+        }
+      },
+      "timing": {
+        "date": {
+          "short": "dd/MM/yyyy",
+          "medium": "d MMM yyyy",
+          "long": "eee d MMM yyyy",
+          "full": "eeee d MMMM yyyy"
+        },
+        "time": {
+          "short": "hh:mm",
+          "medium": "hh:mm:ss",
+          "long": "hh:mm:ss (ms)"
+        },
+        "date-time": {
+          "simple": "{date}, {time}",
+          "verbose": "{date} à {time}",
+          "sentence": "Le {date} à {time}"
+        }
+      },
+      "signed-up-since": "sur Kanopa depuis {date}",
+      "member-of": "Membre de 1 organisation | Membre de {count} organisations"
+    },
+    "roles": {
+      "admin": "Administrateur",
+      "creator": "Créateur",
+      "trainer": "Formateur",
+      "support_1": "Support niveau 1",
+      "support_2": "Support niveau 2",
+      "analyst": "Analyste",
+      "learner": "Apprenant"
+    },
+    "languages": {
+      "fr": "Français",
+      "en": "Anglais",
+      "es": "Espagnol",
+      "de": "Allemand",
+      "ja": "Japonais"
+    },
+    "themes": {
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "notification-channels": {
+      "push": "Push (application et navigateur)",
+      "email": "E-mail"
+    },
+    "device-os": {
+      "macOs": "Mac OS",
+      "iOs": "iOs",
+      "android": "Android",
+      "windows": "Windows",
+      "linux": "Linux",
+      "chromeOs": "Chrome OS",
+      "other": "Inconnu"
+    },
+    "navigation": {
+      "organization": {
+        "learn-portal": "Portail apprenant",
+        "admin-portal": "Portail d'administration",
+        "settings": "Paramètres de l'organisation",
+        "other-organizations": "Autres organisations"
+      },
+      "user": {
+        "profile": "Mon profil",
+        "settings": "Paramètres",
+        "logout": "Déconnexion"
+      }
+    },
+    "organization-types": {
+      "learningProvider": {
+        "title": "Organisme de formation",
+        "description": "Formations certifiantes ou non, Qualiopi"
+      },
+      "company": {
+        "title": "Entreprise",
+        "description": "Formation interne de vos équipes"
+      },
+      "freelance": {
+        "title": "Individuel",
+        "description": "Formateur ou coach en solo"
+      }
+    }
+  },
+  "pages": {
+    "account": {
+      "profile": {
+        "title": "Mon profil",
+        "description": "Vos réussites et ce que les autres participants voient de vous.",
+        "views": {
+          "me": "Ma vue",
+          "public": "Vue des participants"
+        },
+        "update": "Modifier mon profil",
+        "intro": {
+          "socials": {
+            "linkedin": "LinkedIn : {value}",
+            "email": "E-mail : {value}",
+            "phone": "Téléphone : {value}",
+            "hidden": "Masqué"
+          },
+          "statistics": {
+            "badges": "badges",
+            "finished": "formations terminées",
+            "time": "heures de formation"
+          }
+        },
+        "footnote": [
+          "Les participants d'une organisation ne voient que vos réussites dans cet organisation et vos badges Kanopa, jamais ce que vous suivez ailleurs. Les coordonnées affichées se règlent dans {link}.",
+          "Paramètres > Profil"
+        ]
+      },
+      "settings": {
+        "navigation": {
+          "title": "Mon compte Kanopa",
+          "foot": "Ce compte est commun à toutes les formations qui utilisent Kanopa.",
+          "profile": "Profil",
+          "preferences": "Préférences",
+          "security": "Sécurité & mot de passe",
+          "devices": "Appareils connectés",
+          "organizations": "Mes organisations",
+          "data": "Mes données"
+        },
+
+        "profile": {
+          "title": "Profil",
+          "contacts": "Coordonnées et visibilité pour les autres participants",
+          "fields": {
+            "avatar": "Importer une photo | Changer la photo",
+            "first-name": {
+              "label": "Prénom",
+              "placeholder": "John"
+            },
+            "last-name": {
+              "label": "Nom",
+              "placeholder": "DOE"
+            },
+            "email": {
+              "label": "Adresse e-mail",
+              "placeholder": "john.doe{'@'}example.xyz"
+            },
+            "phone": {
+              "label": "Téléphone",
+              "placeholder": "+33 1 23 45 67 89"
+            },
+            "linkedin": {
+              "label": "LinkedIn",
+              "placeholder": "john-doe"
+            },
+            "visible": "Visible",
+            "visibility-caption": "Les formateurs et administrateurs de vos organisations voient toujours vos coordonnées."
+          },
+          "see-public-profile": "Voir mon profil tel que le voient les autres"
+        },
+        "preferences": {
+          "title": "Préférences",
+          "fields": {
+            "language": {
+              "label": "Langue",
+              "placeholder": "Sélectionnez une langue"
+            },
+            "timezone": {
+              "label": "Fuseau horaire",
+              "placeholder": "Sélectionnez un fuseau horaire"
+            },
+            "theme": "Thème",
+            "notifications": {
+              "label": "Recevoir des notifications",
+              "placeholder": "Sélectionnez au moins 1 canal"
+            }
+          }
+        },
+        "security": {
+          "title": "Sécurité & mot de passe",
+          "fields": {
+            "current-password": {
+              "label": "Mot de passe actuel",
+              "placeholder": "· · · · · · · · · · · · · · · ·"
+            },
+            "new-password": {
+              "label": "Nouveau mot de passe",
+              "placeholder": "· · · · · · · · · · · · · · · ·"
+            },
+            "confirm-password": {
+              "label": "Confirmation du mot de passe",
+              "placeholder": "· · · · · · · · · · · · · · · ·"
+            },
+            "logout": "Déconnecter mes autres appareils"
+          },
+          "action": "Modifier le mot de passe",
+          "footnote": "Ce changement s'applique à votre compte Kanopa, donc à toutes vos organisations. | Ce changement s'applique à votre compte Kanopa, donc à toutes vos organisations. Vos autres appareils seront déconnectés."
+        },
+        "devices": {
+          "title": "Appareils connectés",
+          "logout-devices": "Déconnecter tous les appareils",
+          "current-device": "Cet appareil",
+          "last-activity": "dernière activité le {date}"
+        },
+        "organizations": {
+          "title": "Mes organisations"
+        },
+        "data": {
+          "title": "Mes données",
+          "description": "Votre compte Kanopa est commun à toutes vos organisations. Vous pouvez récupérer vos données à tout moment.",
+          "download-data": {
+            "title": "Télécharger mes données",
+            "description": "Archive ZIP (JSON, CSV et PDF). Vous recevrez un e-mail quand elle sera prête, avec un lien valable 7 jours.",
+            "fields": {
+              "account": {
+                "label": "Mon compte",
+                "value": "Identité, coordonnées, préférences, appareils et historique de connexion"
+              },
+              "organizations": {
+                "label": "Mes organisations",
+                "description": "Progression, réponses aux quiz et formulaires, dépôts, émargements, badges, messages"
+              }
+            },
+            "action": "Demander mon archive"
+          },
+          "delete-account": {
+            "title": "Supprimer mon compte Kanopa",
+            "description": [
+              "Votre compte sera supprimé de toutes vos organisations. Celles-ci peuvent conserver, sous forme anonymisée ou au titre de leurs obligations légales, certaines preuves de formation (émargements, certificats).",
+              "Pour quitter une seule organisation, rendez-vous dans {organizations}."
+            ],
+            "action": "Supprimer mon compte"
+          }
+        }
+      }
+    }
+  }
+}

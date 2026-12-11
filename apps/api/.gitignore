@@ -1,0 +1,19 @@
+node_modules
+# Keep environment variables out of version control
+.env
+
+/generated/prisma
+*.tsbuildinfo
+
+# Compiled output of prisma7.config.ts (built in place by the Prisma CLI)
+/prisma7.config.js
+/prisma7.config.js.map
+/prisma7.config.d.ts
+
+# Compiled output of seed scripts (built in place when run outside tsx)
+prisma/seed/**/*.js
+prisma/seed/**/*.js.map
+prisma/seed/**/*.d.ts
+types/seeder.js
+types/seeder.js.map
+types/seeder.d.ts
