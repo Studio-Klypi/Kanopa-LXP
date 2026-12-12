@@ -1,0 +1,36 @@
+enum LinkDisplay {
+  button
+  card
+}
+enum LinkTarget {
+  self
+  blank
+}
+
+model SectionLink {
+  sectionId           String
+  versionId           String
+  organizationId      String
+  url                 String
+  urlByLang           Json?
+  label               Json?
+  description         Json?
+  display             LinkDisplay @default(card)
+  target              LinkTarget  @default(blank)
+  ogTitle             String?
+  ogTitleByLang       Json?
+  ogDescription       String?
+  ogDescriptionByLang Json?
+  ogSiteName          String?
+  ogSiteNameByLang    Json?
+  ogImageAssetId      String?
+  fetchedAt           DateTime?   @db.Timestamptz(3)
+  updatedAt           DateTime    @db.Timestamptz(3) @updatedAt
+
+  relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+  relAsset   Asset?  @relation(fields: [ogImageAssetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([sectionId, versionId, organizationId])
+  @@index([ogImageAssetId])
+  @@map("link_sections")
+}

@@ -1,0 +1,18 @@
+model SectionFile {
+  sectionId      String
+  versionId      String
+  organizationId String
+  assetId        String
+  assetIdByLang  Json?
+  label          Json?
+  description    Json?
+  allowDownload  Boolean  @default(true)
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+  relAsset   Asset   @relation(fields: [assetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([sectionId, versionId, organizationId])
+  @@index([assetId])
+  @@map("file_sections")
+}

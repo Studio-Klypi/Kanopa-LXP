@@ -1,0 +1,43 @@
+enum TimelineOrientation {
+  horizontal
+  vertical
+}
+
+model SectionTimeline {
+  sectionId      String
+  versionId      String
+  organizationId String
+  orientation    TimelineOrientation @default(vertical)
+  updatedAt      DateTime            @db.Timestamptz(3) @updatedAt
+
+  relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+
+  linkedItems TimelineItem[]
+
+  @@id([sectionId, versionId, organizationId])
+  @@map("timeline_sections")
+}
+
+model TimelineItem {
+  id             String   @id @default(cuid())
+  sectionId      String
+  versionId      String
+  organizationId String
+  lineageId      String   @default(cuid())
+  position       Int      @default(0)
+  label          Json
+  title          Json
+  body           Json?
+  assetId        String?
+  imageAlt       Json?
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  relTimeline SectionTimeline @relation(fields: [sectionId, versionId, organizationId], references: [sectionId, versionId, organizationId], onDelete: Cascade)
+  relAsset    Asset?          @relation(fields: [assetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([id, versionId, organizationId])
+  @@unique([versionId, lineageId])
+  @@index([sectionId, position])
+  @@index([assetId])
+  @@map("timeline_items")
+}

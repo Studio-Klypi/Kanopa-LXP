@@ -1,0 +1,38 @@
+model SectionCarousel {
+  sectionId      String
+  versionId      String
+  organizationId String
+  loop           Boolean  @default(false)
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+
+  linkedSlides CarouselSlide[]
+
+  @@id([sectionId, versionId, organizationId])
+  @@map("carousel_sections")
+}
+
+model CarouselSlide {
+  id             String   @id @default(cuid())
+  sectionId      String
+  versionId      String
+  organizationId String
+  lineageId      String   @default(cuid())
+  position       Int      @default(0)
+  assetId        String?
+  alt            Json?
+  decorative     Boolean  @default(false)
+  title          Json?
+  body           Json?
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  relCarousel SectionCarousel @relation(fields: [sectionId, versionId, organizationId], references: [sectionId, versionId, organizationId], onDelete: Cascade)
+  relAsset    Asset?          @relation(fields: [assetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([id, versionId, organizationId])
+  @@unique([versionId, lineageId])
+  @@index([sectionId, position])
+  @@index([assetId])
+  @@map("carousel_slides")
+}

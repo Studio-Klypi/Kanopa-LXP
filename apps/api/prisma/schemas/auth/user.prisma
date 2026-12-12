@@ -37,6 +37,10 @@ model User {
   linkedVerificationTokens VerificationToken[]
   linkedLogs               Log[]
   linkedMemberships        OrganizationMembership[]
+  linkedPrograms           Program[]
+  linkedUploadedAssets     Asset[]
+  linkedPublishedVersions  ProgramVersion[]         @relation("publisher")
+  linkedEditedVersions     ProgramVersion[]         @relation("lastEditor")
 
   @@unique([email, deletedAt])
   @@map("users")

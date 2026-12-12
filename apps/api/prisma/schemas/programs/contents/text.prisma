@@ -1,0 +1,13 @@
+model SectionText {
+  sectionId      String
+  versionId      String
+  organizationId String
+  body           Json
+  wordCount      Json
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+
+  @@id([sectionId, versionId, organizationId])
+  @@map("text_sections")
+}

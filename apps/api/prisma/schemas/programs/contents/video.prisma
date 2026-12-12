@@ -1,0 +1,26 @@
+enum VideoProvider {
+  vimeo
+  youtube
+}
+
+model SectionVideo {
+  sectionId        String
+  versionId        String
+  organizationId   String
+  provider         VideoProvider
+  externalId       String
+  externalHash     String?
+  externalIdByLang Json?
+  startSeconds     Int?
+  endSeconds       Int?
+  transcript       Json?
+  title            String?
+  thumbnailUrl     String?
+  durationSeconds  Int?
+  updatedAt        DateTime      @db.Timestamptz(3) @updatedAt
+
+  relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+
+  @@id([sectionId, versionId, organizationId])
+  @@map("video_sections")
+}

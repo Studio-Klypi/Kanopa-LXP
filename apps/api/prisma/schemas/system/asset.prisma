@@ -1,0 +1,35 @@
+enum AssetStatus {
+  pending
+  ready
+}
+
+model Asset {
+  id              String      @id @default(cuid())
+  organizationId  String
+  originalName    String
+  key             String
+  mimeType        String
+  status          AssetStatus @default(pending)
+  width           Int?
+  height          Int?
+  size            BigInt
+  durationSeconds Int?
+  uploadedById    String?
+  createdAt       DateTime    @db.Timestamptz(3) @default(now())
+
+  relOrganization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  relUploader     User?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  linkedProgramCovers  Program[]
+  linkedImageSections  SectionImage[]
+  linkedFileSections   SectionFile[]
+  linkedCarouselSlides CarouselSlide[]
+  linkedQuizQuestions  QuizQuestion[]
+  linkedTimelineItems  TimelineItem[]
+  linkedLinkSections   SectionLink[]
+
+  @@unique([id, organizationId])
+  @@unique([organizationId, key])
+  @@index([uploadedById])
+  @@map("assets")
+}

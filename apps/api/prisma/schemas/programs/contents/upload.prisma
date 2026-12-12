@@ -1,0 +1,26 @@
+enum FileCategory {
+  pdf
+  image
+  document
+  spreadsheet
+  presentation
+  archive
+  video
+  audio
+}
+
+model SectionUpload {
+  sectionId      String
+  versionId      String
+  organizationId String
+  instructions   Json
+  acceptedTypes  FileCategory[]
+  maxFiles       Int            @default(1)
+  maxSizeMb      Int            @default(10)
+  updatedAt      DateTime       @db.Timestamptz(3) @updatedAt
+
+  relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+
+  @@id([sectionId, versionId, organizationId])
+  @@map("upload_sections")
+}

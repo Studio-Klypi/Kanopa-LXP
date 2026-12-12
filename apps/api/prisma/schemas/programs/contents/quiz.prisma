@@ -1,0 +1,68 @@
+enum QuizQuestionType {
+  singleChoice
+  multipleChoice
+  trueFalse
+}
+
+model SectionQuiz {
+  sectionId        String
+  versionId        String
+  organizationId   String
+  intro            Json?
+  shuffleQuestions Boolean  @default(false)
+  shuffleOptions   Boolean  @default(false)
+  updatedAt        DateTime @db.Timestamptz(3) @updatedAt
+
+  relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+
+  linkedQuestions QuizQuestion[]
+
+  @@id([sectionId, versionId, organizationId])
+  @@map("quiz_sections")
+}
+
+model QuizQuestion {
+  id             String           @id @default(cuid())
+  sectionId      String
+  versionId      String
+  organizationId String
+  lineageId      String           @default(cuid())
+  position       Int              @default(0)
+  type           QuizQuestionType
+  prompt         Json
+  required       Boolean          @default(true)
+  explanation    Json?
+  assetId        String?
+  imageAlt       Json?
+  updatedAt      DateTime         @db.Timestamptz(3) @updatedAt
+
+  relQuiz  SectionQuiz @relation(fields: [sectionId, versionId, organizationId], references: [sectionId, versionId, organizationId], onDelete: Cascade)
+  relAsset Asset?      @relation(fields: [assetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+
+  linkedOptions QuizQuestionOption[]
+
+  @@unique([id, versionId, organizationId])
+  @@unique([versionId, lineageId])
+  @@index([sectionId, position])
+  @@index([assetId])
+  @@map("quiz_questions")
+}
+
+model QuizQuestionOption {
+  id             String   @id @default(cuid())
+  questionId     String
+  versionId      String
+  organizationId String
+  lineageId      String   @default(cuid())
+  position       Int      @default(0)
+  label          Json
+  isCorrect      Boolean  @default(false)
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  relQuestion QuizQuestion @relation(fields: [questionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+
+  @@unique([id, versionId, organizationId])
+  @@unique([versionId, lineageId])
+  @@index([questionId, position])
+  @@map("quiz_question_options")
+}

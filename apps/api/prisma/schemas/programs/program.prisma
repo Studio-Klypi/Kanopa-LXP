@@ -1,0 +1,167 @@
+enum ProgramStatus {
+  active
+  archived
+}
+enum ProgramVersionState {
+  draft
+  published
+}
+enum SectionType {
+  text
+  image
+  video
+  quiz
+  form
+  tasklist
+  timeline
+  carousel
+  file
+  upload
+  link
+}
+
+model Program {
+  id                String        @id @default(cuid())
+  organizationId    String
+  duplicatedFromId  String?
+  createdById       String?
+  status            ProgramStatus @default(active)
+  slug              String
+  title             Json
+  description       Json
+  draftVersionId    String?       @unique
+  coverId           String?
+  nextVersionNumber Int           @default(1)
+  createdAt         DateTime      @db.Timestamptz(3) @default(now())
+  updatedAt         DateTime      @db.Timestamptz(3) @updatedAt
+  archivedAt        DateTime?     @db.Timestamptz(3)
+
+  relOrganization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  relParent       Program?        @relation(name: "duplicate", fields: [duplicatedFromId], references: [id], onDelete: SetNull)
+  relCreator      User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  relDraftVersion ProgramVersion? @relation(name: "draft", fields: [id, draftVersionId], references: [programId, id], onDelete: Restrict, onUpdate: Restrict)
+  relCover        Asset?          @relation(fields: [coverId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+
+  linkedDuplicates Program[]        @relation("duplicate")
+  linkedVersions   ProgramVersion[] @relation("versions")
+
+  @@unique([id, organizationId])
+  @@unique([organizationId, slug])
+  @@unique([id, draftVersionId])
+  @@index([coverId])
+  @@index([duplicatedFromId])
+  @@index([createdById])
+  @@map("programs")
+}
+
+model ProgramVersion {
+  id             String              @id @default(cuid())
+  programId      String
+  organizationId String
+  state          ProgramVersionState @default(draft)
+  number         Int?
+  languages      Language[]          @default([])
+  changelog      String?
+  revision       Int                 @default(0)
+  publishedAt    DateTime?           @db.Timestamptz(3)
+  publishedById  String?
+  lastEditedById String?
+  createdAt      DateTime            @db.Timestamptz(3) @default(now())
+  updatedAt      DateTime            @db.Timestamptz(3) @updatedAt
+
+  relProgram    Program @relation(name: "versions", fields: [programId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  relPublisher  User?   @relation(name: "publisher", fields: [publishedById], references: [id], onDelete: SetNull)
+  relLastEditor User?   @relation(name: "lastEditor", fields: [lastEditedById], references: [id], onDelete: SetNull)
+
+  linkedDraftOf    Program?          @relation("draft")
+  linkedStages     Stage[]
+  linkedConditions UnlockCondition[]
+
+  @@unique([programId, id])
+  @@unique([programId, number])
+  @@unique([id, organizationId])
+  @@index([publishedById])
+  @@index([lastEditedById])
+  @@map("program_versions")
+}
+
+model Stage {
+  id             String   @id @default(cuid())
+  versionId      String
+  organizationId String
+  lineageId      String   @default(cuid())
+  position       Int      @default(0)
+  title          Json
+  required       Boolean  @default(true)
+  createdAt      DateTime @db.Timestamptz(3) @default(now())
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  relVersion ProgramVersion @relation(fields: [versionId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  linkedContents         Content[]
+  linkedUnlockConditions UnlockCondition[] @relation("targetStage")
+  linkedDependents       UnlockCondition[] @relation("requiredStage")
+
+  @@unique([id, versionId, organizationId])
+  @@unique([versionId, lineageId])
+  @@index([versionId, position])
+  @@map("stages")
+}
+
+model Content {
+  id             String   @id @default(cuid())
+  stageId        String
+  versionId      String
+  organizationId String
+  lineageId      String   @default(cuid())
+  position       Int      @default(0)
+  title          Json
+  required       Boolean  @default(true)
+  createdAt      DateTime @db.Timestamptz(3) @default(now())
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  relStage Stage @relation(fields: [stageId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Restrict)
+
+  linkedSections         Section[]
+  linkedUnlockConditions UnlockCondition[] @relation("targetContent")
+  linkedDependents       UnlockCondition[] @relation("requiredContent")
+
+  @@unique([id, versionId, organizationId])
+  @@unique([versionId, lineageId])
+  @@index([stageId, position])
+  @@map("contents")
+}
+
+model Section {
+  id             String      @id @default(cuid())
+  contentId      String
+  versionId      String
+  organizationId String
+  lineageId      String      @default(cuid())
+  position       Int         @default(0)
+  type           SectionType
+  title          Json?
+  displayTitle   Boolean     @default(false)
+  required       Boolean     @default(true)
+  createdAt      DateTime    @db.Timestamptz(3) @default(now())
+  updatedAt      DateTime    @db.Timestamptz(3) @updatedAt
+
+  relContent Content @relation(fields: [contentId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Restrict)
+
+  linkedCarousel SectionCarousel?
+  linkedFile     SectionFile?
+  linkedForm     SectionForm?
+  linkedImage    SectionImage?
+  linkedLink     SectionLink?
+  linkedQuiz     SectionQuiz?
+  linkedTaskList SectionTaskList?
+  linkedText     SectionText?
+  linkedTimeline SectionTimeline?
+  linkedUpload   SectionUpload?
+  linkedVideo    SectionVideo?
+
+  @@unique([id, versionId, organizationId])
+  @@unique([versionId, lineageId])
+  @@index([contentId, position])
+  @@map("sections")
+}

@@ -1,0 +1,33 @@
+model SectionTaskList {
+  sectionId      String
+  versionId      String
+  organizationId String
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+
+  linkedItems TaskItem[]
+
+  @@id([sectionId, versionId, organizationId])
+  @@map("tasklist_sections")
+}
+
+model TaskItem {
+  id             String   @id @default(cuid())
+  sectionId      String
+  versionId      String
+  organizationId String
+  lineageId      String   @default(cuid())
+  position       Int      @default(0)
+  label          Json
+  description    Json?
+  required       Boolean  @default(true)
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  relTaskList SectionTaskList @relation(fields: [sectionId, versionId, organizationId], references: [sectionId, versionId, organizationId], onDelete: Cascade)
+
+  @@unique([id, versionId, organizationId])
+  @@unique([versionId, lineageId])
+  @@index([sectionId, position])
+  @@map("task_items")
+}

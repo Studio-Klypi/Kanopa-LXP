@@ -1,0 +1,93 @@
+enum FormFieldType {
+  shortText
+  longText
+  singleChoice
+  multipleChoice
+  dropdown
+  scale
+  yesNo
+  number
+  date
+}
+
+model SectionForm {
+  sectionId      String
+  versionId      String
+  organizationId String
+  intro          Json?
+  allowEdit      Boolean  @default(false)
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+
+  linkedPages FormPage[]
+
+  @@id([sectionId, versionId, organizationId])
+  @@map("form_sections")
+}
+
+model FormPage {
+  id             String   @id @default(cuid())
+  sectionId      String
+  versionId      String
+  organizationId String
+  lineageId      String   @default(cuid())
+  position       Int      @default(0)
+  title          Json?
+  description    Json?
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  relForm SectionForm @relation(fields: [sectionId, versionId, organizationId], references: [sectionId, versionId, organizationId], onDelete: Cascade)
+
+  linkedFields FormField[]
+
+  @@unique([id, versionId, organizationId])
+  @@unique([versionId, lineageId])
+  @@index([sectionId, position])
+  @@map("form_pages")
+}
+
+model FormField {
+  id             String        @id @default(cuid())
+  pageId         String
+  versionId      String
+  organizationId String
+  lineageId      String        @default(cuid())
+  position       Int           @default(0)
+  type           FormFieldType
+  label          Json
+  help           Json?
+  required       Boolean       @default(true)
+  scaleMin       Int?
+  scaleMax       Int?
+  scaleMinLabel  Json?
+  scaleMaxLabel  Json?
+  updatedAt      DateTime      @db.Timestamptz(3) @updatedAt
+
+  relPage FormPage @relation(fields: [pageId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+
+  linkedOptions FormFieldOption[]
+
+  @@unique([id, versionId, organizationId])
+  @@unique([versionId, lineageId])
+  @@index([pageId, position])
+  @@map("form_fields")
+}
+
+model FormFieldOption {
+  id             String   @id @default(cuid())
+  fieldId        String
+  versionId      String
+  organizationId String
+  lineageId      String   @default(cuid())
+  position       Int      @default(0)
+  label          Json
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  relField FormField @relation(fields: [fieldId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+
+  @@unique([id, versionId, organizationId])
+  @@unique([versionId, lineageId])
+  @@index([fieldId, position])
+  @@map("form_field_options")
+}

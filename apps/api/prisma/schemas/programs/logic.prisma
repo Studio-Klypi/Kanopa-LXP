@@ -1,0 +1,31 @@
+enum UnlockConditionType {
+  relativeDays
+  completion
+}
+
+model UnlockCondition {
+  id                String              @id @default(cuid())
+  versionId         String
+  organizationId    String
+  stageId           String?
+  contentId         String?
+  type              UnlockConditionType
+  days              Int?
+  requiredContentId String?
+  requiredStageId   String?
+  createdAt         DateTime            @db.Timestamptz(3) @default(now())
+  updatedAt         DateTime            @db.Timestamptz(3) @updatedAt
+
+  relVersion         ProgramVersion @relation(fields: [versionId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  relContent         Content?       @relation(name: "targetContent", fields: [contentId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+  relStage           Stage?         @relation(name: "targetStage", fields: [stageId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+  relRequiredContent Content?       @relation(name: "requiredContent", fields: [requiredContentId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+  relRequiredStage   Stage?         @relation(name: "requiredStage", fields: [requiredStageId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
+
+  @@index([versionId])
+  @@index([stageId])
+  @@index([contentId])
+  @@index([requiredContentId])
+  @@index([requiredStageId])
+  @@map("unlock_conditions")
+}
