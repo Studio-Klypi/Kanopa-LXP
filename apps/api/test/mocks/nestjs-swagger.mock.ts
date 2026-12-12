@@ -15,7 +15,14 @@ export const ApiCreatedResponse = decoratorFactory;
 export const ApiUnauthorizedResponse = decoratorFactory;
 export const ApiForbiddenResponse = decoratorFactory;
 export const ApiNotFoundResponse = decoratorFactory;
+export const ApiConflictResponse = decoratorFactory;
 export const ApiExtraModels = decoratorFactory;
+export const ApiQuery = decoratorFactory;
+
+export function getSchemaPath(model: Function | string): string {
+  const name = typeof model === 'string' ? model : model.name;
+  return `#/components/schemas/${name}`;
+}
 
 export class DocumentBuilder {
   setTitle() {

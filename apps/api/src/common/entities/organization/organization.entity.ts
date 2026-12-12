@@ -3,6 +3,7 @@ import {
   Language,
   Organization,
   OrganizationEntitlementOverride,
+  OrganizationMembershipStatus,
   OrganizationRole,
   OrganizationStatus,
   OrganizationType,
@@ -13,6 +14,7 @@ import { Exclude } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { PlanEntity } from '../billing/plan.entity';
 import { asFeature, asLimit } from '../../utils/entitlement.utils';
+import { UserEntity } from '../auth/user.entity';
 
 export class UserOrganizationEntity {
   id: string; // organizationId
@@ -33,6 +35,41 @@ export class UserOrganizationEntity {
     this.alias = partial.relOrganization.alias;
     this.name = partial.relOrganization.name;
     this.accentColor = partial.relOrganization.accentColor;
+  }
+}
+
+export class OrganizationMembershipEntity {
+  @ApiProperty() organizationId: string;
+  @ApiProperty({ enum: OrganizationMembershipStatus })
+  status: OrganizationMembershipStatus;
+  @ApiProperty({ enum: OrganizationRole }) role: OrganizationRole;
+  @ApiProperty() createdAt: Date;
+  @ApiProperty() updatedAt: Date;
+  @ApiProperty({ type: Date, nullable: true }) endedAt: Nullable<Date>;
+
+  @ApiProperty({ type: UserEntity }) user: UserEntity;
+
+  @Exclude() userId: string;
+  @Exclude() relUser: Prisma.UserGetPayload<{
+    include: {
+      linkedPreferences: true;
+    };
+  }>;
+
+  constructor(
+    partial: Prisma.OrganizationMembershipGetPayload<{
+      include: {
+        relUser: {
+          include: {
+            linkedPreferences: true;
+          };
+        };
+      };
+    }>,
+  ) {
+    Object.assign(this, partial);
+
+    this.user = new UserEntity(this.relUser);
   }
 }
 
