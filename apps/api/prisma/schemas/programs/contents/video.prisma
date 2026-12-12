@@ -14,7 +14,7 @@ model SectionVideo {
   startSeconds     Int?
   endSeconds       Int?
   transcript       Json?
-  title            String?
+  title            Json?
   thumbnailUrl     String?
   durationSeconds  Int?
   updatedAt        DateTime      @db.Timestamptz(3) @updatedAt
