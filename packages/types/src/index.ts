@@ -15,6 +15,9 @@ export * from './utilities/entitlement.js';
 
 export * from './entities/auth/user.js';
 export * from './entities/auth/device.js';
+export * from './entities/translation.js';
 export * from './entities/system/log.js';
 export * from './entities/organization/billing.js';
 export * from './entities/organization/organization.js';
+export * from './entities/system/asset.js';
+export * from './entities/program/program.js';
