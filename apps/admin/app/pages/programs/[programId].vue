@@ -47,7 +47,7 @@ const availableLanguages = computed<List<Language>>(() => {
                     ?? "-"
                 }}
               </h1>
-              <p class="text-sm text-muted-foreground">
+              <p class="text-sm text-muted-foreground line-clamp-1">
                 {{
                   program.description[locale]
                     ?? program.description[organization.defaultLanguage]

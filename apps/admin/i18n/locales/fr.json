@@ -33,6 +33,12 @@
     "actions": {
       "download-plan": "Télécharger le plan de formation"
     },
+    "dialog": {
+      "title": {
+        "new": "Nouveau programme",
+        "edit": "Modifier le programme"
+      }
+    },
 
     "list": {
       "title": "Programmes",

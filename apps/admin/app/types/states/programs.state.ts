@@ -8,6 +8,9 @@ export interface ProgramsState {
   loading: {
     list: boolean;
     specimen: boolean;
+
+    create: boolean;
+    save: boolean;
   };
 }
 export const initialState: ProgramsState = {
@@ -18,5 +21,8 @@ export const initialState: ProgramsState = {
   loading: {
     list: false,
     specimen: false,
+
+    create: false,
+    save: false,
   },
 };

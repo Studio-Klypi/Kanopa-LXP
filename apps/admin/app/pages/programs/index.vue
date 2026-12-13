@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Folder, Plus } from '@lucide/vue';
 import ProgramCard from '~/components/programs/ProgramCard.vue';
+import ProgramDialog from '~/components/programs/dialogs/ProgramDialog.vue';
 
 const store = usePrograms();
 const { programs, loading } = storeToRefs(store);
@@ -18,10 +19,12 @@ store.list();
         {{ $t("programs.list.title") }}
       </h1>
 
-      <UiButton>
-        <Plus />
-        {{ $t("common.buttons.new.program") }}
-      </UiButton>
+      <ProgramDialog trigger>
+        <UiButton>
+          <Plus />
+          {{ $t("common.buttons.new.program") }}
+        </UiButton>
+      </ProgramDialog>
     </header>
 
     <main
