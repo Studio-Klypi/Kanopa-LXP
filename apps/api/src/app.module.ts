@@ -12,6 +12,7 @@ import { InjectContextMiddleware } from './common/middleware/inject-context.midd
 import { BillingModule } from './billing/billing.module';
 import { OrganizationsModule } from './organizations/organizations.module';
 import { InjectOrganizationMiddleware } from './common/middleware/inject-organization.middleware';
+import { ProgramsModule } from './programs/programs.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { InjectOrganizationMiddleware } from './common/middleware/inject-organiz
     ScheduleModule.forRoot(),
     BillingModule,
     OrganizationsModule,
+    ProgramsModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

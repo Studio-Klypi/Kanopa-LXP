@@ -293,6 +293,8 @@ export class ProgramEntity {
   creator: Nullable<UserEntity>;
   @ApiProperty({ type: ProgramVersionEntity })
   draftVersion: ProgramVersionEntity;
+  @ApiProperty({ type: ProgramVersionEntity, nullable: true })
+  lastPublishedVersion: Nullable<ProgramVersionEntity>;
   @ApiProperty({ type: AssetEntity, nullable: true })
   cover: Nullable<AssetEntity>;
   @ApiProperty({ type: ProgramVersionEntity, isArray: true })
@@ -301,10 +303,12 @@ export class ProgramEntity {
   @Exclude() organizationId: string;
   @Exclude() duplicatedFromId: Nullable<string>;
   @Exclude() draftVersionId: Nullable<string>;
+  @Exclude() publishedVersionId: Nullable<string>;
   @Exclude() createdById: Nullable<string>;
   @Exclude() coverId: Nullable<string>;
   @Exclude() relCreator: Nullable<UserPayload>;
   @Exclude() relDraftVersion: Nullable<ProgramVersionPayload>;
+  @Exclude() relPublishedVersion: Nullable<ProgramVersionPayload>;
   @Exclude() relCover: Nullable<AssetPayload>;
   @Exclude() linkedVersions?: List<ProgramVersionPayload>;
 
@@ -321,6 +325,10 @@ export class ProgramEntity {
     if (!this.relDraftVersion)
       throw new Error('Program draft version not provided.');
     this.draftVersion = new ProgramVersionEntity(this.relDraftVersion);
+
+    this.lastPublishedVersion = this.relPublishedVersion
+      ? new ProgramVersionEntity(this.relPublishedVersion)
+      : null;
 
     this.versions =
       this.linkedVersions?.map(
