@@ -11,7 +11,7 @@ model SectionQuiz {
   intro            Json?
   shuffleQuestions Boolean  @default(false)
   shuffleOptions   Boolean  @default(false)
-  updatedAt        DateTime @db.Timestamptz(3) @updatedAt
+  updatedAt        DateTime @updatedAt @db.Timestamptz(3)
 
   relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
 
@@ -34,7 +34,7 @@ model QuizQuestion {
   explanation    Json?
   assetId        String?
   imageAlt       Json?
-  updatedAt      DateTime         @db.Timestamptz(3) @updatedAt
+  updatedAt      DateTime         @updatedAt @db.Timestamptz(3)
 
   relQuiz  SectionQuiz @relation(fields: [sectionId, versionId, organizationId], references: [sectionId, versionId, organizationId], onDelete: Cascade)
   relAsset Asset?      @relation(fields: [assetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
@@ -57,7 +57,7 @@ model QuizQuestionOption {
   position       Int      @default(0)
   label          Json
   isCorrect      Boolean  @default(false)
-  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
 
   relQuestion QuizQuestion @relation(fields: [questionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
 

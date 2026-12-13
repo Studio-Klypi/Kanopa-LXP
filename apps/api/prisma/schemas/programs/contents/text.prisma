@@ -4,7 +4,7 @@ model SectionText {
   organizationId String
   body           Json
   wordCount      Json
-  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
 
   relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
 

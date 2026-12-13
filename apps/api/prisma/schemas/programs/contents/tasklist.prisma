@@ -2,7 +2,7 @@ model SectionTaskList {
   sectionId      String
   versionId      String
   organizationId String
-  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
 
   relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
 
@@ -22,7 +22,7 @@ model TaskItem {
   label          Json
   description    Json?
   required       Boolean  @default(true)
-  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
 
   relTaskList SectionTaskList @relation(fields: [sectionId, versionId, organizationId], references: [sectionId, versionId, organizationId], onDelete: Cascade)
 

@@ -3,7 +3,7 @@ model SectionCarousel {
   versionId      String
   organizationId String
   loop           Boolean  @default(false)
-  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
 
   relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
 
@@ -25,7 +25,7 @@ model CarouselSlide {
   decorative     Boolean  @default(false)
   title          Json?
   body           Json?
-  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
 
   relCarousel SectionCarousel @relation(fields: [sectionId, versionId, organizationId], references: [sectionId, versionId, organizationId], onDelete: Cascade)
   relAsset    Asset?          @relation(fields: [assetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)

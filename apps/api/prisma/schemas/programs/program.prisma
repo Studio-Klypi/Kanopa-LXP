@@ -2,10 +2,12 @@ enum ProgramStatus {
   active
   archived
 }
+
 enum ProgramVersionState {
   draft
   published
 }
+
 enum SectionType {
   text
   image
@@ -21,26 +23,28 @@ enum SectionType {
 }
 
 model Program {
-  id                String        @id @default(cuid())
-  organizationId    String
-  duplicatedFromId  String?
-  createdById       String?
-  status            ProgramStatus @default(active)
-  slug              String
-  title             Json
-  description       Json
-  draftVersionId    String?       @unique
-  coverId           String?
-  nextVersionNumber Int           @default(1)
-  createdAt         DateTime      @db.Timestamptz(3) @default(now())
-  updatedAt         DateTime      @db.Timestamptz(3) @updatedAt
-  archivedAt        DateTime?     @db.Timestamptz(3)
+  id                 String        @id @default(cuid())
+  organizationId     String
+  duplicatedFromId   String?
+  createdById        String?
+  status             ProgramStatus @default(active)
+  slug               String
+  title              Json
+  description        Json
+  draftVersionId     String?       @unique
+  publishedVersionId String?       @unique
+  coverId            String?
+  nextVersionNumber  Int           @default(1)
+  createdAt          DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime      @updatedAt @db.Timestamptz(3)
+  archivedAt         DateTime?     @db.Timestamptz(3)
 
-  relOrganization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  relParent       Program?        @relation(name: "duplicate", fields: [duplicatedFromId], references: [id], onDelete: SetNull)
-  relCreator      User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  relDraftVersion ProgramVersion? @relation(name: "draft", fields: [id, draftVersionId], references: [programId, id], onDelete: Restrict, onUpdate: Restrict)
-  relCover        Asset?          @relation(fields: [coverId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  relOrganization     Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  relParent           Program?        @relation(name: "duplicate", fields: [duplicatedFromId], references: [id], onDelete: SetNull)
+  relCreator          User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  relDraftVersion     ProgramVersion? @relation(name: "draft", fields: [id, draftVersionId], references: [programId, id], onDelete: Restrict, onUpdate: Restrict)
+  relPublishedVersion ProgramVersion? @relation(name: "published", fields: [id, publishedVersionId], references: [programId, id], onDelete: Restrict, onUpdate: Restrict)
+  relCover            Asset?          @relation(fields: [coverId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
 
   linkedDuplicates Program[]        @relation("duplicate")
   linkedVersions   ProgramVersion[] @relation("versions")
@@ -48,6 +52,7 @@ model Program {
   @@unique([id, organizationId])
   @@unique([organizationId, slug])
   @@unique([id, draftVersionId])
+  @@unique([id, publishedVersionId])
   @@index([coverId])
   @@index([duplicatedFromId])
   @@index([createdById])
@@ -66,16 +71,17 @@ model ProgramVersion {
   publishedAt    DateTime?           @db.Timestamptz(3)
   publishedById  String?
   lastEditedById String?
-  createdAt      DateTime            @db.Timestamptz(3) @default(now())
-  updatedAt      DateTime            @db.Timestamptz(3) @updatedAt
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @db.Timestamptz(3)
 
   relProgram    Program @relation(name: "versions", fields: [programId, organizationId], references: [id, organizationId], onDelete: Restrict)
   relPublisher  User?   @relation(name: "publisher", fields: [publishedById], references: [id], onDelete: SetNull)
   relLastEditor User?   @relation(name: "lastEditor", fields: [lastEditedById], references: [id], onDelete: SetNull)
 
-  linkedDraftOf    Program?          @relation("draft")
-  linkedStages     Stage[]
-  linkedConditions UnlockCondition[]
+  linkedDraftOf     Program?          @relation("draft")
+  linkedPublishedOf Program?          @relation("published")
+  linkedStages      Stage[]
+  linkedConditions  UnlockCondition[]
 
   @@unique([programId, id])
   @@unique([programId, number])
@@ -93,8 +99,8 @@ model Stage {
   position       Int      @default(0)
   title          Json
   required       Boolean  @default(true)
-  createdAt      DateTime @db.Timestamptz(3) @default(now())
-  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
 
   relVersion ProgramVersion @relation(fields: [versionId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
@@ -117,8 +123,8 @@ model Content {
   position       Int      @default(0)
   title          Json
   required       Boolean  @default(true)
-  createdAt      DateTime @db.Timestamptz(3) @default(now())
-  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
 
   relStage Stage @relation(fields: [stageId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Restrict)
 
@@ -143,8 +149,8 @@ model Section {
   title          Json?
   displayTitle   Boolean     @default(false)
   required       Boolean     @default(true)
-  createdAt      DateTime    @db.Timestamptz(3) @default(now())
-  updatedAt      DateTime    @db.Timestamptz(3) @updatedAt
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime    @updatedAt @db.Timestamptz(3)
 
   relContent Content @relation(fields: [contentId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Restrict)
 

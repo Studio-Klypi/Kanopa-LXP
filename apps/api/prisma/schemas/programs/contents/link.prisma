@@ -2,6 +2,7 @@ enum LinkDisplay {
   button
   card
 }
+
 enum LinkTarget {
   self
   blank
@@ -22,7 +23,7 @@ model SectionLink {
   ogSiteName     Json?
   ogImageAssetId String?
   fetchedAt      DateTime?   @db.Timestamptz(3)
-  updatedAt      DateTime    @db.Timestamptz(3) @updatedAt
+  updatedAt      DateTime    @updatedAt @db.Timestamptz(3)
 
   relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
   relAsset   Asset?  @relation(fields: [ogImageAssetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)

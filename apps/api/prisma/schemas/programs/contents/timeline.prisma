@@ -8,7 +8,7 @@ model SectionTimeline {
   versionId      String
   organizationId String
   orientation    TimelineOrientation @default(vertical)
-  updatedAt      DateTime            @db.Timestamptz(3) @updatedAt
+  updatedAt      DateTime            @updatedAt @db.Timestamptz(3)
 
   relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
 
@@ -30,7 +30,7 @@ model TimelineItem {
   body           Json?
   assetId        String?
   imageAlt       Json?
-  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
 
   relTimeline SectionTimeline @relation(fields: [sectionId, versionId, organizationId], references: [sectionId, versionId, organizationId], onDelete: Cascade)
   relAsset    Asset?          @relation(fields: [assetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)

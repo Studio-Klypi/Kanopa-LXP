@@ -13,8 +13,8 @@ model UnlockCondition {
   days              Int?
   requiredContentId String?
   requiredStageId   String?
-  createdAt         DateTime            @db.Timestamptz(3) @default(now())
-  updatedAt         DateTime            @db.Timestamptz(3) @updatedAt
+  createdAt         DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime            @updatedAt @db.Timestamptz(3)
 
   relVersion         ProgramVersion @relation(fields: [versionId, organizationId], references: [id, organizationId], onDelete: Restrict)
   relContent         Content?       @relation(name: "targetContent", fields: [contentId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)

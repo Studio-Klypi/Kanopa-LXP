@@ -15,7 +15,7 @@ model Asset {
   size            BigInt
   durationSeconds Int?
   uploadedById    String?
-  createdAt       DateTime    @db.Timestamptz(3) @default(now())
+  createdAt       DateTime    @default(now()) @db.Timestamptz(3)
 
   relOrganization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   relUploader     User?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)

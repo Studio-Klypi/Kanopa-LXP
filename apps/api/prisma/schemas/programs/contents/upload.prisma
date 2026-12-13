@@ -17,7 +17,7 @@ model SectionUpload {
   acceptedTypes  FileCategory[]
   maxFiles       Int            @default(1)
   maxSizeMb      Int            @default(10)
-  updatedAt      DateTime       @db.Timestamptz(3) @updatedAt
+  updatedAt      DateTime       @updatedAt @db.Timestamptz(3)
 
   relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
 
