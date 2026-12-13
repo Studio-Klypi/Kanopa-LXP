@@ -12,6 +12,7 @@ export * from './utilities/string.js';
 export * from './utilities/app.js';
 export * from './utilities/date.js';
 export * from './utilities/entitlement.js';
+export * from './utilities/translation.js';
 
 export * from './entities/auth/user.js';
 export * from './entities/auth/device.js';

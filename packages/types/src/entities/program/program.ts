@@ -63,6 +63,7 @@ export interface Program {
 
   creator: Nullable<User>;
   draftVersion: ProgramVersionListed;
+  lastPublishedVersion: Nullable<ProgramVersionListed>;
   cover: Nullable<Asset>;
   versions: List<ProgramVersionListed>;
 }
