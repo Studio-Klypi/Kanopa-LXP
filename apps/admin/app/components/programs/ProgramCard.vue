@@ -34,7 +34,10 @@ const availableLanguages = computed<List<Language>>(() => {
     >
       <span class="aspect-video w-full bg-secondary" />
 
-      <ProgramActions :program />
+      <ProgramActions
+        :program
+        class="absolute top-2 right-2"
+      />
 
       <UiCardHeader>
         <UiCardTitle>
@@ -45,7 +48,7 @@ const availableLanguages = computed<List<Language>>(() => {
               ?? "-"
           }}
         </UiCardTitle>
-        <UiCardDescription class="line-clamp-2">
+        <UiCardDescription class="line-clamp-1">
           {{
             program.description[locale]
               ?? program.description[organization.defaultLanguage]
