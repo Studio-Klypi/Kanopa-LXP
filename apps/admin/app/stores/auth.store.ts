@@ -6,10 +6,13 @@ export const useAuth = defineStore('auth', {
   state: (): AuthState => ({ ...initialState }),
   getters: {
     apiUrl: () => useRuntimeConfig().public.api.url,
+    setLocale: () => useNuxtApp().$i18n.setLocale,
   },
   actions: {
-    storeUser(user: User) {
+    async storeUser(user: User) {
       this.user = user;
+      await this.setLocale(this.user.preferences.lang);
+      useColorMode().preference = this.user.preferences.theme;
     },
     async recoverUser() {
       try {
@@ -21,6 +24,8 @@ export const useAuth = defineStore('auth', {
         );
 
         this.user = response.data;
+        await this.setLocale(this.user.preferences.lang);
+        useColorMode().preference = this.user.preferences.theme;
       }
       catch {
         /* empty */

@@ -10,6 +10,7 @@ import type {
 
 export default function useUserPreferencesUpdate(app: App) {
   const apiUrl = useRuntimeConfig().public.api.url;
+  const setLocale = useNuxtApp().$i18n.setLocale;
   const subdomain = useSubdomain();
 
   const savingLang = ref<boolean>(false);

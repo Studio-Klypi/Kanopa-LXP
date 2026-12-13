@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { App, User } from '@kanopa/types';
+import type { App, List, User } from '@kanopa/types';
 import { Language, NotificationChannel, Theme } from '@kanopa/types';
 
 const { setLocale } = useI18n();
@@ -45,7 +45,7 @@ watch(lang, async (value) => {
   if (!user) return;
 
   emit('userUpdated', user);
-  await setLocale(value as 'fr');
+  await setLocale(value as Language);
 });
 watch(timezone, async (value) => {
   if (!value) return;
@@ -54,6 +54,7 @@ watch(timezone, async (value) => {
   if (!user) return;
 
   emit('userUpdated', user);
+  useColorMode().preference = value;
 });
 watch(theme, async (value) => {
   if (!value) return;
