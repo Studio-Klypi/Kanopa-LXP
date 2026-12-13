@@ -7,7 +7,8 @@
 
       "new": {
         "default": "Nouveau | Nouvelle",
-        "organization": "Nouvelle organisation"
+        "organization": "Nouvelle organisation",
+        "program": "Nouveau programme"
       },
       "create": "Créer",
       "add": "Ajouter",
@@ -28,7 +29,14 @@
       "forget": "Oublier",
       "download": "Télécharger",
       "export": "Exporter",
-      "resume": "Reprendre"
+      "resume": "Reprendre",
+      "archive": "Archiver",
+      "restore": "Restaurer",
+      "copy": {
+        "default": "Copier",
+        "id": "Copier l'identifiant"
+      },
+      "build": "Construire"
     },
     "labels": {
       "or": "Ou",
@@ -127,6 +135,12 @@
       "freelance": {
         "title": "Individuel",
         "description": "Formateur ou coach en solo"
+      }
+    },
+    "fields": {
+      "language": {
+        "label": "Langue",
+        "placeholder": "Sélectionnez une langue"
       }
     }
   },

@@ -29,6 +29,20 @@
     }
   },
 
+  "programs": {
+    "actions": {
+      "download-plan": "Télécharger le plan de formation"
+    },
+
+    "list": {
+      "title": "Programmes",
+      "empty": {
+        "title": "Aucun programme",
+        "description": "Ajoutez un programme, construisez-le et déployez-le auprès de vos apprenants."
+      }
+    }
+  },
+
   "settings": {
     "navigation": {
       "organization": "Organisation",
