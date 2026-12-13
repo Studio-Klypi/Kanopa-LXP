@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { MoreHorizontal, Wrench } from '@lucide/vue';
-import { type Language, type List, TranslationUtils } from '@kanopa/types';
+import {
+  type Language,
+  type List,
+  StringUtils,
+  TranslationUtils,
+} from '@kanopa/types';
 import ProgramActions from '~/components/programs/ProgramActions.vue';
 
 const { locale } = useI18n();
@@ -71,9 +76,19 @@ const availableLanguages = computed<List<Language>>(() => {
                 <MoreHorizontal />
               </UiButton>
             </ProgramActions>
-            <UiButton>
-              <Wrench />
-              {{ $t("common.buttons.build") }}
+            <UiButton as-child>
+              <NuxtLink
+                :to="
+                  StringUtils.replace(useRuntimeConfig().public.apps.builder, {
+                    alias: organization.alias,
+                    program: program.id,
+                  })
+                "
+                external
+              >
+                <Wrench />
+                {{ $t("common.buttons.build") }}
+              </NuxtLink>
             </UiButton>
           </template>
           <template v-else-if="loading.specimen">

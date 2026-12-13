@@ -9,7 +9,7 @@ import {
   MoreHorizontal,
   Wrench,
 } from '@lucide/vue';
-import type { Program } from '@kanopa/types';
+import { type Program, StringUtils } from '@kanopa/types';
 import { useClipboard } from '@vueuse/core';
 
 withDefaults(
@@ -23,6 +23,8 @@ withDefaults(
     showOpen: true,
   },
 );
+
+const organization = useActiveOrganization();
 
 const { copy, copied } = useClipboard();
 </script>
@@ -64,13 +66,20 @@ const { copy, copied } = useClipboard();
           <Edit2 />
           {{ $t("common.buttons.edit") }}
         </UiDropdownMenuItem>
-        <UiDropdownMenuItem
-          v-if="showBuild"
-          disabled
+        <NuxtLink
+          :to="
+            StringUtils.replace(useRuntimeConfig().public.apps.builder, {
+              alias: organization.alias,
+              program: program.id,
+            })
+          "
+          external
         >
-          <Wrench />
-          {{ $t("common.buttons.build") }}
-        </UiDropdownMenuItem>
+          <UiDropdownMenuItem v-if="showBuild">
+            <Wrench />
+            {{ $t("common.buttons.build") }}
+          </UiDropdownMenuItem>
+        </NuxtLink>
         <UiDropdownMenuItem disabled>
           <Archive />
           {{ $t("common.buttons.archive") }}
