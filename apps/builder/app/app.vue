@@ -1,6 +1,8 @@
 <template>
   <div>
     <NuxtRouteAnnouncer />
-    <NuxtWelcome />
+    <UiTooltipProvider>
+      <NuxtLayout />
+    </UiTooltipProvider>
   </div>
 </template>

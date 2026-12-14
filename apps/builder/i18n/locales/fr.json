@@ -1,0 +1,24 @@
+{
+  "header": {
+    "version": "Version {version}",
+    "preview": "Aperçu apprenant",
+    "publish": "Publier la version {version}",
+    "saved": "enregistré il y a 2 minutes"
+  },
+  "navigation": {
+    "file": {
+      "label": "Fichier",
+      "download-plan": "Télécharger le plan de formation",
+      "export": "Exporter le programme",
+      "version": {
+        "compare": "Comparer les changements",
+        "rollback": "Revenir à la dernière version"
+      }
+    },
+    "stages-and-contents": "Modules et contenus",
+    "badges": "Badges",
+    "qualiopi-evaluations": "Évaluations Qualiopi",
+    "notifications": "Notifications",
+    "public-card": "Carte publique"
+  }
+}
