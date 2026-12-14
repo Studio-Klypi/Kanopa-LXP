@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
-import { updateStageSchema } from '~/types/forms/stages/update-stage.form.ts';
+import {
+  type UpdateStagePayload,
+  updateStageSchema,
+} from '~/types/forms/stages/update-stage.form.ts';
 
 const stage = useActiveStage();
 const { lang } = storeToRefs(useProgram());
@@ -19,7 +22,12 @@ const { status } = useAutosave(
   () => form.values,
   values => store.updateStage(stage.value.id, values),
   {
-    validate: () => form.validate().then(({ valid }) => valid),
+    validate: () =>
+      form
+        .validate()
+        .then(({ valid }) =>
+          valid ? (form.values as UpdateStagePayload) : false,
+        ),
   },
 );
 </script>

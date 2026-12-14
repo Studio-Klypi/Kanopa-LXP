@@ -2,15 +2,17 @@ import { watchDebounced } from '@vueuse/core';
 
 export type AutosaveStatus = 'idle' | 'invalid' | 'saving' | 'saved' | 'error';
 
-interface UseAutosaveOptions<T> {
-  validate: (values: T) => boolean | Promise<boolean>;
+interface UseAutosaveOptions<T, V> {
+  // returns the validated payload on success, or `false` when invalid —
+  // this is what lets `save` require a stricter type than the raw `source`
+  validate: (values: T) => V | false | Promise<V | false>;
   debounce?: number;
 }
 
-export default function useAutosave<T>(
+export default function useAutosave<T, V = T>(
   source: () => T,
-  save: (values: T) => Promise<boolean>,
-  options: UseAutosaveOptions<T>,
+  save: (values: V) => Promise<boolean>,
+  options: UseAutosaveOptions<T, V>,
 ) {
   const { validate, debounce = 500 } = options;
 
@@ -30,14 +32,14 @@ export default function useAutosave<T>(
     error.value = null;
 
     try {
-      const valid = await validate(values);
-      if (!valid) {
+      const validated = await validate(values);
+      if (validated === false) {
         status.value = 'invalid';
         return;
       }
 
       status.value = 'saving';
-      const ok = await save(values);
+      const ok = await save(validated);
       status.value = ok ? 'saved' : 'error';
     }
     catch (err) {
