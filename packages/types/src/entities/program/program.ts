@@ -62,7 +62,7 @@ export interface Program {
   archivedAt: Nullable<Date>;
 
   creator: Nullable<User>;
-  draftVersion: ProgramVersionListed;
+  draftVersion: ProgramVersionListed | ProgramVersion;
   lastPublishedVersion: Nullable<ProgramVersionListed>;
   cover: Nullable<Asset>;
   versions: List<ProgramVersionListed>;
@@ -84,7 +84,10 @@ export interface ProgramVersion {
   stages: List<Stage>;
   conditions: List<UnlockCondition>;
 }
-export type ProgramVersionListed = Omit<ProgramVersion, "stages">;
+export type ProgramVersionListed = Omit<
+  ProgramVersion,
+  "stages" | "conditions"
+>;
 
 export interface Stage {
   id: string;

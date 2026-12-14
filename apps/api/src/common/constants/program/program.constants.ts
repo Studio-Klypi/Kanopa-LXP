@@ -4,6 +4,9 @@ import { UNLOCK_CONDITIONS_INCLUDES } from './logic.constants';
 
 export const CONTENT_INCLUDES = {
   linkedSections: {
+    orderBy: {
+      position: 'asc',
+    },
     include: {
       ...SECTION_INCLUDES,
     },
@@ -12,6 +15,9 @@ export const CONTENT_INCLUDES = {
 
 export const STAGE_INCLUDES = {
   linkedContents: {
+    orderBy: {
+      position: 'asc',
+    },
     include: {
       ...CONTENT_INCLUDES,
     },
@@ -35,6 +41,9 @@ export const PROGRAM_VERSION_DETAILS_INCLUDES = {
   linkedStages: {
     include: {
       ...STAGE_INCLUDES,
+    },
+    orderBy: {
+      position: 'asc',
     },
   },
   linkedConditions: {
