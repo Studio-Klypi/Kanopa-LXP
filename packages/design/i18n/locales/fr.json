@@ -11,7 +11,11 @@
         "program": "Nouveau programme"
       },
       "create": "Créer",
-      "add": "Ajouter",
+      "add": {
+        "default": "Ajouter",
+        "stage": "Ajouter un module",
+        "content": "Ajouter un contenu"
+      },
       "join": {
         "default": "Rejoindre",
         "organization": "Rejoindre une organisation"
@@ -36,7 +40,11 @@
         "default": "Copier",
         "id": "Copier l'identifiant"
       },
-      "build": "Construire"
+      "build": "Construire",
+      "delete": {
+        "default": "Supprimer",
+        "stage": "Supprimer le module"
+      }
     },
     "labels": {
       "or": "Ou",
@@ -143,6 +151,10 @@
         "placeholder": "Sélectionnez une langue"
       }
     }
+  },
+  "wip": {
+    "title": "Arrive bientôt",
+    "description": "Cette fonctionnalité est encore en cours de construction. Elle arrivera bientôt !"
   },
   "pages": {
     "account": {

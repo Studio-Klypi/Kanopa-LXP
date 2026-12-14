@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Language } from '@kanopa/types';
+import { Language, StringUtils } from '@kanopa/types';
 import {
   CloudUpload,
   DoorOpen,
@@ -11,6 +11,9 @@ import {
 
 const languages = Object.values(Language);
 const program = useActiveProgram();
+const organization = useActiveOrganization();
+
+const { lang, completeLanguages, partialLanguages } = storeToRefs(useProgram());
 
 function computeLink(path: string): string {
   return `/${program.value.id}/${path.startsWith('/') ? path.substring(1) : path}`;
@@ -19,7 +22,7 @@ function computeLink(path: string): string {
 
 <template>
   <header
-    class="sticky top-0 z-10 bg-background flex items-center justify-between px-4 py-4 gap-12 border-b"
+    class="bg-background flex items-center justify-between px-4 py-4 gap-12 border-b"
   >
     <nav class="flex items-center gap-1">
       <UiDropdownMenu>
@@ -33,10 +36,15 @@ function computeLink(path: string): string {
         </UiDropdownMenuTrigger>
         <UiDropdownMenuContent align="start">
           <UiDropdownMenuGroup>
-            <UiDropdownMenuItem disabled>
-              <DoorOpen />
-              {{ $t("common.buttons.close") }}
-            </UiDropdownMenuItem>
+            <NuxtLink
+              :to="`${StringUtils.replace(useRuntimeConfig().public.apps.admin, { alias: organization.alias })}/programs/${program.id}`"
+              external
+            >
+              <UiDropdownMenuItem>
+                <DoorOpen />
+                {{ $t("common.buttons.close") }}
+              </UiDropdownMenuItem>
+            </NuxtLink>
           </UiDropdownMenuGroup>
           <UiDropdownMenuSeparator />
 
@@ -76,7 +84,7 @@ function computeLink(path: string): string {
       >
         <NuxtLink
           :to="computeLink('/')"
-          exact-active-class="bg-secondary text-secondary-foreground"
+          active-class="bg-secondary text-secondary-foreground"
         >
           {{ $t("navigation.stages-and-contents") }}
         </NuxtLink>
@@ -132,15 +140,29 @@ function computeLink(path: string): string {
     </nav>
 
     <div class="flex items-center gap-2">
-      <UiTabs>
+      <UiTabs v-model="lang">
         <UiTabsList>
           <UiTabsTrigger
-            v-for="lang in languages"
-            :key="lang"
-            :value="lang"
+            v-for="language in languages"
+            :key="language"
+            :value="language"
           >
-            {{ lang.toUpperCase() }}
-            <span class="ml-1 block size-1 rounded-full bg-current/75" />
+            <span class="uppercase">
+              {{ language }}
+            </span>
+
+            <span
+              v-if="completeLanguages.includes(language)"
+              class="ml-1 block size-1.25 rounded-full bg-emerald-600 dark:bg-emerald-500"
+            />
+            <span
+              v-else-if="partialLanguages.includes(language)"
+              class="ml-1 block size-1.25 rounded-full bg-amber-600 dark:bg-amber-500"
+            />
+            <span
+              v-else
+              class="ml-1 block size-1.25 rounded-full bg-current/75"
+            />
           </UiTabsTrigger>
         </UiTabsList>
       </UiTabs>

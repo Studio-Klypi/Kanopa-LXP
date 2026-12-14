@@ -20,5 +20,47 @@
     "qualiopi-evaluations": "Évaluations Qualiopi",
     "notifications": "Notifications",
     "public-card": "Carte publique"
+  },
+
+  "fields": {
+    "title": "Titre"
+  },
+
+  "program": {
+    "structure": {
+      "label": "Modules",
+      "empty": {
+        "title": "Aucun module",
+        "description": "Ajoutez votre premier module pour structure votre formation."
+      },
+      "add-module": {
+        "title": "Nouveau module",
+        "field": {
+          "title": {
+            "label": "Titre",
+            "placeholder": "ex. Module 1 - Introduction"
+          }
+        },
+        "submit": "Ajouter le module"
+      }
+    },
+    "content": {
+      "empty": {
+        "title": "Aucun contenu sélectionné",
+        "description": "Sélectionnez un contenu dans la barre latérale gauche pour le configurer."
+      }
+    },
+    "stage": {
+      "info": {
+        "title": "Informations"
+      },
+      "unlocking": {
+        "title": "Déblocage"
+      },
+      "delete": {
+        "title": "Supprimer le module",
+        "description": "Supprimer le module supprimera également tous les contenus qu'il contient. Les résultats déjà construits sur une version publiée seront conservés."
+      }
+    }
   }
 }
