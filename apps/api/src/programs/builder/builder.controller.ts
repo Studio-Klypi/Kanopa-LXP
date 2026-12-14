@@ -27,6 +27,8 @@ import { CreateStageDto } from './dto/stage/create-stage.dto';
 import { ActiveUser } from '../../common/decorators/active-user.decorator';
 import { UserEntity } from '../../common/entities/auth/user.entity';
 import { UpdateStageDto } from './dto/stage/update-stage.dto';
+import { CreateContentDto } from './dto/content/create-content.dto';
+import { UpdateContentDto } from './dto/content/update-content.dto';
 
 @ApiTags('Program/Builder')
 @UseGuards(
@@ -70,6 +72,7 @@ export class BuilderController {
       body,
     );
   }
+
   @Put(':programId/stages/:stageId')
   @ApiOperation({ summary: 'Update stage' })
   @ApiBody({ type: UpdateStageDto })
@@ -86,6 +89,55 @@ export class BuilderController {
       organization.id,
       programId,
       stageId,
+      body,
+    );
+  }
+
+  // contents
+  @Post(':programId/stages/:stageId/contents')
+  @ApiOperation({ summary: 'Create a content' })
+  @ApiBody({ type: CreateContentDto })
+  @ApiNotFoundResponse({ description: 'Program or stage not found.' })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async createContent(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Body() body: CreateContentDto,
+  ) {
+    return this.builderService.createContent(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      body,
+    );
+  }
+
+  @Put(':programId/stages/:stageId/contents/:contentId')
+  @ApiOperation({ summary: 'Update a content' })
+  @ApiBody({ type: UpdateContentDto })
+  @ApiNotFoundResponse({ description: 'Program, stage or content not found.' })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async updateContent(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('contentId') contentId: string,
+    @Body() body: UpdateContentDto,
+  ) {
+    return this.builderService.updateContent(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      contentId,
       body,
     );
   }
