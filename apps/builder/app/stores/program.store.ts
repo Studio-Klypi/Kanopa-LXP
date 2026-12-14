@@ -4,6 +4,7 @@ import {
 } from '~/types/states/program.state.ts';
 import type {
   ApiResponse,
+  Content,
   Language,
   Program,
   ProgramVersion,
@@ -14,9 +15,21 @@ import type {
 import { SectionType } from '@kanopa/types';
 import type { CreateStagePayload } from '~/types/forms/stages/create-stage.form.ts';
 import type { UpdateStagePayload } from '~/types/forms/stages/update-stage.form.ts';
+import type { CreateContentPayload } from '~/types/forms/contents/create-content.form.ts';
+import type { UpdateContentPayload } from '~/types/forms/contents/update-content.form.ts';
 
 function isFilled(value?: string | null): boolean {
   return typeof value === 'string' && value.trim().length > 0;
+}
+
+// keeps the API payload consistent with the completeness check: an empty string is a missing translation
+function normalizeTranslation(translation: Translation): Translation {
+  return Object.fromEntries(
+    Object.entries(translation).map(([lang, value]) => [
+      lang,
+      isFilled(value) ? value : null,
+    ]),
+  ) as Translation;
 }
 
 // og* fields on SectionLink are fetched server-side from the target URL, not authored content
@@ -39,7 +52,8 @@ function collectSectionTranslations(section: Section): Translation[] {
 
     case SectionType.File:
       if (section.config.label) translations.push(section.config.label);
-      if (section.config.description) translations.push(section.config.description);
+      if (section.config.description)
+        translations.push(section.config.description);
       break;
 
     case SectionType.Form:
@@ -68,7 +82,8 @@ function collectSectionTranslations(section: Section): Translation[] {
 
     case SectionType.Link:
       if (section.config.label) translations.push(section.config.label);
-      if (section.config.description) translations.push(section.config.description);
+      if (section.config.description)
+        translations.push(section.config.description);
       if (section.config.urlByLang) translations.push(section.config.urlByLang);
       break;
 
@@ -106,7 +121,8 @@ function collectSectionTranslations(section: Section): Translation[] {
       break;
 
     case SectionType.Video:
-      if (section.config.transcript) translations.push(section.config.transcript);
+      if (section.config.transcript)
+        translations.push(section.config.transcript);
       if (section.config.title) translations.push(section.config.title);
       break;
   }
@@ -147,7 +163,6 @@ export const useProgram = defineStore('program', {
         translations.every(translation => isFilled(translation[lang])),
       );
     },
-
     partialLanguages: (state): Language[] => {
       if (!state.program) return [];
 
@@ -199,7 +214,7 @@ export const useProgram = defineStore('program', {
           {
             method: 'POST',
             ...useApiOptions({
-              body: payload,
+              body: { ...payload, title: normalizeTranslation(payload.title) },
             }),
           },
         );
@@ -229,7 +244,7 @@ export const useProgram = defineStore('program', {
           {
             method: 'PUT',
             ...useApiOptions({
-              body: payload,
+              body: { ...payload, title: normalizeTranslation(payload.title) },
             }),
           },
         );
@@ -243,6 +258,86 @@ export const useProgram = defineStore('program', {
       }
       finally {
         this.loading.save.stage = false;
+      }
+
+      return state;
+    },
+
+    // contents
+    async createContent(stageId: string, payload: CreateContentPayload) {
+      if (this.loading.create.content || !this.program) return false;
+      this.loading.create.content = true;
+      let state = true;
+
+      try {
+        const response = await $fetch<ApiResponse<Content>>(
+          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/contents`,
+          {
+            method: 'POST',
+            ...useApiOptions({
+              body: payload,
+            }),
+          },
+        );
+
+        this.program.draftVersion.stages = this.program.draftVersion.stages.map(
+          stage =>
+            stage.id === stageId
+              ? {
+                  ...stage,
+                  contents: [...stage.contents, response.data].sort(
+                    (a, b) => a.position - b.position,
+                  ),
+                }
+              : stage,
+        );
+      }
+      catch {
+        state = false;
+      }
+      finally {
+        this.loading.create.content = false;
+      }
+
+      return state;
+    },
+    async updateContent(
+      stageId: string,
+      contentId: string,
+      payload: UpdateContentPayload,
+    ) {
+      if (this.loading.save.content || !this.program) return false;
+      this.loading.save.content = true;
+      let state = true;
+
+      try {
+        const response = await $fetch<ApiResponse<Content>>(
+          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/contents/${contentId}`,
+          {
+            method: 'PUT',
+            ...useApiOptions({
+              body: payload,
+            }),
+          },
+        );
+
+        this.program.draftVersion.stages = this.program.draftVersion.stages.map(
+          stage =>
+            stage.id === stageId
+              ? {
+                  ...stage,
+                  contents: stage.contents.map(content =>
+                    content.id === response.data.id ? response.data : content,
+                  ),
+                }
+              : stage,
+        );
+      }
+      catch {
+        state = false;
+      }
+      finally {
+        this.loading.save.content = false;
       }
 
       return state;

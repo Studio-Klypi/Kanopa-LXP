@@ -10,9 +10,11 @@ export interface ProgramState {
     entity: boolean;
     create: {
       stage: boolean;
+      content: boolean;
     };
     save: {
       stage: boolean;
+      content: boolean;
     };
   };
 }
@@ -25,9 +27,11 @@ export const initialState: ProgramState = {
     entity: false,
     create: {
       stage: false,
+      content: false,
     },
     save: {
       stage: false,
+      content: false,
     },
   },
 };

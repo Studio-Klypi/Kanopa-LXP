@@ -1,0 +1,7 @@
+import { z } from 'zod';
+import { translatedField } from '~/types/forms/translated-field.schema.ts';
+
+export const updateContentSchema = z.object({
+  title: translatedField,
+});
+export type UpdateContentPayload = z.infer<typeof updateContentSchema>;

@@ -42,6 +42,16 @@
           }
         },
         "submit": "Ajouter le module"
+      },
+      "add-content": {
+        "title": "Nouveau contenu",
+        "field": {
+          "title": {
+            "label": "Titre",
+            "placeholder": "ex. Les fondamentaux"
+          }
+        },
+        "submit": "Ajouter le contenu"
       }
     },
     "content": {

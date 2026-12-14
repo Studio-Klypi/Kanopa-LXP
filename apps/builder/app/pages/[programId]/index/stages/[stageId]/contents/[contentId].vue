@@ -1,5 +1,73 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { useForm } from 'vee-validate';
+import { Settings } from '@lucide/vue';
+import { toTypedSchema } from '@vee-validate/zod';
+import {
+  type UpdateContentPayload,
+  updateContentSchema,
+} from '~/types/forms/contents/update-content.form.ts';
 
-<template></template>
+const store = useProgram();
+const { lang } = storeToRefs(store);
 
-<style scoped></style>
+const stage = useActiveStage();
+const content = useActiveContent();
+
+const form = useForm({
+  validationSchema: toTypedSchema(updateContentSchema),
+  initialValues: {
+    title: content.value.title,
+  },
+});
+
+useAutosave(
+  () => form.values,
+  values => store.updateContent(stage.value.id, content.value.id, values),
+  {
+    validate: () =>
+      form
+        .validate()
+        .then(({ valid }) =>
+          valid ? (form.values as UpdateContentPayload) : false,
+        ),
+  },
+);
+</script>
+
+<template>
+  <UiPage name="content.details">
+    <header class="flex flex-col gap-2">
+      <p class="text-sm text-muted-foreground">
+        {{ stage.title[lang] }} &gt; {{ content.title[lang] }}
+      </p>
+
+      <UiFormField
+        v-slot="{ componentField }"
+        :name="`title.${lang}`"
+      >
+        <UiFormItem class="flex items-center justify-between">
+          <UiFormControl>
+            <UiInput
+              v-bind="componentField"
+              class="text-3xl! font-semibold! h-auto! px-0! border-none! background-none! shadow-none! outline-none!"
+            />
+          </UiFormControl>
+
+          <UiButton
+            variant="outline"
+            size="icon-sm"
+          >
+            <Settings />
+          </UiButton>
+        </UiFormItem>
+      </UiFormField>
+
+      <UiBadge
+        v-if="false"
+        variant="secondary"
+      >
+        Contenu consultatif
+      </UiBadge>
+    </header>
+  </UiPage>
+</template>
