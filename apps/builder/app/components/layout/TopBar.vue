@@ -19,7 +19,7 @@ function computeLink(path: string): string {
 
 <template>
   <header
-    class="sticky top-0 z-10 bg-background flex items-center justify-between px-4 py-4 gap-12"
+    class="sticky top-0 z-10 bg-background flex items-center justify-between px-4 py-4 gap-12 border-b"
   >
     <nav class="flex items-center gap-1">
       <UiDropdownMenu>
