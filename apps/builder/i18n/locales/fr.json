@@ -22,6 +22,32 @@
     "public-card": "Carte publique"
   },
 
+  "sections": {
+    "present": {
+      "label": "Présenter",
+      "text": "Texte",
+      "image": "Image",
+      "video": "Vidéo",
+      "carousel": "Carrousel",
+      "timeline": "Frise"
+    },
+    "resources": {
+      "label": "Ressources",
+      "file": "Fichier",
+      "link": "Lien"
+    },
+    "evaluate": {
+      "label": "Évaluer",
+      "quiz": "Quiz"
+    },
+    "collect": {
+      "label": "Recueillir",
+      "form": "Formulaire",
+      "upload": "Dépôt de fichier",
+      "tasklist": "Liste de tâches"
+    }
+  },
+
   "fields": {
     "title": "Titre"
   },
@@ -58,6 +84,10 @@
       "empty": {
         "title": "Aucun contenu sélectionné",
         "description": "Sélectionnez un contenu dans la barre latérale gauche pour le configurer."
+      },
+      "new-section": {
+        "title": "Nouvelle section",
+        "added-after": "Cette section sera ajoutée après {section}."
       }
     },
     "stage": {

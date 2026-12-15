@@ -1,0 +1,93 @@
+import { type List, SectionType } from '@kanopa/types';
+import type { LucideIcon } from '@lucide/vue';
+import {
+  Camera,
+  CircleQuestionMark,
+  CloudUpload,
+  File,
+  Form,
+  GalleryHorizontal,
+  Image,
+  Link,
+  ListChecks,
+  TextAlignJustifyStart,
+  Timeline,
+} from '@lucide/vue';
+
+interface SectionGroup {
+  key: string;
+  children: List<SectionItem>;
+}
+interface SectionItem {
+  type: SectionType;
+  icon: LucideIcon;
+}
+
+export default function useSections(): List<SectionGroup> {
+  return [
+    {
+      key: 'present',
+      children: [
+        {
+          type: SectionType.Text,
+          icon: TextAlignJustifyStart,
+        },
+        {
+          type: SectionType.Image,
+          icon: Image,
+        },
+        {
+          type: SectionType.Video,
+          icon: Camera,
+        },
+        {
+          type: SectionType.Carousel,
+          icon: GalleryHorizontal,
+        },
+        {
+          type: SectionType.Timeline,
+          icon: Timeline,
+        },
+      ],
+    },
+    {
+      key: 'resources',
+      children: [
+        {
+          type: SectionType.File,
+          icon: File,
+        },
+        {
+          type: SectionType.Link,
+          icon: Link,
+        },
+      ],
+    },
+    {
+      key: 'evaluate',
+      children: [
+        {
+          type: SectionType.Quiz,
+          icon: CircleQuestionMark,
+        },
+      ],
+    },
+    {
+      key: 'collect',
+      children: [
+        {
+          type: SectionType.Form,
+          icon: Form,
+        },
+        {
+          type: SectionType.Upload,
+          icon: CloudUpload,
+        },
+        {
+          type: SectionType.TaskList,
+          icon: ListChecks,
+        },
+      ],
+    },
+  ];
+}

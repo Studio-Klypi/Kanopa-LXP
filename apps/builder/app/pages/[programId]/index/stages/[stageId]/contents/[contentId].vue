@@ -6,6 +6,7 @@ import {
   type UpdateContentPayload,
   updateContentSchema,
 } from '~/types/forms/contents/update-content.form.ts';
+import AddSectionDialog from '~/components/program/dialogs/AddSectionDialog.vue';
 
 const store = useProgram();
 const { lang } = storeToRefs(store);
@@ -35,7 +36,10 @@ useAutosave(
 </script>
 
 <template>
-  <UiPage name="content.details">
+  <UiPage
+    name="content.details"
+    class="gap-6"
+  >
     <header class="flex flex-col gap-2">
       <p class="text-sm text-muted-foreground">
         {{ stage.title[lang] }} &gt; {{ content.title[lang] }}
@@ -69,5 +73,12 @@ useAutosave(
         Contenu consultatif
       </UiBadge>
     </header>
+
+    <main class="flex flex-col gap-4">
+      <AddSectionDialog
+        :stage-id="stage.id"
+        :content-id="content.id"
+      />
+    </main>
   </UiPage>
 </template>
