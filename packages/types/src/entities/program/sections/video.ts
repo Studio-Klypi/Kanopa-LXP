@@ -1,7 +1,7 @@
 import { Nullable } from "../../../objects/object.js";
 import { Translated, Translation } from "../../translation.js";
 
-enum VideoProvider {
+export enum VideoProvider {
   Vimeo = "vimeo",
   YouTube = "youtube",
 }
