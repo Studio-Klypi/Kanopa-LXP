@@ -4,11 +4,14 @@ import {
   IsBoolean,
   IsOptional,
   IsString,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsTranslation } from '../../../../../common/validators/is-translation.validator';
+import { MinLanguage } from '../../../../../common/validators/min-language.validator';
+import { AtLeastOneOf } from '../../../../../common/validators/at-least-one-of.validator';
 import { TranslationDto } from '../../../../../common/dto/translation.dto';
 
 export class UpdateCarouselSlideDto {
@@ -25,12 +28,18 @@ export class UpdateCarouselSlideDto {
   @ApiProperty({ nullable: true, required: false })
   assetId?: Nullable<string>;
 
-  @IsOptional()
+  @ValidateIf((o: UpdateCarouselSlideDto) => !!o.assetId && !o.decorative)
   @IsTranslation()
+  @MinLanguage(1, {
+    message: 'Alternative text is required when the image is not decorative',
+  })
   @ApiProperty({ type: TranslationDto, nullable: true, required: false })
   alt?: Nullable<Translation>;
 
   @IsBoolean()
+  @AtLeastOneOf(['assetId', 'title', 'body'], {
+    message: 'A slide must have at least an image, a title or a body',
+  })
   @ApiProperty()
   decorative: boolean;
 
