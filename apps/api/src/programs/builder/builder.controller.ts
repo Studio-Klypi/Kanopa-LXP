@@ -16,10 +16,12 @@ import { RoleGuard } from '../../common/guards/role.guard';
 import { OrganizationRole } from '@prisma/client';
 import {
   ApiBody,
+  ApiExtraModels,
   ApiNotFoundResponse,
   ApiOperation,
   ApiTags,
   ApiUnprocessableEntityResponse,
+  getSchemaPath,
 } from '@nestjs/swagger';
 import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
 import { OrganizationEntity } from '../../common/entities/organization/organization.entity';
@@ -29,6 +31,19 @@ import { UserEntity } from '../../common/entities/auth/user.entity';
 import { UpdateStageDto } from './dto/stage/update-stage.dto';
 import { CreateContentDto } from './dto/content/create-content.dto';
 import { UpdateContentDto } from './dto/content/update-content.dto';
+import { CreateSectionDto } from './dto/section/create-section.dto';
+import { UpdateSectionDto } from './dto/section/update-section.dto';
+import { UpdateSectionCarouselConfigDto } from './dto/section/config/update-carousel-section-config.dto';
+import { UpdateSectionFileConfigDto } from './dto/section/config/update-file-section-config.dto';
+import { UpdateSectionFormConfigDto } from './dto/section/config/update-form-section-config.dto';
+import { UpdateSectionImageConfigDto } from './dto/section/config/update-image-section-config.dto';
+import { UpdateSectionLinkConfigDto } from './dto/section/config/update-link-section-config.dto';
+import { UpdateSectionQuizConfigDto } from './dto/section/config/update-quiz-section-config.dto';
+import { UpdateSectionTaskListConfigDto } from './dto/section/config/update-tasklist-section-config.dto';
+import { UpdateSectionTextConfigDto } from './dto/section/config/update-text-section-config.dto';
+import { UpdateSectionTimelineConfigDto } from './dto/section/config/update-timeline-section-config.dto';
+import { UpdateSectionUploadConfigDto } from './dto/section/config/update-upload-section-config.dto';
+import { UpdateSectionVideoConfigDto } from './dto/section/config/update-video-section-config.dto';
 
 @ApiTags('Program/Builder')
 @UseGuards(
@@ -138,6 +153,123 @@ export class BuilderController {
       programId,
       stageId,
       contentId,
+      body,
+    );
+  }
+
+  // sections
+  @Post(':programId/stages/:stageId/contents/:contentId/sections')
+  @ApiOperation({ summary: 'Create a section' })
+  @ApiBody({ type: CreateSectionDto })
+  @ApiNotFoundResponse({ description: 'Program, stage or content not found.' })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async createSection(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('contentId') contentId: string,
+    @Body() body: CreateSectionDto,
+  ) {
+    return this.builderService.createSection(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      contentId,
+      body,
+    );
+  }
+
+  @Put(':programId/stages/:stageId/contents/:contentId/sections/:sectionId')
+  @ApiOperation({ summary: 'Update a section' })
+  @ApiBody({ type: UpdateSectionDto })
+  @ApiNotFoundResponse({
+    description: 'Program, stage, content or section not found.',
+  })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async updateSection(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('contentId') contentId: string,
+    @Param('sectionId') sectionId: string,
+    @Body() body: UpdateSectionDto,
+  ) {
+    return this.builderService.updateSection(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      contentId,
+      sectionId,
+      body,
+    );
+  }
+
+  @Put(
+    ':programId/stages/:stageId/contents/:contentId/sections/:sectionId/config',
+  )
+  @ApiOperation({ summary: 'Update a section config' })
+  @ApiExtraModels(
+    UpdateSectionCarouselConfigDto,
+    UpdateSectionFileConfigDto,
+    UpdateSectionFormConfigDto,
+    UpdateSectionImageConfigDto,
+    UpdateSectionLinkConfigDto,
+    UpdateSectionQuizConfigDto,
+    UpdateSectionTaskListConfigDto,
+    UpdateSectionTextConfigDto,
+    UpdateSectionTimelineConfigDto,
+    UpdateSectionUploadConfigDto,
+    UpdateSectionVideoConfigDto,
+  )
+  @ApiBody({
+    description:
+      'Shape depends on the section type, resolved server-side from the persisted section.',
+    schema: {
+      oneOf: [
+        { $ref: getSchemaPath(UpdateSectionCarouselConfigDto) },
+        { $ref: getSchemaPath(UpdateSectionFileConfigDto) },
+        { $ref: getSchemaPath(UpdateSectionFormConfigDto) },
+        { $ref: getSchemaPath(UpdateSectionImageConfigDto) },
+        { $ref: getSchemaPath(UpdateSectionLinkConfigDto) },
+        { $ref: getSchemaPath(UpdateSectionQuizConfigDto) },
+        { $ref: getSchemaPath(UpdateSectionTaskListConfigDto) },
+        { $ref: getSchemaPath(UpdateSectionTextConfigDto) },
+        { $ref: getSchemaPath(UpdateSectionTimelineConfigDto) },
+        { $ref: getSchemaPath(UpdateSectionUploadConfigDto) },
+        { $ref: getSchemaPath(UpdateSectionVideoConfigDto) },
+      ],
+    },
+  })
+  @ApiNotFoundResponse({
+    description: 'Program, stage, content or section not found.',
+  })
+  @ApiUnprocessableEntityResponse({
+    description: 'Invalid config for this section type, or no draft version.',
+  })
+  async updateSectionConfig(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('contentId') contentId: string,
+    @Param('sectionId') sectionId: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.builderService.updateSectionConfig(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      contentId,
+      sectionId,
       body,
     );
   }

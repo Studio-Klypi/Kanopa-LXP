@@ -2,6 +2,9 @@ import { Prisma } from '@prisma/client';
 
 export const CAROUSEL_INCLUDES = {
   linkedSlides: {
+    orderBy: {
+      position: 'asc',
+    },
     include: {
       relAsset: {
         include: {
@@ -28,10 +31,20 @@ export const FILE_INCLUDES = {
 } satisfies Prisma.SectionFileInclude;
 export const FORM_INCLUDES = {
   linkedPages: {
+    orderBy: {
+      position: 'asc',
+    },
     include: {
       linkedFields: {
+        orderBy: {
+          position: 'asc',
+        },
         include: {
-          linkedOptions: true,
+          linkedOptions: {
+            orderBy: {
+              position: 'asc',
+            },
+          },
         },
       },
     },
@@ -61,6 +74,9 @@ export const LINK_INCLUDES = {
 } satisfies Prisma.SectionLinkInclude;
 export const QUIZ_INCLUDES = {
   linkedQuestions: {
+    orderBy: {
+      position: 'asc',
+    },
     include: {
       relAsset: {
         include: {
@@ -71,15 +87,26 @@ export const QUIZ_INCLUDES = {
           },
         },
       },
-      linkedOptions: true,
+      linkedOptions: {
+        orderBy: {
+          position: 'asc',
+        },
+      },
     },
   },
 } satisfies Prisma.SectionQuizInclude;
 export const TASK_LIST_INCLUDES = {
-  linkedItems: true,
+  linkedItems: {
+    orderBy: {
+      position: 'asc',
+    },
+  },
 } satisfies Prisma.SectionTaskListInclude;
 export const TIMELINE_INCLUDES = {
   linkedItems: {
+    orderBy: {
+      position: 'asc',
+    },
     include: {
       relAsset: {
         include: {
@@ -96,44 +123,28 @@ export const TIMELINE_INCLUDES = {
 
 export const SECTION_INCLUDES = {
   linkedTaskList: {
-    include: {
-      ...TASK_LIST_INCLUDES,
-    },
+    include: TASK_LIST_INCLUDES,
   },
   linkedCarousel: {
-    include: {
-      ...CAROUSEL_INCLUDES,
-    },
+    include: CAROUSEL_INCLUDES,
   },
   linkedQuiz: {
-    include: {
-      ...QUIZ_INCLUDES,
-    },
+    include: QUIZ_INCLUDES,
   },
   linkedForm: {
-    include: {
-      ...FORM_INCLUDES,
-    },
+    include: FORM_INCLUDES,
   },
   linkedTimeline: {
-    include: {
-      ...TIMELINE_INCLUDES,
-    },
+    include: TIMELINE_INCLUDES,
   },
   linkedFile: {
-    include: {
-      ...FILE_INCLUDES,
-    },
+    include: FILE_INCLUDES,
   },
   linkedImage: {
-    include: {
-      ...IMAGE_INCLUDES,
-    },
+    include: IMAGE_INCLUDES,
   },
   linkedLink: {
-    include: {
-      ...LINK_INCLUDES,
-    },
+    include: LINK_INCLUDES,
   },
   linkedText: true,
   linkedUpload: true,
