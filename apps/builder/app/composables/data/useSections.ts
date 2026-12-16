@@ -46,7 +46,6 @@ export function useSections(): List<SectionGroup> {
         {
           type: SectionType.Carousel,
           icon: GalleryHorizontal,
-          disabled: true,
         },
         {
           type: SectionType.Timeline,

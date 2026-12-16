@@ -16,7 +16,8 @@
         "stage": "Ajouter un module",
         "content": "Ajouter un contenu",
         "section": "Ajouter une section",
-        "step": "Ajouter une étape"
+        "step": "Ajouter une étape",
+        "slide": "Ajouter une diapositive"
       },
       "join": {
         "default": "Rejoindre",

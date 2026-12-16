@@ -3,12 +3,14 @@ import { GripVertical, Trash } from '@lucide/vue';
 import {
   type Nullable,
   type Section,
+  type SectionCarousel,
   type SectionText,
   type SectionTimeline,
   SectionType,
 } from '@kanopa/types';
 import TextConfig from '~/components/program/sections/config/TextConfig.vue';
 import TimelineConfig from '~/components/program/sections/config/TimelineConfig.vue';
+import CarouselConfig from '~/components/program/sections/config/CarouselConfig.vue';
 
 const props = defineProps<{
   stageId: string;
@@ -80,6 +82,13 @@ const item = computed(() =>
             :content-id="contentId"
             :section-id="section.id"
             :config="section.config as Nullable<SectionTimeline>"
+          />
+          <CarouselConfig
+            v-else-if="section.type === SectionType.Carousel"
+            :stage-id="stageId"
+            :content-id="contentId"
+            :section-id="section.id"
+            :config="section.config as Nullable<SectionCarousel>"
           />
         </UiCardContent>
       </UiCollapsibleContent>
