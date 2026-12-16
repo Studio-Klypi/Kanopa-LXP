@@ -21,9 +21,10 @@ interface SectionGroup {
 interface SectionItem {
   type: SectionType;
   icon: LucideIcon;
+  disabled?: boolean;
 }
 
-export default function useSections(): List<SectionGroup> {
+export function useSections(): List<SectionGroup> {
   return [
     {
       key: 'present',
@@ -35,14 +36,17 @@ export default function useSections(): List<SectionGroup> {
         {
           type: SectionType.Image,
           icon: Image,
+          disabled: true,
         },
         {
           type: SectionType.Video,
           icon: Camera,
+          disabled: true,
         },
         {
           type: SectionType.Carousel,
           icon: GalleryHorizontal,
+          disabled: true,
         },
         {
           type: SectionType.Timeline,
@@ -56,10 +60,12 @@ export default function useSections(): List<SectionGroup> {
         {
           type: SectionType.File,
           icon: File,
+          disabled: true,
         },
         {
           type: SectionType.Link,
           icon: Link,
+          disabled: true,
         },
       ],
     },
@@ -69,6 +75,7 @@ export default function useSections(): List<SectionGroup> {
         {
           type: SectionType.Quiz,
           icon: CircleQuestionMark,
+          disabled: true,
         },
       ],
     },
@@ -78,16 +85,26 @@ export default function useSections(): List<SectionGroup> {
         {
           type: SectionType.Form,
           icon: Form,
+          disabled: true,
         },
         {
           type: SectionType.Upload,
           icon: CloudUpload,
+          disabled: true,
         },
         {
           type: SectionType.TaskList,
           icon: ListChecks,
+          disabled: true,
         },
       ],
     },
   ];
+}
+
+export function useFlattenSections(): List<SectionItem> {
+  return useSections().reduce<List<SectionItem>>((acc, curr) => {
+    acc = [...acc, ...curr.children];
+    return acc;
+  }, []);
 }

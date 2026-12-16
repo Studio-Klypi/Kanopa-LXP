@@ -5,7 +5,7 @@ import { Translation } from "../entities/translation.js";
 export class TranslationUtils {
   private static languages = Object.values(Language);
 
-  static buildTranslation(input: Translation): Translation {
+  static buildTranslation(input?: Translation): Translation {
     const defaultRecord = Object.values(Language).reduce<Translation>(
       (acc, lang) => {
         acc[lang] = null;
@@ -13,6 +13,7 @@ export class TranslationUtils {
       },
       {} as Translation,
     );
+    if (!input) return defaultRecord;
     return {
       ...defaultRecord,
       ...input,

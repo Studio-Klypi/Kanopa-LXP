@@ -7,6 +7,7 @@ import {
   updateContentSchema,
 } from '~/types/forms/contents/update-content.form.ts';
 import AddSectionDialog from '~/components/program/dialogs/AddSectionDialog.vue';
+import SectionCard from '~/components/program/sections/SectionCard.vue';
 
 const store = useProgram();
 const { lang } = storeToRefs(store);
@@ -53,7 +54,7 @@ useAutosave(
           <UiFormControl>
             <UiInput
               v-bind="componentField"
-              class="text-3xl! font-semibold! h-auto! px-0! border-none! background-none! shadow-none! outline-none!"
+              class="text-3xl! font-semibold! h-auto! px-0! border-none! bg-none! shadow-none! outline-none!"
             />
           </UiFormControl>
 
@@ -65,16 +66,17 @@ useAutosave(
           </UiButton>
         </UiFormItem>
       </UiFormField>
-
-      <UiBadge
-        v-if="false"
-        variant="secondary"
-      >
-        Contenu consultatif
-      </UiBadge>
     </header>
 
     <main class="flex flex-col gap-4">
+      <SectionCard
+        v-for="section in content.sections"
+        :key="section.id"
+        :stage-id="stage.id"
+        :content-id="content.id"
+        :section
+      />
+
       <AddSectionDialog
         :stage-id="stage.id"
         :content-id="content.id"

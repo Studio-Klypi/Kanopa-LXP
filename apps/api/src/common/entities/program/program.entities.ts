@@ -93,6 +93,7 @@ export class SectionEntity {
   @ApiProperty() updatedAt: Date;
 
   @ApiProperty({
+    nullable: true,
     oneOf: [
       { $ref: getSchemaPath(SectionCarouselEntity) },
       { $ref: getSchemaPath(SectionFileEntity) },
@@ -107,7 +108,7 @@ export class SectionEntity {
       { $ref: getSchemaPath(SectionVideoEntity) },
     ],
   })
-  config:
+  config: Nullable<
     | SectionCarouselEntity
     | SectionFileEntity
     | SectionFormEntity
@@ -118,7 +119,8 @@ export class SectionEntity {
     | SectionTextEntity
     | SectionTimelineEntity
     | SectionUploadEntity
-    | SectionVideoEntity;
+    | SectionVideoEntity
+  >;
 
   @Exclude() contentId: string;
   @Exclude() versionId: string;
@@ -142,37 +144,59 @@ export class SectionEntity {
 
     switch (this.type) {
       case SectionType.carousel:
-        this.config = new SectionCarouselEntity(this.linkedCarousel!);
+        this.config = this.linkedCarousel
+          ? new SectionCarouselEntity(this.linkedCarousel)
+          : null;
         break;
       case SectionType.file:
-        this.config = new SectionFileEntity(this.linkedFile!);
+        this.config = this.linkedFile
+          ? new SectionFileEntity(this.linkedFile)
+          : null;
         break;
       case SectionType.form:
-        this.config = new SectionFormEntity(this.linkedForm!);
+        this.config = this.linkedForm
+          ? new SectionFormEntity(this.linkedForm)
+          : null;
         break;
       case SectionType.image:
-        this.config = new SectionImageEntity(this.linkedImage!);
+        this.config = this.linkedImage
+          ? new SectionImageEntity(this.linkedImage)
+          : null;
         break;
       case SectionType.link:
-        this.config = new SectionLinkEntity(this.linkedLink!);
+        this.config = this.linkedLink
+          ? new SectionLinkEntity(this.linkedLink)
+          : null;
         break;
       case SectionType.quiz:
-        this.config = new SectionQuizEntity(this.linkedQuiz!);
+        this.config = this.linkedQuiz
+          ? new SectionQuizEntity(this.linkedQuiz)
+          : null;
         break;
       case SectionType.tasklist:
-        this.config = new SectionTaskListEntity(this.linkedTaskList!);
+        this.config = this.linkedTaskList
+          ? new SectionTaskListEntity(this.linkedTaskList)
+          : null;
         break;
       case SectionType.text:
-        this.config = new SectionTextEntity(this.linkedText!);
+        this.config = this.linkedText
+          ? new SectionTextEntity(this.linkedText)
+          : null;
         break;
       case SectionType.timeline:
-        this.config = new SectionTimelineEntity(this.linkedTimeline!);
+        this.config = this.linkedTimeline
+          ? new SectionTimelineEntity(this.linkedTimeline)
+          : null;
         break;
       case SectionType.upload:
-        this.config = new SectionUploadEntity(this.linkedUpload!);
+        this.config = this.linkedUpload
+          ? new SectionUploadEntity(this.linkedUpload)
+          : null;
         break;
       case SectionType.video:
-        this.config = new SectionVideoEntity(this.linkedVideo!);
+        this.config = this.linkedVideo
+          ? new SectionVideoEntity(this.linkedVideo)
+          : null;
         break;
     }
   }

@@ -1,4 +1,4 @@
-import type { Nullable, Program, ProgramVersion } from '@kanopa/types';
+import type { List, Nullable, Program, ProgramVersion } from '@kanopa/types';
 import { Language } from '@kanopa/types';
 
 export interface ProgramState {
@@ -11,10 +11,12 @@ export interface ProgramState {
     create: {
       stage: boolean;
       content: boolean;
+      section: boolean;
     };
     save: {
       stage: boolean;
       content: boolean;
+      section: List<string>;
     };
   };
 }
@@ -28,10 +30,12 @@ export const initialState: ProgramState = {
     create: {
       stage: false,
       content: false,
+      section: false,
     },
     save: {
       stage: false,
       content: false,
+      section: [],
     },
   },
 };

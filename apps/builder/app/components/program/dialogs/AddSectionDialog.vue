@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Plus, Search } from '@lucide/vue';
+import type { SectionType } from '@kanopa/types';
 
-defineProps<{
+const props = defineProps<{
   stageId: string;
   contentId: string;
 }>();
@@ -9,6 +10,16 @@ defineProps<{
 const sections = useSections();
 
 const open = defineModel<boolean>('open', { default: false });
+
+const store = useProgram();
+
+async function createSection(type: SectionType) {
+  open.value = !(await store.createSection(
+    props.stageId,
+    props.contentId,
+    type,
+  ));
+}
 </script>
 
 <template>
@@ -29,7 +40,10 @@ const open = defineModel<boolean>('open', { default: false });
         </UiDialogTitle>
       </UiDialogHeader>
 
-      <div class="relative">
+      <div
+        v-if="false"
+        class="relative"
+      >
         <UiInput
           :placeholder="$t('common.fields.search.placeholder')"
           class="peer pl-9"
@@ -54,10 +68,23 @@ const open = defineModel<boolean>('open', { default: false });
             v-for="type in group.children"
             :key="type.type"
             variant="outline"
-            class="justify-start pl-0.75"
+            class="justify-start pl-0.75!"
+            :disabled="type.disabled"
+            @click="() => createSection(type.type)"
           >
-            <component :is="type.icon" />
-            {{ $t(`sections.${group.key}.${type.type}`) }}
+            <div
+              class="grid place-items-center size-7 bg-primary/15 text-primary rounded-sm"
+            >
+              <component :is="type.icon" />
+            </div>
+            {{ $t(`sections.${type.type}`) }}
+            <UiBadge
+              v-if="type.disabled"
+              class="ml-auto"
+              variant="secondary"
+            >
+              WIP
+            </UiBadge>
           </UiButton>
         </article>
       </main>

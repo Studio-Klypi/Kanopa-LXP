@@ -23,28 +23,29 @@
   },
 
   "sections": {
+    "text": "Texte",
+    "image": "Image",
+    "video": "Vidéo",
+    "carousel": "Carrousel",
+    "timeline": "Frise",
+    "file": "Fichier",
+    "link": "Lien",
+    "quiz": "Quiz",
+    "form": "Formulaire",
+    "upload": "Dépôt de fichier",
+    "tasklist": "Liste de tâches",
+
     "present": {
-      "label": "Présenter",
-      "text": "Texte",
-      "image": "Image",
-      "video": "Vidéo",
-      "carousel": "Carrousel",
-      "timeline": "Frise"
+      "label": "Présenter"
     },
     "resources": {
-      "label": "Ressources",
-      "file": "Fichier",
-      "link": "Lien"
+      "label": "Ressources"
     },
     "evaluate": {
-      "label": "Évaluer",
-      "quiz": "Quiz"
+      "label": "Évaluer"
     },
     "collect": {
-      "label": "Recueillir",
-      "form": "Formulaire",
-      "upload": "Dépôt de fichier",
-      "tasklist": "Liste de tâches"
+      "label": "Recueillir"
     }
   },
 
