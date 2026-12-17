@@ -19,6 +19,7 @@ import type { UpdateContentPayload } from '~/types/forms/contents/update-content
 import type { TextConfigPayload } from '~/types/forms/sections/config/text-config.form';
 import type { TimelineConfigPayload } from '~/types/forms/sections/config/timeline-config.form.ts';
 import type { CarouselConfigPayload } from '~/types/forms/sections/config/carousel-config.form.ts';
+import type { VideoConfigPayload } from '~/types/forms/sections/config/video-config.form.ts';
 
 export const useProgram = defineStore('program', {
   state: (): ProgramState => ({ ...initialState }),
@@ -264,7 +265,11 @@ export const useProgram = defineStore('program', {
       stageId: string,
       contentId: string,
       sectionId: string,
-      config: TextConfigPayload | TimelineConfigPayload | CarouselConfigPayload,
+      config:
+        | TextConfigPayload
+        | TimelineConfigPayload
+        | CarouselConfigPayload
+        | VideoConfigPayload,
     ) {
       if (this.loading.save.section.includes(sectionId) || !this.program)
         return false;

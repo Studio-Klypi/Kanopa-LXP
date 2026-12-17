@@ -41,7 +41,6 @@ export function useSections(): List<SectionGroup> {
         {
           type: SectionType.Video,
           icon: Camera,
-          disabled: true,
         },
         {
           type: SectionType.Carousel,

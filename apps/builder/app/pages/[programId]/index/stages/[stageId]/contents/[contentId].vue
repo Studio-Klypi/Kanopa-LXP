@@ -81,6 +81,11 @@ useAutosave(
         :stage-id="stage.id"
         :content-id="content.id"
       />
+
+      <div
+        class="h-0 shrink-0"
+        aria-hidden="true"
+      />
     </main>
   </UiPage>
 </template>

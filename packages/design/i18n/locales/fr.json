@@ -54,6 +54,7 @@
     },
     "labels": {
       "or": "Ou",
+      "optional": "Facultatif | Facultative",
       "soon": "Bientôt",
       "popular": "Populaire",
       "current": "Actuel | Actuelle",
@@ -160,6 +161,10 @@
         "label": "Recherche",
         "placeholder": "Rechercher..."
       }
+    },
+    "video-provider": {
+      "youtube": "YouTube",
+      "vimeo": "Vimeo"
     }
   },
   "wip": {

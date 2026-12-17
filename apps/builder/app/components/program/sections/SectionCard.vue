@@ -7,10 +7,12 @@ import {
   type SectionText,
   type SectionTimeline,
   SectionType,
+  type SectionVideo,
 } from '@kanopa/types';
 import TextConfig from '~/components/program/sections/config/TextConfig.vue';
 import TimelineConfig from '~/components/program/sections/config/TimelineConfig.vue';
 import CarouselConfig from '~/components/program/sections/config/CarouselConfig.vue';
+import VideoConfig from '~/components/program/sections/config/VideoConfig.vue';
 
 const props = defineProps<{
   stageId: string;
@@ -89,6 +91,13 @@ const item = computed(() =>
             :content-id="contentId"
             :section-id="section.id"
             :config="section.config as Nullable<SectionCarousel>"
+          />
+          <VideoConfig
+            v-else-if="section.type === SectionType.Video"
+            :stage-id="stageId"
+            :content-id="contentId"
+            :section-id="section.id"
+            :config="section.config as Nullable<SectionVideo>"
           />
         </UiCardContent>
       </UiCollapsibleContent>
