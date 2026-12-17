@@ -55,7 +55,8 @@
     "platform": "Plateforme",
     "external-id": "Identifiant de la vidéo",
     "external-hash": "Hash",
-    "video-config-from-clipboard": "Coller un lien"
+    "video-config-from-clipboard": "Coller un lien",
+    "url": "Adresse"
   },
 
   "program": {

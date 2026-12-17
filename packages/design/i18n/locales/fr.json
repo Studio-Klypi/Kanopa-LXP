@@ -40,6 +40,7 @@
       "resume": "Reprendre",
       "archive": "Archiver",
       "restore": "Restaurer",
+      "refresh": "Actualiser",
       "copy": {
         "default": "Copier",
         "id": "Copier l'identifiant"

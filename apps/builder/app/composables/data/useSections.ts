@@ -63,7 +63,6 @@ export function useSections(): List<SectionGroup> {
         {
           type: SectionType.Link,
           icon: Link,
-          disabled: true,
         },
       ],
     },

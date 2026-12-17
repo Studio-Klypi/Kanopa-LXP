@@ -25,11 +25,13 @@ export class UpdateSectionLinkConfigDto {
   @ApiProperty({ type: TranslationDto, nullable: true, required: false })
   description?: Nullable<Translation>;
 
+  @IsOptional()
   @IsEnum(LinkDisplay)
   @ApiProperty({ enum: LinkDisplay })
-  display: LinkDisplay;
+  display?: LinkDisplay;
 
+  @IsOptional()
   @IsEnum(LinkTarget)
   @ApiProperty({ enum: LinkTarget })
-  target: LinkTarget;
+  target?: LinkTarget;
 }
