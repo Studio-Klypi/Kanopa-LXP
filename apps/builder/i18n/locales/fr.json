@@ -51,6 +51,7 @@
 
   "fields": {
     "title": "Titre",
+    "description": "Description",
     "platform": "Plateforme",
     "external-id": "Identifiant de la vidéo",
     "external-hash": "Hash",

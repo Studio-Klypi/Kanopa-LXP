@@ -77,35 +77,38 @@ useAutosave(
 
 <template>
   <div class="flex flex-col gap-4">
-    <div
-      v-if="selectedSlideIndex !== -1"
-      class="flex flex-col gap-3"
-    >
-      <UiFormField
-        v-slot="{ componentField }"
-        :name="`slides[${selectedSlideIndex}].title.${lang}`"
-      >
-        <UiFormItem>
-          <UiFormControl>
-            <UiInput v-bind="componentField" />
-          </UiFormControl>
-        </UiFormItem>
-      </UiFormField>
+    <template v-if="selectedSlideIndex !== -1">
+      <div class="flex flex-col gap-3">
+        <UiFormField
+          v-slot="{ componentField }"
+          :name="`slides[${selectedSlideIndex}].title.${lang}`"
+        >
+          <UiFormItem>
+            <UiFormLabel>{{ $t("fields.title") }}</UiFormLabel>
+            <UiFormControl>
+              <UiInput v-bind="componentField" />
+            </UiFormControl>
+          </UiFormItem>
+        </UiFormField>
 
-      <UiFormField
-        v-slot="{ componentField }"
-        :name="`slides[${selectedSlideIndex}].body.${lang}`"
-      >
-        <UiFormItem>
-          <UiFormControl>
-            <UiTextarea
-              v-bind="componentField"
-              class="min-h-24 resize-none"
-            />
-          </UiFormControl>
-        </UiFormItem>
-      </UiFormField>
-    </div>
+        <UiFormField
+          v-slot="{ componentField }"
+          :name="`slides[${selectedSlideIndex}].body.${lang}`"
+        >
+          <UiFormItem>
+            <UiFormLabel>{{ $t("fields.description") }}</UiFormLabel>
+            <UiFormControl>
+              <UiMarkdownEditor
+                v-bind="componentField"
+                class="min-h-24 resize-none"
+              />
+            </UiFormControl>
+          </UiFormItem>
+        </UiFormField>
+      </div>
+
+      <UiSeparator />
+    </template>
 
     <div class="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
       <div
@@ -126,11 +129,8 @@ useAutosave(
             <Type />
           </div>
         </div>
-        <p
-          v-if="slide.title?.[lang]"
-          class="text-xs text-muted-foreground"
-        >
-          {{ slide.title[lang] }}
+        <p class="text-xs text-muted-foreground">
+          {{ index + 1 }}. {{ slide.title?.[lang] || "" }}
         </p>
       </div>
 
