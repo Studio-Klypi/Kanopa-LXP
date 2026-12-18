@@ -1,0 +1,123 @@
+<script setup lang="ts">
+import { useForm } from 'vee-validate';
+import { toTypedSchema } from '@vee-validate/zod';
+import { sectionSchema } from '~/types/forms/sections/section-config.form.ts';
+import { type Section, SectionType } from '@kanopa/types';
+import TextExtendedConfig from '~/components/program/sections/aside/TextExtendedConfig.vue';
+import VideoExtendedConfig from '~/components/program/sections/aside/VideoExtendedConfig.vue';
+import CarouselExtendedConfig from '~/components/program/sections/aside/CarouselExtendedConfig.vue';
+import TimelineExtendedConfig from '~/components/program/sections/aside/TimelineExtendedConfig.vue';
+import LinkExtendedConfig from '~/components/program/sections/aside/LinkExtendedConfig.vue';
+
+const types = useFlattenSections();
+
+const section = inject<Ref<Section>>('section')!;
+const type = computed(() => types.find(t => t.type === section.value.type)!);
+const { lang } = storeToRefs(useProgram());
+
+const form = useForm({
+  validationSchema: toTypedSchema(sectionSchema),
+  initialValues: {
+    title: section.value.title,
+    displayTitle: section.value.displayTitle,
+    required: section.value.required,
+  },
+  keepValuesOnUnmount: true,
+});
+
+// useAutosave();
+</script>
+
+<template>
+  <div class="min-h-full flex flex-col gap-4">
+    <header class="flex items-center gap-2 font-medium">
+      <div
+        class="aspect-square size-7 grid place-items-center [&>svg]:size-4 text-primary bg-primary/15 rounded-sm"
+      >
+        <component :is="type.icon" />
+      </div>
+      {{ $t(`sections.${type.type}`) }}
+    </header>
+
+    <div class="flex flex-col gap-4">
+      <UiFormField
+        v-slot="{ componentField }"
+        :name="`title.${lang}`"
+      >
+        <UiFormItem>
+          <UiFormLabel>{{ $t("fields.section-title.label") }}</UiFormLabel>
+          <UiFormControl>
+            <UiInput
+              v-bind="componentField"
+              :placeholder="$t('fields.section-title.placeholder')"
+            />
+          </UiFormControl>
+        </UiFormItem>
+      </UiFormField>
+      <UiFormField
+        v-slot="{ componentField }"
+        name="displayTitle"
+      >
+        <UiFormItem class="space-y-0 flex items-center gap-2 justify-between">
+          <UiFormLabel>{{ $t("fields.display-title") }}</UiFormLabel>
+          <UiFormControl>
+            <UiSwitch
+              :model-value="componentField.modelValue"
+              @update:model-value="componentField['onUpdate:modelValue']"
+            />
+          </UiFormControl>
+        </UiFormItem>
+      </UiFormField>
+    </div>
+
+    <template v-if="false">
+      <!-- todo: bind interactive section comparision — @loicmaes -->
+      <UiSeparator />
+
+      <div class="flex flex-col gap-4">
+        <UiFormField
+          v-slot="{ componentField }"
+          name="required"
+        >
+          <UiFormItem class="space-y-0 flex items-center gap-2 justify-between">
+            <UiFormLabel>{{ $t("fields.section-required") }}</UiFormLabel>
+            <UiFormControl>
+              <UiSwitch
+                :model-value="componentField.modelValue"
+                @update:model-value="componentField['onUpdate:modelValue']"
+              />
+            </UiFormControl>
+          </UiFormItem>
+        </UiFormField>
+      </div>
+    </template>
+
+    <UiSeparator />
+
+    <!-- todo: extended section config — @loicmaes -->
+    <TextExtendedConfig v-if="section.type === SectionType.Text" />
+    <VideoExtendedConfig v-else-if="section.type === SectionType.Video" />
+    <CarouselExtendedConfig v-else-if="section.type === SectionType.Carousel" />
+    <TimelineExtendedConfig v-else-if="section.type === SectionType.Timeline" />
+    <LinkExtendedConfig v-else-if="section.type === SectionType.Link" />
+
+    <footer
+      class="pt-4 border-t flex flex-col gap-2 @xl/page:flex-row @xl/page:items-center mt-auto @xl/page:*:flex-1"
+    >
+      <UiButton
+        variant="outline"
+        size="sm"
+        disabled
+      >
+        {{ $t("common.buttons.duplicate.default") }}
+      </UiButton>
+      <UiButton
+        variant="softDestructive"
+        size="sm"
+        disabled
+      >
+        {{ $t("common.buttons.delete.default") }}
+      </UiButton>
+    </footer>
+  </div>
+</template>

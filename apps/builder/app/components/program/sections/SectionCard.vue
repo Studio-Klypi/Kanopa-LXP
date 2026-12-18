@@ -1,15 +1,6 @@
 <script setup lang="ts">
-import { GripVertical, Trash } from '@lucide/vue';
-import {
-  type Nullable,
-  type Section,
-  type SectionCarousel,
-  type SectionLink,
-  type SectionText,
-  type SectionTimeline,
-  SectionType,
-  type SectionVideo,
-} from '@kanopa/types';
+import { GripVertical } from '@lucide/vue';
+import { type Section, SectionType } from '@kanopa/types';
 import TextConfig from '~/components/program/sections/config/TextConfig.vue';
 import VideoConfig from '~/components/program/sections/config/VideoConfig.vue';
 import CarouselConfig from '~/components/program/sections/config/CarouselConfig.vue';
@@ -17,57 +8,25 @@ import TimelineConfig from '~/components/program/sections/config/TimelineConfig.
 import LinkConfig from '~/components/program/sections/config/LinkConfig.vue';
 
 const props = defineProps<{
+  open: boolean;
   stageId: string;
   contentId: string;
   section: Section;
+}>();
+defineEmits<{
+  'update:open': [boolean];
 }>();
 
 const { lang } = storeToRefs(useProgram());
 const item = computed(() =>
   useFlattenSections().find(i => i.type === props.section.type)!,
 );
-
-const config = computed(() => {
-  const config = props.section.config;
-
-  switch (props.section.type) {
-    case SectionType.Text:
-      return {
-        component: TextConfig,
-        config: config as Nullable<SectionText>,
-      };
-    case SectionType.Video:
-      return {
-        component: VideoConfig,
-        config: config as Nullable<SectionVideo>,
-      };
-    case SectionType.Carousel:
-      return {
-        component: CarouselConfig,
-        config: config as Nullable<SectionCarousel>,
-      };
-    case SectionType.Timeline:
-      return {
-        component: TimelineConfig,
-        config: config as Nullable<SectionTimeline>,
-      };
-
-    case SectionType.Link:
-      return {
-        component: LinkConfig,
-        config: config as Nullable<SectionLink>,
-      };
-
-    default:
-      return null;
-  }
-});
 </script>
 
 <template>
   <UiCollapsible
-    v-slot="{ open }"
-    default-open
+    :open="open"
+    @update:open="$emit('update:open', $event)"
   >
     <UiCard class="p-0 gap-0">
       <UiCollapsibleTrigger as-child>
@@ -86,21 +45,6 @@ const config = computed(() => {
           <UiCardTitle class="flex-1">
             {{ section.title?.[lang] || $t(`sections.${section.type}`) }}
           </UiCardTitle>
-
-          <UiTooltip>
-            <UiTooltipTrigger as-child>
-              <UiButton
-                variant="softDestructive"
-                size="icon-sm"
-                @click.stop.prevent
-              >
-                <Trash />
-              </UiButton>
-            </UiTooltipTrigger>
-            <UiTooltipContent>
-              <p>{{ $t("common.buttons.delete.section") }}</p>
-            </UiTooltipContent>
-          </UiTooltip>
         </UiCardHeader>
       </UiCollapsibleTrigger>
 
@@ -109,15 +53,41 @@ const config = computed(() => {
           class="p-4"
           :class="{ 'pt-0': !open }"
         >
-          <template v-if="config">
-            <component
-              :is="config.component"
-              :stage-id="stageId"
-              :content-id="contentId"
-              :section-id="section.id"
-              :config="config.config"
-            />
-          </template>
+          <TextConfig
+            v-if="section.type === SectionType.Text"
+            :stage-id="stageId"
+            :content-id="contentId"
+            :section-id="section.id"
+            :config="section.config"
+          />
+          <VideoConfig
+            v-else-if="section.type === SectionType.Video"
+            :stage-id="stageId"
+            :content-id="contentId"
+            :section-id="section.id"
+            :config="section.config"
+          />
+          <CarouselConfig
+            v-else-if="section.type === SectionType.Carousel"
+            :stage-id="stageId"
+            :content-id="contentId"
+            :section-id="section.id"
+            :config="section.config"
+          />
+          <TimelineConfig
+            v-else-if="section.type === SectionType.Timeline"
+            :stage-id="stageId"
+            :content-id="contentId"
+            :section-id="section.id"
+            :config="section.config"
+          />
+          <LinkConfig
+            v-else-if="section.type === SectionType.Link"
+            :stage-id="stageId"
+            :content-id="contentId"
+            :section-id="section.id"
+            :config="section.config"
+          />
         </UiCardContent>
       </UiCollapsibleContent>
     </UiCard>

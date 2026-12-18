@@ -10,11 +10,13 @@ export class UpdateSectionDto {
   @ApiProperty({ type: TranslationDto, nullable: true, required: false })
   title?: Nullable<Translation>;
 
+  @IsOptional()
   @IsBoolean()
-  @ApiProperty()
-  displayTitle: boolean;
+  @ApiProperty({ required: false })
+  displayTitle?: boolean;
 
+  @IsOptional()
   @IsBoolean()
-  @ApiProperty()
-  required: boolean;
+  @ApiProperty({ required: false })
+  required?: boolean;
 }

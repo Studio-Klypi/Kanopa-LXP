@@ -8,12 +8,14 @@ import {
 } from '~/types/forms/contents/update-content.form.ts';
 import AddSectionDialog from '~/components/program/dialogs/AddSectionDialog.vue';
 import SectionCard from '~/components/program/sections/SectionCard.vue';
+import type { Nullable } from '@kanopa/types';
 
 const store = useProgram();
 const { lang } = storeToRefs(store);
 
 const stage = useActiveStage();
 const content = useActiveContent();
+const sectionId = inject<Ref<Nullable<string>>>('sectionId')!;
 
 const form = useForm({
   validationSchema: toTypedSchema(updateContentSchema),
@@ -41,7 +43,7 @@ useAutosave(
     name="content.details"
     class="gap-6"
   >
-    <header class="flex flex-col gap-2">
+    <header class="shrink-0 flex flex-col gap-2">
       <p class="text-sm text-muted-foreground">
         {{ stage.title[lang] }} &gt; {{ content.title[lang] }}
       </p>
@@ -68,13 +70,15 @@ useAutosave(
       </UiFormField>
     </header>
 
-    <main class="flex flex-col gap-4">
+    <main class="flex-1 flex flex-col gap-4">
       <SectionCard
         v-for="section in content.sections"
         :key="section.id"
         :stage-id="stage.id"
         :content-id="content.id"
         :section
+        :open="sectionId === section.id"
+        @update:open="(val) => (sectionId = val ? section.id : null)"
       />
 
       <AddSectionDialog

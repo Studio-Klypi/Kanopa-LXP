@@ -14,7 +14,7 @@ import {
   STAGE_INCLUDES,
 } from '../../common/constants/program/program.constants';
 import { ApiResponse, TranslationUtils } from '@kanopa/types';
-import type { List, Translated, Translation } from '@kanopa/types';
+import type { List, Nullable, Translated, Translation } from '@kanopa/types';
 import {
   ContentEntity,
   ProgramEntity,
@@ -477,9 +477,7 @@ export class BuilderService {
             contentId,
           },
           data: {
-            title: dto.title
-              ? TranslationUtils.buildTranslation(dto.title)
-              : Prisma.JsonNull,
+            title: this.patchTranslation(dto.title),
             displayTitle: dto.displayTitle,
             required: dto.required,
           },
@@ -498,13 +496,25 @@ export class BuilderService {
   async deleteSection() {}
   async updateSectionsPositions() {}
 
-  private async validateSectionConfig(type: SectionType, body: unknown) {
+  /**
+   * `requireAll` gates whether omitted properties must still satisfy their
+   * validators: true on first save of a section's config (nothing persisted
+   * yet, so every mandatory field must be present), false on every
+   * subsequent save (a JSON-merge-patch: omit a field to keep its persisted
+   * value, send it explicitly as `null` to clear it).
+   */
+  private async validateSectionConfig(
+    type: SectionType,
+    body: unknown,
+    requireAll: boolean,
+  ) {
     const dtoClass = SECTION_CONFIG_DTO[type];
     const instance = plainToInstance(dtoClass, body);
 
     const errors = await validate(instance, {
       whitelist: true,
       forbidNonWhitelisted: true,
+      skipMissingProperties: !requireAll,
     });
     if (errors.length)
       throw new UnprocessableEntityException(
@@ -512,6 +522,85 @@ export class BuilderService {
       );
 
     return instance;
+  }
+
+  private patchTranslation(value?: Nullable<Translation>) {
+    if (value === undefined) return undefined;
+    if (value === null) return Prisma.JsonNull;
+    return TranslationUtils.buildTranslation(value);
+  }
+
+  private async sectionConfigRowExists(
+    client: Prisma.TransactionClient,
+    section: Section,
+    organizationId: string,
+  ): Promise<boolean> {
+    const scope = {
+      sectionId_versionId_organizationId: {
+        sectionId: section.id,
+        versionId: section.versionId,
+        organizationId,
+      },
+    };
+    const select = { sectionId: true } as const;
+
+    switch (section.type) {
+      case SectionType.text:
+        return !!(await client.sectionText.findUnique({
+          where: scope,
+          select,
+        }));
+      case SectionType.image:
+        return !!(await client.sectionImage.findUnique({
+          where: scope,
+          select,
+        }));
+      case SectionType.video:
+        return !!(await client.sectionVideo.findUnique({
+          where: scope,
+          select,
+        }));
+      case SectionType.link:
+        return !!(await client.sectionLink.findUnique({
+          where: scope,
+          select,
+        }));
+      case SectionType.file:
+        return !!(await client.sectionFile.findUnique({
+          where: scope,
+          select,
+        }));
+      case SectionType.upload:
+        return !!(await client.sectionUpload.findUnique({
+          where: scope,
+          select,
+        }));
+      case SectionType.timeline:
+        return !!(await client.sectionTimeline.findUnique({
+          where: scope,
+          select,
+        }));
+      case SectionType.tasklist:
+        return !!(await client.sectionTaskList.findUnique({
+          where: scope,
+          select,
+        }));
+      case SectionType.quiz:
+        return !!(await client.sectionQuiz.findUnique({
+          where: scope,
+          select,
+        }));
+      case SectionType.form:
+        return !!(await client.sectionForm.findUnique({
+          where: scope,
+          select,
+        }));
+      case SectionType.carousel:
+        return !!(await client.sectionCarousel.findUnique({
+          where: scope,
+          select,
+        }));
+    }
   }
 
   async updateSectionConfig(
@@ -539,7 +628,16 @@ export class BuilderService {
       contentId,
     );
 
-    const config = await this.validateSectionConfig(section.type, body);
+    const exists = await this.sectionConfigRowExists(
+      this.db,
+      section,
+      organizationId,
+    );
+    const config = await this.validateSectionConfig(
+      section.type,
+      body,
+      !exists,
+    );
 
     try {
       const updated = await this.db.$transaction(async (tx) => {
@@ -600,6 +698,7 @@ export class BuilderService {
     switch (section.type) {
       case SectionType.text: {
         const dto = config as UpdateSectionTextConfigDto;
+        if (dto.body === undefined) return;
         const translatedBody = TranslationUtils.buildTranslation(dto.body);
         const data = {
           body: translatedBody,
@@ -616,12 +715,8 @@ export class BuilderService {
         const dto = config as UpdateSectionImageConfigDto;
         const data = {
           assetId: dto.assetId,
-          alt: dto.alt
-            ? TranslationUtils.buildTranslation(dto.alt)
-            : Prisma.JsonNull,
-          caption: dto.caption
-            ? TranslationUtils.buildTranslation(dto.caption)
-            : Prisma.JsonNull,
+          alt: this.patchTranslation(dto.alt),
+          caption: this.patchTranslation(dto.caption),
           decorative: dto.decorative,
         };
         await tx.sectionImage.upsert({
@@ -636,18 +731,12 @@ export class BuilderService {
         const data = {
           provider: dto.provider,
           externalId: dto.externalId,
-          externalHash: dto.externalHash ?? null,
-          externalIdByLang: dto.externalIdByLang
-            ? TranslationUtils.buildTranslation(dto.externalIdByLang)
-            : Prisma.JsonNull,
-          startSeconds: dto.startSeconds ?? null,
-          endSeconds: dto.endSeconds ?? null,
-          transcript: dto.transcript
-            ? TranslationUtils.buildTranslation(dto.transcript)
-            : Prisma.JsonNull,
-          title: dto.title
-            ? TranslationUtils.buildTranslation(dto.title)
-            : Prisma.JsonNull,
+          externalHash: dto.externalHash,
+          externalIdByLang: this.patchTranslation(dto.externalIdByLang),
+          startSeconds: dto.startSeconds,
+          endSeconds: dto.endSeconds,
+          transcript: this.patchTranslation(dto.transcript),
+          title: this.patchTranslation(dto.title),
         };
         await tx.sectionVideo.upsert({
           where: { sectionId_versionId_organizationId: scope },
@@ -660,15 +749,9 @@ export class BuilderService {
         const dto = config as UpdateSectionLinkConfigDto;
         const data = {
           url: dto.url,
-          urlByLang: dto.urlByLang
-            ? TranslationUtils.buildTranslation(dto.urlByLang)
-            : Prisma.JsonNull,
-          label: dto.label
-            ? TranslationUtils.buildTranslation(dto.label)
-            : Prisma.JsonNull,
-          description: dto.description
-            ? TranslationUtils.buildTranslation(dto.description)
-            : Prisma.JsonNull,
+          urlByLang: this.patchTranslation(dto.urlByLang),
+          label: this.patchTranslation(dto.label),
+          description: this.patchTranslation(dto.description),
           display: dto.display,
           target: dto.target,
         };
@@ -683,15 +766,9 @@ export class BuilderService {
         const dto = config as UpdateSectionFileConfigDto;
         const data = {
           assetId: dto.assetId,
-          assetIdByLang: dto.assetIdByLang
-            ? TranslationUtils.buildTranslation(dto.assetIdByLang)
-            : Prisma.JsonNull,
-          label: dto.label
-            ? TranslationUtils.buildTranslation(dto.label)
-            : Prisma.JsonNull,
-          description: dto.description
-            ? TranslationUtils.buildTranslation(dto.description)
-            : Prisma.JsonNull,
+          assetIdByLang: this.patchTranslation(dto.assetIdByLang),
+          label: this.patchTranslation(dto.label),
+          description: this.patchTranslation(dto.description),
           allowDownload: dto.allowDownload,
         };
         await tx.sectionFile.upsert({
@@ -704,14 +781,19 @@ export class BuilderService {
       case SectionType.upload: {
         const dto = config as UpdateSectionUploadConfigDto;
         const data = {
-          instructions: TranslationUtils.buildTranslation(dto.instructions),
+          instructions:
+            dto.instructions === undefined
+              ? undefined
+              : TranslationUtils.buildTranslation(dto.instructions),
           acceptedTypes: dto.acceptedTypes,
           maxFiles: dto.maxFiles,
           maxSizeMb: dto.maxSizeMb,
         };
         await tx.sectionUpload.upsert({
           where: { sectionId_versionId_organizationId: scope },
-          create: { ...scope, ...data },
+          // `instructions` is guaranteed present here: validation requires it
+          // in full on first save, when this `create` branch actually runs.
+          create: { ...scope, ...data, instructions: data.instructions! },
           update: data,
         });
         return;
@@ -724,44 +806,49 @@ export class BuilderService {
           update: { orientation: dto.orientation },
         });
 
-        const existing = await tx.timelineItem.findMany({
-          where: scope,
-          select: { lineageId: true },
-        });
-        const { existingSet, removed } = this.diffLineageIds(
-          existing.map((item) => item.lineageId),
-          dto.items,
-        );
-        if (removed.length)
-          await tx.timelineItem.deleteMany({
-            where: { ...scope, lineageId: { in: removed } },
+        if (dto.items !== undefined) {
+          const existing = await tx.timelineItem.findMany({
+            where: scope,
+            select: { lineageId: true },
           });
-
-        for (const [position, item] of dto.items.entries()) {
-          const data = {
-            position,
-            label: TranslationUtils.buildTranslation(item.label),
-            title: TranslationUtils.buildTranslation(item.title),
-            body: item.body
-              ? TranslationUtils.buildTranslation(item.body)
-              : Prisma.JsonNull,
-            assetId: item.assetId ?? null,
-            imageAlt: item.imageAlt
-              ? TranslationUtils.buildTranslation(item.imageAlt)
-              : Prisma.JsonNull,
-          };
-
-          if (item.lineageId && existingSet.has(item.lineageId)) {
-            await tx.timelineItem.update({
-              where: {
-                versionId_lineageId: { versionId, lineageId: item.lineageId },
-                sectionId,
-                organizationId,
-              },
-              data,
+          const { existingSet, removed } = this.diffLineageIds(
+            existing.map((item) => item.lineageId),
+            dto.items,
+          );
+          if (removed.length)
+            await tx.timelineItem.deleteMany({
+              where: { ...scope, lineageId: { in: removed } },
             });
-          } else {
-            await tx.timelineItem.create({ data: { ...scope, ...data } });
+
+          for (const [position, item] of dto.items.entries()) {
+            const data = {
+              position,
+              label: TranslationUtils.buildTranslation(item.label),
+              title: TranslationUtils.buildTranslation(item.title),
+              body: item.body
+                ? TranslationUtils.buildTranslation(item.body)
+                : Prisma.JsonNull,
+              assetId: item.assetId ?? null,
+              imageAlt: item.imageAlt
+                ? TranslationUtils.buildTranslation(item.imageAlt)
+                : Prisma.JsonNull,
+            };
+
+            if (item.lineageId && existingSet.has(item.lineageId)) {
+              await tx.timelineItem.update({
+                where: {
+                  versionId_lineageId: {
+                    versionId,
+                    lineageId: item.lineageId,
+                  },
+                  sectionId,
+                  organizationId,
+                },
+                data,
+              });
+            } else {
+              await tx.timelineItem.create({ data: { ...scope, ...data } });
+            }
           }
         }
         return;
@@ -774,40 +861,45 @@ export class BuilderService {
           update: {},
         });
 
-        const existing = await tx.taskItem.findMany({
-          where: scope,
-          select: { lineageId: true },
-        });
-        const { existingSet, removed } = this.diffLineageIds(
-          existing.map((item) => item.lineageId),
-          dto.items,
-        );
-        if (removed.length)
-          await tx.taskItem.deleteMany({
-            where: { ...scope, lineageId: { in: removed } },
+        if (dto.items !== undefined) {
+          const existing = await tx.taskItem.findMany({
+            where: scope,
+            select: { lineageId: true },
           });
-
-        for (const [position, item] of dto.items.entries()) {
-          const data = {
-            position,
-            label: TranslationUtils.buildTranslation(item.label),
-            description: item.description
-              ? TranslationUtils.buildTranslation(item.description)
-              : Prisma.JsonNull,
-            required: item.required,
-          };
-
-          if (item.lineageId && existingSet.has(item.lineageId)) {
-            await tx.taskItem.update({
-              where: {
-                versionId_lineageId: { versionId, lineageId: item.lineageId },
-                sectionId,
-                organizationId,
-              },
-              data,
+          const { existingSet, removed } = this.diffLineageIds(
+            existing.map((item) => item.lineageId),
+            dto.items,
+          );
+          if (removed.length)
+            await tx.taskItem.deleteMany({
+              where: { ...scope, lineageId: { in: removed } },
             });
-          } else {
-            await tx.taskItem.create({ data: { ...scope, ...data } });
+
+          for (const [position, item] of dto.items.entries()) {
+            const data = {
+              position,
+              label: TranslationUtils.buildTranslation(item.label),
+              description: item.description
+                ? TranslationUtils.buildTranslation(item.description)
+                : Prisma.JsonNull,
+              required: item.required,
+            };
+
+            if (item.lineageId && existingSet.has(item.lineageId)) {
+              await tx.taskItem.update({
+                where: {
+                  versionId_lineageId: {
+                    versionId,
+                    lineageId: item.lineageId,
+                  },
+                  sectionId,
+                  organizationId,
+                },
+                data,
+              });
+            } else {
+              await tx.taskItem.create({ data: { ...scope, ...data } });
+            }
           }
         }
         return;
@@ -818,122 +910,120 @@ export class BuilderService {
           where: { sectionId_versionId_organizationId: scope },
           create: {
             ...scope,
-            intro: dto.intro
-              ? TranslationUtils.buildTranslation(dto.intro)
-              : Prisma.JsonNull,
+            intro: this.patchTranslation(dto.intro),
             shuffleQuestions: dto.shuffleQuestions,
             shuffleOptions: dto.shuffleOptions,
           },
           update: {
-            intro: dto.intro
-              ? TranslationUtils.buildTranslation(dto.intro)
-              : Prisma.JsonNull,
+            intro: this.patchTranslation(dto.intro),
             shuffleQuestions: dto.shuffleQuestions,
             shuffleOptions: dto.shuffleOptions,
           },
         });
 
-        const existingQuestions = await tx.quizQuestion.findMany({
-          where: scope,
-          select: { lineageId: true },
-        });
-        const {
-          existingSet: existingQuestionLineageIds,
-          removed: removedQuestions,
-        } = this.diffLineageIds(
-          existingQuestions.map((question) => question.lineageId),
-          dto.questions,
-        );
-        if (removedQuestions.length)
-          await tx.quizQuestion.deleteMany({
-            where: { ...scope, lineageId: { in: removedQuestions } },
-          });
-
-        for (const [position, question] of dto.questions.entries()) {
-          const questionData = {
-            position,
-            type: question.type,
-            prompt: TranslationUtils.buildTranslation(question.prompt),
-            required: question.required,
-            explanation: question.explanation
-              ? TranslationUtils.buildTranslation(question.explanation)
-              : Prisma.JsonNull,
-            assetId: question.assetId ?? null,
-            imageAlt: question.imageAlt
-              ? TranslationUtils.buildTranslation(question.imageAlt)
-              : Prisma.JsonNull,
-          };
-
-          const questionRow =
-            question.lineageId &&
-            existingQuestionLineageIds.has(question.lineageId)
-              ? await tx.quizQuestion.update({
-                  where: {
-                    versionId_lineageId: {
-                      versionId,
-                      lineageId: question.lineageId,
-                    },
-                    sectionId,
-                    organizationId,
-                  },
-                  data: questionData,
-                })
-              : await tx.quizQuestion.create({
-                  data: { ...scope, ...questionData },
-                });
-
-          const existingOptions = await tx.quizQuestionOption.findMany({
-            where: { questionId: questionRow.id, versionId, organizationId },
+        if (dto.questions !== undefined) {
+          const existingQuestions = await tx.quizQuestion.findMany({
+            where: scope,
             select: { lineageId: true },
           });
           const {
-            existingSet: existingOptionLineageIds,
-            removed: removedOptions,
+            existingSet: existingQuestionLineageIds,
+            removed: removedQuestions,
           } = this.diffLineageIds(
-            existingOptions.map((option) => option.lineageId),
-            question.options,
+            existingQuestions.map((question) => question.lineageId),
+            dto.questions,
           );
-          if (removedOptions.length)
-            await tx.quizQuestionOption.deleteMany({
-              where: {
-                questionId: questionRow.id,
-                versionId,
-                organizationId,
-                lineageId: { in: removedOptions },
-              },
+          if (removedQuestions.length)
+            await tx.quizQuestion.deleteMany({
+              where: { ...scope, lineageId: { in: removedQuestions } },
             });
 
-          for (const [optionPosition, option] of question.options.entries()) {
-            const optionData = {
-              position: optionPosition,
-              label: TranslationUtils.buildTranslation(option.label),
-              isCorrect: option.isCorrect,
+          for (const [position, question] of dto.questions.entries()) {
+            const questionData = {
+              position,
+              type: question.type,
+              prompt: TranslationUtils.buildTranslation(question.prompt),
+              required: question.required,
+              explanation: question.explanation
+                ? TranslationUtils.buildTranslation(question.explanation)
+                : Prisma.JsonNull,
+              assetId: question.assetId ?? null,
+              imageAlt: question.imageAlt
+                ? TranslationUtils.buildTranslation(question.imageAlt)
+                : Prisma.JsonNull,
             };
 
-            if (
-              option.lineageId &&
-              existingOptionLineageIds.has(option.lineageId)
-            ) {
-              await tx.quizQuestionOption.update({
+            const questionRow =
+              question.lineageId &&
+              existingQuestionLineageIds.has(question.lineageId)
+                ? await tx.quizQuestion.update({
+                    where: {
+                      versionId_lineageId: {
+                        versionId,
+                        lineageId: question.lineageId,
+                      },
+                      sectionId,
+                      organizationId,
+                    },
+                    data: questionData,
+                  })
+                : await tx.quizQuestion.create({
+                    data: { ...scope, ...questionData },
+                  });
+
+            const existingOptions = await tx.quizQuestionOption.findMany({
+              where: { questionId: questionRow.id, versionId, organizationId },
+              select: { lineageId: true },
+            });
+            const {
+              existingSet: existingOptionLineageIds,
+              removed: removedOptions,
+            } = this.diffLineageIds(
+              existingOptions.map((option) => option.lineageId),
+              question.options,
+            );
+            if (removedOptions.length)
+              await tx.quizQuestionOption.deleteMany({
                 where: {
-                  versionId_lineageId: {
-                    versionId,
-                    lineageId: option.lineageId,
-                  },
-                  questionId: questionRow.id,
-                  organizationId,
-                },
-                data: optionData,
-              });
-            } else {
-              await tx.quizQuestionOption.create({
-                data: {
                   questionId: questionRow.id,
                   versionId,
                   organizationId,
-                  ...optionData,
+                  lineageId: { in: removedOptions },
                 },
               });
+
+            for (const [optionPosition, option] of question.options.entries()) {
+              const optionData = {
+                position: optionPosition,
+                label: TranslationUtils.buildTranslation(option.label),
+                isCorrect: option.isCorrect,
+              };
+
+              if (
+                option.lineageId &&
+                existingOptionLineageIds.has(option.lineageId)
+              ) {
+                await tx.quizQuestionOption.update({
+                  where: {
+                    versionId_lineageId: {
+                      versionId,
+                      lineageId: option.lineageId,
+                    },
+                    questionId: questionRow.id,
+                    organizationId,
+                  },
+                  data: optionData,
+                });
+              } else {
+                await tx.quizQuestionOption.create({
+                  data: {
+                    questionId: questionRow.id,
+                    versionId,
+                    organizationId,
+                    ...optionData,
+                  },
+                });
+              }
             }
           }
         }
@@ -945,172 +1035,170 @@ export class BuilderService {
           where: { sectionId_versionId_organizationId: scope },
           create: {
             ...scope,
-            intro: dto.intro
-              ? TranslationUtils.buildTranslation(dto.intro)
-              : Prisma.JsonNull,
+            intro: this.patchTranslation(dto.intro),
             allowEdit: dto.allowEdit,
           },
           update: {
-            intro: dto.intro
-              ? TranslationUtils.buildTranslation(dto.intro)
-              : Prisma.JsonNull,
+            intro: this.patchTranslation(dto.intro),
             allowEdit: dto.allowEdit,
           },
         });
 
-        const existingPages = await tx.formPage.findMany({
-          where: scope,
-          select: { lineageId: true },
-        });
-        const { existingSet: existingPageLineageIds, removed: removedPages } =
-          this.diffLineageIds(
-            existingPages.map((page) => page.lineageId),
-            dto.pages,
-          );
-        if (removedPages.length)
-          await tx.formPage.deleteMany({
-            where: { ...scope, lineageId: { in: removedPages } },
-          });
-
-        for (const [pagePosition, page] of dto.pages.entries()) {
-          const pageData = {
-            position: pagePosition,
-            title: page.title
-              ? TranslationUtils.buildTranslation(page.title)
-              : Prisma.JsonNull,
-            description: page.description
-              ? TranslationUtils.buildTranslation(page.description)
-              : Prisma.JsonNull,
-          };
-
-          const pageRow =
-            page.lineageId && existingPageLineageIds.has(page.lineageId)
-              ? await tx.formPage.update({
-                  where: {
-                    versionId_lineageId: {
-                      versionId,
-                      lineageId: page.lineageId,
-                    },
-                    sectionId,
-                    organizationId,
-                  },
-                  data: pageData,
-                })
-              : await tx.formPage.create({ data: { ...scope, ...pageData } });
-
-          const existingFields = await tx.formField.findMany({
-            where: { pageId: pageRow.id, versionId, organizationId },
+        if (dto.pages !== undefined) {
+          const existingPages = await tx.formPage.findMany({
+            where: scope,
             select: { lineageId: true },
           });
-          const {
-            existingSet: existingFieldLineageIds,
-            removed: removedFields,
-          } = this.diffLineageIds(
-            existingFields.map((field) => field.lineageId),
-            page.fields,
-          );
-          if (removedFields.length)
-            await tx.formField.deleteMany({
-              where: {
-                pageId: pageRow.id,
-                versionId,
-                organizationId,
-                lineageId: { in: removedFields },
-              },
+          const { existingSet: existingPageLineageIds, removed: removedPages } =
+            this.diffLineageIds(
+              existingPages.map((page) => page.lineageId),
+              dto.pages,
+            );
+          if (removedPages.length)
+            await tx.formPage.deleteMany({
+              where: { ...scope, lineageId: { in: removedPages } },
             });
 
-          for (const [fieldPosition, field] of page.fields.entries()) {
-            const fieldData = {
-              position: fieldPosition,
-              type: field.type,
-              label: TranslationUtils.buildTranslation(field.label),
-              help: field.help
-                ? TranslationUtils.buildTranslation(field.help)
+          for (const [pagePosition, page] of dto.pages.entries()) {
+            const pageData = {
+              position: pagePosition,
+              title: page.title
+                ? TranslationUtils.buildTranslation(page.title)
                 : Prisma.JsonNull,
-              required: field.required,
-              scaleMin: field.scaleMin ?? null,
-              scaleMax: field.scaleMax ?? null,
-              scaleMinLabel: field.scaleMinLabel
-                ? TranslationUtils.buildTranslation(field.scaleMinLabel)
-                : Prisma.JsonNull,
-              scaleMaxLabel: field.scaleMaxLabel
-                ? TranslationUtils.buildTranslation(field.scaleMaxLabel)
+              description: page.description
+                ? TranslationUtils.buildTranslation(page.description)
                 : Prisma.JsonNull,
             };
 
-            const fieldRow =
-              field.lineageId && existingFieldLineageIds.has(field.lineageId)
-                ? await tx.formField.update({
+            const pageRow =
+              page.lineageId && existingPageLineageIds.has(page.lineageId)
+                ? await tx.formPage.update({
                     where: {
                       versionId_lineageId: {
                         versionId,
-                        lineageId: field.lineageId,
+                        lineageId: page.lineageId,
                       },
-                      pageId: pageRow.id,
+                      sectionId,
                       organizationId,
                     },
-                    data: fieldData,
+                    data: pageData,
                   })
-                : await tx.formField.create({
-                    data: {
-                      pageId: pageRow.id,
-                      versionId,
-                      organizationId,
-                      ...fieldData,
-                    },
-                  });
+                : await tx.formPage.create({ data: { ...scope, ...pageData } });
 
-            const existingOptions = await tx.formFieldOption.findMany({
-              where: { fieldId: fieldRow.id, versionId, organizationId },
+            const existingFields = await tx.formField.findMany({
+              where: { pageId: pageRow.id, versionId, organizationId },
               select: { lineageId: true },
             });
             const {
-              existingSet: existingOptionLineageIds,
-              removed: removedOptions,
+              existingSet: existingFieldLineageIds,
+              removed: removedFields,
             } = this.diffLineageIds(
-              existingOptions.map((option) => option.lineageId),
-              field.options,
+              existingFields.map((field) => field.lineageId),
+              page.fields,
             );
-            if (removedOptions.length)
-              await tx.formFieldOption.deleteMany({
+            if (removedFields.length)
+              await tx.formField.deleteMany({
                 where: {
-                  fieldId: fieldRow.id,
+                  pageId: pageRow.id,
                   versionId,
                   organizationId,
-                  lineageId: { in: removedOptions },
+                  lineageId: { in: removedFields },
                 },
               });
 
-            for (const [optionPosition, option] of field.options.entries()) {
-              const optionData = {
-                position: optionPosition,
-                label: TranslationUtils.buildTranslation(option.label),
+            for (const [fieldPosition, field] of page.fields.entries()) {
+              const fieldData = {
+                position: fieldPosition,
+                type: field.type,
+                label: TranslationUtils.buildTranslation(field.label),
+                help: field.help
+                  ? TranslationUtils.buildTranslation(field.help)
+                  : Prisma.JsonNull,
+                required: field.required,
+                scaleMin: field.scaleMin ?? null,
+                scaleMax: field.scaleMax ?? null,
+                scaleMinLabel: field.scaleMinLabel
+                  ? TranslationUtils.buildTranslation(field.scaleMinLabel)
+                  : Prisma.JsonNull,
+                scaleMaxLabel: field.scaleMaxLabel
+                  ? TranslationUtils.buildTranslation(field.scaleMaxLabel)
+                  : Prisma.JsonNull,
               };
 
-              if (
-                option.lineageId &&
-                existingOptionLineageIds.has(option.lineageId)
-              ) {
-                await tx.formFieldOption.update({
+              const fieldRow =
+                field.lineageId && existingFieldLineageIds.has(field.lineageId)
+                  ? await tx.formField.update({
+                      where: {
+                        versionId_lineageId: {
+                          versionId,
+                          lineageId: field.lineageId,
+                        },
+                        pageId: pageRow.id,
+                        organizationId,
+                      },
+                      data: fieldData,
+                    })
+                  : await tx.formField.create({
+                      data: {
+                        pageId: pageRow.id,
+                        versionId,
+                        organizationId,
+                        ...fieldData,
+                      },
+                    });
+
+              const existingOptions = await tx.formFieldOption.findMany({
+                where: { fieldId: fieldRow.id, versionId, organizationId },
+                select: { lineageId: true },
+              });
+              const {
+                existingSet: existingOptionLineageIds,
+                removed: removedOptions,
+              } = this.diffLineageIds(
+                existingOptions.map((option) => option.lineageId),
+                field.options,
+              );
+              if (removedOptions.length)
+                await tx.formFieldOption.deleteMany({
                   where: {
-                    versionId_lineageId: {
-                      versionId,
-                      lineageId: option.lineageId,
-                    },
-                    fieldId: fieldRow.id,
-                    organizationId,
-                  },
-                  data: optionData,
-                });
-              } else {
-                await tx.formFieldOption.create({
-                  data: {
                     fieldId: fieldRow.id,
                     versionId,
                     organizationId,
-                    ...optionData,
+                    lineageId: { in: removedOptions },
                   },
                 });
+
+              for (const [optionPosition, option] of field.options.entries()) {
+                const optionData = {
+                  position: optionPosition,
+                  label: TranslationUtils.buildTranslation(option.label),
+                };
+
+                if (
+                  option.lineageId &&
+                  existingOptionLineageIds.has(option.lineageId)
+                ) {
+                  await tx.formFieldOption.update({
+                    where: {
+                      versionId_lineageId: {
+                        versionId,
+                        lineageId: option.lineageId,
+                      },
+                      fieldId: fieldRow.id,
+                      organizationId,
+                    },
+                    data: optionData,
+                  });
+                } else {
+                  await tx.formFieldOption.create({
+                    data: {
+                      fieldId: fieldRow.id,
+                      versionId,
+                      organizationId,
+                      ...optionData,
+                    },
+                  });
+                }
               }
             }
           }
@@ -1125,49 +1213,51 @@ export class BuilderService {
           update: { loop: dto.loop },
         });
 
-        const existing = await tx.carouselSlide.findMany({
-          where: scope,
-          select: { lineageId: true },
-        });
-        const { existingSet, removed } = this.diffLineageIds(
-          existing.map((slide) => slide.lineageId),
-          dto.slides,
-        );
-        if (removed.length)
-          await tx.carouselSlide.deleteMany({
-            where: { ...scope, lineageId: { in: removed } },
+        if (dto.slides !== undefined) {
+          const existing = await tx.carouselSlide.findMany({
+            where: scope,
+            select: { lineageId: true },
           });
-
-        for (const [position, slide] of dto.slides.entries()) {
-          const data = {
-            position,
-            assetId: slide.assetId ?? null,
-            alt: slide.alt
-              ? TranslationUtils.buildTranslation(slide.alt)
-              : Prisma.JsonNull,
-            decorative: slide.decorative,
-            title: slide.title
-              ? TranslationUtils.buildTranslation(slide.title)
-              : Prisma.JsonNull,
-            body: slide.body
-              ? TranslationUtils.buildTranslation(slide.body)
-              : Prisma.JsonNull,
-          };
-
-          if (slide.lineageId && existingSet.has(slide.lineageId)) {
-            await tx.carouselSlide.update({
-              where: {
-                versionId_lineageId: {
-                  versionId,
-                  lineageId: slide.lineageId,
-                },
-                sectionId,
-                organizationId,
-              },
-              data,
+          const { existingSet, removed } = this.diffLineageIds(
+            existing.map((slide) => slide.lineageId),
+            dto.slides,
+          );
+          if (removed.length)
+            await tx.carouselSlide.deleteMany({
+              where: { ...scope, lineageId: { in: removed } },
             });
-          } else {
-            await tx.carouselSlide.create({ data: { ...scope, ...data } });
+
+          for (const [position, slide] of dto.slides.entries()) {
+            const data = {
+              position,
+              assetId: slide.assetId ?? null,
+              alt: slide.alt
+                ? TranslationUtils.buildTranslation(slide.alt)
+                : Prisma.JsonNull,
+              decorative: slide.decorative,
+              title: slide.title
+                ? TranslationUtils.buildTranslation(slide.title)
+                : Prisma.JsonNull,
+              body: slide.body
+                ? TranslationUtils.buildTranslation(slide.body)
+                : Prisma.JsonNull,
+            };
+
+            if (slide.lineageId && existingSet.has(slide.lineageId)) {
+              await tx.carouselSlide.update({
+                where: {
+                  versionId_lineageId: {
+                    versionId,
+                    lineageId: slide.lineageId,
+                  },
+                  sectionId,
+                  organizationId,
+                },
+                data,
+              });
+            } else {
+              await tx.carouselSlide.create({ data: { ...scope, ...data } });
+            }
           }
         }
         return;

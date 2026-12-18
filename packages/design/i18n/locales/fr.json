@@ -51,6 +51,9 @@
         "stage": "Supprimer le module",
         "section": "Supprimer la section",
         "step": "Supprimer l'étape"
+      },
+      "duplicate": {
+        "default": "Dupliquer"
       }
     },
     "labels": {
@@ -166,6 +169,18 @@
     "video-provider": {
       "youtube": "YouTube",
       "vimeo": "Vimeo"
+    },
+    "orientation": {
+      "vertical": "Vertical | Verticale",
+      "horizontal": "Horizontal | Horizontale"
+    },
+    "link-display": {
+      "card": "Carte",
+      "button": "Bouton"
+    },
+    "link-target": {
+      "blank": "Nouvel onglet",
+      "self": "Même onglet"
     }
   },
   "wip": {

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { ProgramVersion } from '@kanopa/types';
+import type { Nullable, ProgramVersion } from '@kanopa/types';
 import { Plus } from '@lucide/vue';
 import AddStageDialog from '~/components/program/dialogs/AddStageDialog.vue';
 import CollapsibleStage from '~/components/program/entities/CollapsibleStage.vue';
+import SectionExtendedConfig from '~/components/program/sections/SectionExtendedConfig.vue';
 
 const addStageOpen = ref<boolean>(false);
 
@@ -10,12 +11,33 @@ const program = useActiveProgram();
 const stages = computed(
   () => (program.value.draftVersion! as ProgramVersion).stages,
 );
+
+const sectionId = ref<Nullable<string>>(null);
+const stage = computed(() => {
+  const stageId = useRoute().params.stageId as string | undefined;
+  if (!stageId) return null;
+  return stages.value.find(s => s.id === stageId) ?? null;
+});
+const content = computed(() => {
+  const contentId = useRoute().params.contentId as string | undefined;
+  if (!contentId || !stage.value) return null;
+  return stage.value.contents.find(c => c.id === contentId) ?? null;
+});
+const section = computed(() => {
+  if (!sectionId.value || !content.value) return null;
+  return content.value.sections.find(s => s.id === sectionId.value) ?? null;
+});
+
+provide('sectionId', sectionId);
+provide('stage', stage);
+provide('content', content);
+provide('section', section);
 </script>
 
 <template>
   <UiPage class="flex-row overflow-hidden">
     <nav
-      class="bg-background w-full max-w-2xs border-r overflow-y-auto p-4 pt-0 flex flex-col gap-2"
+      class="shrink-0 bg-background w-full max-w-2xs border-r overflow-y-auto p-4 pt-0 flex flex-col gap-2"
     >
       <header
         class="sticky top-0 flex items-center justify-between pt-4 pb-2 bg-background"
@@ -69,5 +91,20 @@ const stages = computed(
     <main class="min-h-0 flex flex-col flex-1 overflow-y-auto p-4">
       <NuxtPage />
     </main>
+
+    <aside
+      v-if="stage"
+      class="shrink-0 w-full max-w-xs bg-background border-l p-4 overflow-y-auto"
+    >
+      <template v-if="content">
+        <SectionExtendedConfig v-if="sectionId" />
+        <p v-else>
+          content config
+        </p>
+      </template>
+      <p v-else>
+        stage config
+      </p>
+    </aside>
   </UiPage>
 </template>

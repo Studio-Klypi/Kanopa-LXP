@@ -50,13 +50,26 @@
   },
 
   "fields": {
+    "section-title": {
+      "label": "Titre de la section",
+      "placeholder": "Sans titre"
+    },
+    "section-required": "Impacte la progression",
+    "display-title": "Afficher le titre aux apprenants",
+
     "title": "Titre",
     "description": "Description",
     "platform": "Plateforme",
     "external-id": "Identifiant de la vidéo",
     "external-hash": "Hash",
     "video-config-from-clipboard": "Coller un lien",
-    "url": "Adresse"
+    "url": "Adresse",
+
+    "extrait": "Extrait",
+    "loop": "Revenir au début après la dernière",
+    "orientation": "Orientation",
+    "link-display": "Affichage",
+    "link-target": "Ouverture"
   },
 
   "program": {
