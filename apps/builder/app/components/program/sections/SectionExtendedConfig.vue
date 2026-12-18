@@ -2,7 +2,12 @@
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import { sectionSchema } from '~/types/forms/sections/section-config.form.ts';
-import { type Section, SectionType } from '@kanopa/types';
+import {
+  type Content,
+  type Section,
+  SectionType,
+  type Stage,
+} from '@kanopa/types';
 import TextExtendedConfig from '~/components/program/sections/aside/TextExtendedConfig.vue';
 import VideoExtendedConfig from '~/components/program/sections/aside/VideoExtendedConfig.vue';
 import CarouselExtendedConfig from '~/components/program/sections/aside/CarouselExtendedConfig.vue';
@@ -11,9 +16,14 @@ import LinkExtendedConfig from '~/components/program/sections/aside/LinkExtended
 
 const types = useFlattenSections();
 
+const stage = inject<Ref<Stage>>('stage')!;
+const content = inject<Ref<Content>>('content')!;
 const section = inject<Ref<Section>>('section')!;
 const type = computed(() => types.find(t => t.type === section.value.type)!);
 const { lang } = storeToRefs(useProgram());
+
+const store = useProgram();
+const { loading } = storeToRefs(store);
 
 const form = useForm({
   validationSchema: toTypedSchema(sectionSchema),
@@ -36,7 +46,11 @@ const form = useForm({
       >
         <component :is="type.icon" />
       </div>
-      {{ $t(`sections.${type.type}`) }}
+      <span class="flex-1">
+        {{ $t(`sections.${type.type}`) }}
+      </span>
+
+      <UiSpinner />
     </header>
 
     <div class="flex flex-col gap-4">
@@ -111,13 +125,27 @@ const form = useForm({
       >
         {{ $t("common.buttons.duplicate.default") }}
       </UiButton>
-      <UiButton
-        variant="softDestructive"
-        size="sm"
-        disabled
+      <UiConfirmDialog
+        trigger
+        @on-confirm="
+          () => store.deleteSection(stage.id, content.id, section.id)
+        "
       >
-        {{ $t("common.buttons.delete.default") }}
-      </UiButton>
+        <UiButton
+          variant="softDestructive"
+          size="sm"
+          :disabled="loading.delete.section.includes(section.id)"
+        >
+          {{ $t("common.buttons.delete.default") }}
+          <UiSpinner v-if="loading.delete.section.includes(section.id)" />
+        </UiButton>
+
+        <template #title />
+        <template #description />
+        <template #action>
+          {{ $t("common.buttons.delete.section") }}
+        </template>
+      </UiConfirmDialog>
     </footer>
   </div>
 </template>

@@ -12,7 +12,7 @@ const stages = computed(
   () => (program.value.draftVersion! as ProgramVersion).stages,
 );
 
-const sectionId = ref<Nullable<string>>(null);
+const sectionId = ref<Nullable<string>>((useRoute().query.s as string) ?? null);
 const stage = computed(() => {
   const stageId = useRoute().params.stageId as string | undefined;
   if (!stageId) return null;
@@ -27,6 +27,28 @@ const section = computed(() => {
   if (!sectionId.value || !content.value) return null;
   return content.value.sections.find(s => s.id === sectionId.value) ?? null;
 });
+
+watch(section, (value, oldValue) => {
+  if (!oldValue) return;
+  if (value) return;
+  if (!sectionId.value) return;
+  if (sectionId.value !== oldValue.id) return;
+
+  sectionId.value = null;
+});
+watch(
+  sectionId,
+  (value) => {
+    navigateTo({
+      query: {
+        ...useRoute().query,
+        s: value ?? undefined,
+      },
+      replace: true,
+    });
+  },
+  { immediate: true },
+);
 
 provide('sectionId', sectionId);
 provide('stage', stage);

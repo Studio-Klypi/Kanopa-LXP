@@ -18,6 +18,9 @@ export interface ProgramState {
       content: boolean;
       section: List<string>;
     };
+    delete: {
+      section: List<string>;
+    };
   };
 }
 export const initialState: ProgramState = {
@@ -35,6 +38,9 @@ export const initialState: ProgramState = {
     save: {
       stage: false,
       content: false,
+      section: [],
+    },
+    delete: {
       section: [],
     },
   },

@@ -320,5 +320,51 @@ export const useProgram = defineStore('program', {
 
       return state;
     },
+    async deleteSection(stageId: string, contentId: string, sectionId: string) {
+      if (this.loading.delete.section.includes(sectionId) || !this.program)
+        return false;
+      this.loading.delete.section.push(sectionId);
+      let state = true;
+
+      try {
+        await $fetch(
+          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/contents/${contentId}/sections/${sectionId}`,
+          {
+            method: 'DELETE',
+            ...useApiOptions(),
+          },
+        );
+
+        this.program.draftVersion.stages = this.program.draftVersion.stages.map(
+          s =>
+            s.id === stageId
+              ? {
+                  ...s,
+                  contents: s.contents.map(c =>
+                    c.id === contentId
+                      ? {
+                          ...c,
+                          sections: c.sections.filter(
+                            sec => sec.id !== sectionId,
+                          ),
+                        }
+                      : c,
+                  ),
+                }
+              : s,
+        );
+      }
+      catch {
+        state = false;
+      }
+      finally {
+        this.loading.delete.section.splice(
+          this.loading.delete.section.indexOf(sectionId),
+          1,
+        );
+      }
+
+      return state;
+    },
   },
 });
