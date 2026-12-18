@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Post,
@@ -271,6 +272,29 @@ export class BuilderController {
       contentId,
       sectionId,
       body,
+    );
+  }
+
+  @Delete(':programId/stages/:stageId/contents/:contentId/sections/:sectionId')
+  @ApiOperation({ summary: 'Delete a section' })
+  @ApiNotFoundResponse({
+    description: 'Program, stage, content or section not found.',
+  })
+  async deleteSection(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('contentId') contentId: string,
+    @Param('sectionId') sectionId: string,
+  ) {
+    return this.builderService.deleteSection(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      contentId,
+      sectionId,
     );
   }
 }

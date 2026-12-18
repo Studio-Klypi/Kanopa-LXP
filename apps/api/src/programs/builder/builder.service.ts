@@ -13,8 +13,8 @@ import {
   PROGRAM_DETAILS_INCLUDES,
   STAGE_INCLUDES,
 } from '../../common/constants/program/program.constants';
-import { ApiResponse, TranslationUtils } from '@kanopa/types';
 import type { List, Nullable, Translated, Translation } from '@kanopa/types';
+import { ApiResponse, TranslationUtils } from '@kanopa/types';
 import {
   ContentEntity,
   ProgramEntity,
@@ -493,7 +493,59 @@ export class BuilderService {
       );
     }
   }
-  async deleteSection() {}
+  async deleteSection(
+    userId: string,
+    organizationId: string,
+    programId: string,
+    stageId: string,
+    contentId: string,
+    sectionId: string,
+  ) {
+    const program = await this.exists(organizationId, programId);
+    const draftId = program.draftVersionId;
+    if (!draftId)
+      throw new UnprocessableEntityException(
+        'No draft version for this program.',
+      );
+
+    await this.stageExists(stageId, draftId, organizationId);
+    await this.contentExists(contentId, draftId, organizationId, stageId);
+    await this.sectionExists(sectionId, draftId, organizationId, contentId);
+
+    try {
+      await this.db.$transaction(async (tx) => {
+        await tx.programVersion.update({
+          where: {
+            id_organizationId: {
+              id: draftId,
+              organizationId,
+            },
+          },
+          data: { lastEditedById: userId },
+          select: { id: true },
+        });
+
+        return await tx.section.delete({
+          where: {
+            id_versionId_organizationId: {
+              id: sectionId,
+              versionId: draftId,
+              organizationId,
+            },
+            relContent: {
+              id: contentId,
+              stageId,
+            },
+          },
+        });
+      });
+    } catch (e) {
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to delete section. (internal error)',
+      );
+    }
+  }
   async updateSectionsPositions() {}
 
   /**
