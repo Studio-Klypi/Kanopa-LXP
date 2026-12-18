@@ -37,7 +37,7 @@ const open = defineModel<boolean>('open', { default: false });
       <UiAlertDialogFooter v-if="!hideCancel || !hideAction">
         <UiAlertDialogCancel v-if="!hideCancel">
           <slot name="cancel">
-            {{ $t('common.buttons.cancel') }}
+            {{ $t("common.buttons.cancel") }}
           </slot>
         </UiAlertDialogCancel>
         <UiAlertDialogAction
@@ -45,7 +45,7 @@ const open = defineModel<boolean>('open', { default: false });
           @click="() => $emit('onConfirm', data)"
         >
           <slot name="action">
-            {{ $t('common.button.confirm') }}
+            {{ $t("common.buttons.confirm") }}
           </slot>
         </UiAlertDialogAction>
       </UiAlertDialogFooter>
