@@ -21,6 +21,7 @@ import type { TimelineConfigPayload } from '~/types/forms/sections/config/timeli
 import type { CarouselConfigPayload } from '~/types/forms/sections/config/carousel-config.form.ts';
 import type { VideoConfigPayload } from '~/types/forms/sections/config/video-config.form.ts';
 import type { LinkConfigPayload } from '~/types/forms/sections/config/link-config.form.ts';
+import type { SectionPayload } from '~/types/forms/sections/section-config.form.ts';
 
 export const useProgram = defineStore('program', {
   state: (): ProgramState => ({ ...initialState }),
@@ -258,6 +259,59 @@ export const useProgram = defineStore('program', {
       }
       finally {
         this.loading.create.section = false;
+      }
+
+      return state;
+    },
+    async updateSection(
+      stageId: string,
+      contentId: string,
+      sectionId: string,
+      payload: SectionPayload,
+    ) {
+      if (this.loading.save.section.includes(sectionId) || !this.program)
+        return false;
+      this.loading.save.section.push(sectionId);
+      let state = true;
+
+      try {
+        const response = await $fetch<ApiResponse<Section>>(
+          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/contents/${contentId}/sections/${sectionId}`,
+          {
+            method: 'PUT',
+            ...useApiOptions({
+              body: normalizeTranslations(payload),
+            }),
+          },
+        );
+
+        this.program.draftVersion.stages = this.program.draftVersion.stages.map(
+          s =>
+            s.id === stageId
+              ? {
+                  ...s,
+                  contents: s.contents.map(c =>
+                    c.id === contentId
+                      ? {
+                          ...c,
+                          sections: c.sections.map(sec =>
+                            sec.id === response.data.id ? response.data : sec,
+                          ),
+                        }
+                      : c,
+                  ),
+                }
+              : s,
+        );
+      }
+      catch {
+        state = false;
+      }
+      finally {
+        this.loading.save.section.splice(
+          this.loading.save.section.indexOf(sectionId),
+          1,
+        );
       }
 
       return state;

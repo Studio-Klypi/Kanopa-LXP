@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
-import { sectionSchema } from '~/types/forms/sections/section-config.form.ts';
+import {
+  type SectionPayload,
+  sectionSchema,
+} from '~/types/forms/sections/section-config.form.ts';
 import {
   type Content,
   type Section,
@@ -35,7 +38,22 @@ const form = useForm({
   keepValuesOnUnmount: true,
 });
 
-// useAutosave();
+useAutosave(
+  () => form.values,
+  async values =>
+    store.updateSection(
+      stage.value.id,
+      content.value.id,
+      section.value.id,
+      values,
+    ),
+  {
+    validate: () =>
+      form
+        .validate()
+        .then(({ valid }) => (valid ? (form.values as SectionPayload) : valid)),
+  },
+);
 </script>
 
 <template>
@@ -50,7 +68,7 @@ const form = useForm({
         {{ $t(`sections.${type.type}`) }}
       </span>
 
-      <UiSpinner />
+      <UiSpinner v-if="loading.save.section.includes(section.id)" />
     </header>
 
     <div class="flex flex-col gap-4">
