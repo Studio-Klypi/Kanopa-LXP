@@ -65,7 +65,9 @@
     "video-config-from-clipboard": "Coller un lien",
     "url": "Adresse",
 
-    "extrait": "Extrait",
+    "extract": "Extrait",
+    "start": "Début",
+    "end": "Fin",
     "loop": "Revenir au début après la dernière",
     "orientation": "Orientation",
     "link-display": "Affichage",

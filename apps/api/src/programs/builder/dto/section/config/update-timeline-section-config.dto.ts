@@ -22,13 +22,15 @@ export class UpdateTimelineItemDto {
   lineageId?: string;
 
   // empty on every language is allowed: an item can be created blank and filled in afterwards
+  @IsOptional()
   @IsTranslation()
-  @ApiProperty({ type: TranslationDto })
-  label: Translation;
+  @ApiProperty({ type: TranslationDto, required: false })
+  label?: Translation;
 
+  @IsOptional()
   @IsTranslation()
-  @ApiProperty({ type: TranslationDto })
-  title: Translation;
+  @ApiProperty({ type: TranslationDto, required: false })
+  title?: Translation;
 
   @IsOptional()
   @IsTranslation()
@@ -47,13 +49,15 @@ export class UpdateTimelineItemDto {
 }
 
 export class UpdateSectionTimelineConfigDto {
+  @IsOptional()
   @IsEnum(TimelineOrientation)
-  @ApiProperty({ enum: TimelineOrientation })
-  orientation: TimelineOrientation;
+  @ApiProperty({ enum: TimelineOrientation, required: false })
+  orientation?: TimelineOrientation;
 
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => UpdateTimelineItemDto)
-  @ApiProperty({ type: UpdateTimelineItemDto, isArray: true })
-  items: UpdateTimelineItemDto[];
+  @ApiProperty({ type: UpdateTimelineItemDto, isArray: true, required: false })
+  items?: UpdateTimelineItemDto[];
 }

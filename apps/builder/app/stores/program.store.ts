@@ -25,6 +25,7 @@ import type { SectionPayload } from '~/types/forms/sections/section-config.form.
 import type { UploadConfigPayload } from '~/types/forms/sections/config/upload-config.form.ts';
 import type { UploadConfigExtPayload } from '~/types/forms/sections/extended-config/upload-config.ext.form.ts';
 import type { CarouselConfigExtPayload } from '~/types/forms/sections/extended-config/carousel-config.ext.form.ts';
+import type { TimelineConfigExtPayload } from '~/types/forms/sections/extended-config/timeline-config.ext.form.ts';
 
 export const useProgram = defineStore('program', {
   state: (): ProgramState => ({ ...initialState }),
@@ -331,6 +332,7 @@ export const useProgram = defineStore('program', {
         | LinkConfigPayload
         | UploadConfigPayload
         // extended configs
+        | TimelineConfigExtPayload
         | CarouselConfigExtPayload
         | UploadConfigExtPayload,
     ) {

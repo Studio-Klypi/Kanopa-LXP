@@ -11,7 +11,6 @@ import {
   SectionType,
   type Stage,
 } from '@kanopa/types';
-import VideoExtendedConfig from '~/components/program/sections/aside/VideoExtendedConfig.vue';
 import CarouselExtendedConfig from '~/components/program/sections/aside/CarouselExtendedConfig.vue';
 import TimelineExtendedConfig from '~/components/program/sections/aside/TimelineExtendedConfig.vue';
 import LinkExtendedConfig from '~/components/program/sections/aside/LinkExtendedConfig.vue';
@@ -139,7 +138,6 @@ useAutosave(
     <UiSeparator
       v-if="
         [
-          SectionType.Video,
           SectionType.Carousel,
           SectionType.Timeline,
           SectionType.Link,
@@ -149,8 +147,7 @@ useAutosave(
     />
 
     <!-- todo: extended section config — @loicmaes -->
-    <VideoExtendedConfig v-if="false && section.type === SectionType.Video" />
-    <CarouselExtendedConfig v-else-if="section.type === SectionType.Carousel" />
+    <CarouselExtendedConfig v-if="section.type === SectionType.Carousel" />
     <TimelineExtendedConfig v-else-if="section.type === SectionType.Timeline" />
     <LinkExtendedConfig v-else-if="section.type === SectionType.Link" />
     <UploadExtendedConfig v-else-if="section.type === SectionType.Upload" />

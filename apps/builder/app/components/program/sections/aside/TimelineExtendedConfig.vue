@@ -2,15 +2,53 @@
 import {
   type Content,
   type Section,
+  type SectionTimeline,
   type Stage,
   TimelineOrientation,
 } from '@kanopa/types';
+import { useForm } from 'vee-validate';
+import { toTypedSchema } from '@vee-validate/zod';
+import {
+  timelineConfigExtForm,
+  type TimelineConfigExtPayload,
+} from '~/types/forms/sections/extended-config/timeline-config.ext.form.ts';
 
 const orientations = Object.values(TimelineOrientation);
 
 const stage = inject<Ref<Stage>>('stage')!;
 const content = inject<Ref<Content>>('content')!;
 const section = inject<Ref<Section>>('section')!;
+
+const store = useProgram();
+
+const form = useForm({
+  validationSchema: toTypedSchema(timelineConfigExtForm),
+  initialValues: {
+    orientation:
+      (section.value.config as SectionTimeline)?.orientation
+      ?? TimelineOrientation.Vertical,
+  },
+  keepValuesOnUnmount: true,
+});
+
+useAutosave(
+  () => form.values,
+  async values =>
+    store.updateSectionConfig(
+      stage.value.id,
+      content.value.id,
+      section.value.id,
+      values,
+    ),
+  {
+    validate: () =>
+      form
+        .validate()
+        .then(({ valid }) =>
+          valid ? (form.values as TimelineConfigExtPayload) : valid,
+        ),
+  },
+);
 </script>
 
 <template>
