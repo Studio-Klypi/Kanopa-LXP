@@ -41,5 +41,5 @@ export class UpdateSectionTaskListConfigDto {
   @ValidateNested({ each: true })
   @Type(() => UpdateTaskItemDto)
   @ApiProperty({ type: UpdateTaskItemDto, isArray: true })
-  items: UpdateTaskItemDto[];
+  tasks: UpdateTaskItemDto[];
 }

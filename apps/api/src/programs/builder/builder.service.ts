@@ -394,13 +394,8 @@ export class BuilderService {
         'No draft version for this program.',
       );
 
-    const stage = await this.stageExists(stageId, draftId, organizationId);
-    const content = await this.contentExists(
-      contentId,
-      draftId,
-      organizationId,
-      stageId,
-    );
+    await this.stageExists(stageId, draftId, organizationId);
+    await this.contentExists(contentId, draftId, organizationId, stageId);
 
     try {
       const section = await this.db.$transaction(async (tx) => {
@@ -908,21 +903,21 @@ export class BuilderService {
           update: {},
         });
 
-        if (dto.items !== undefined) {
+        if (dto.tasks !== undefined) {
           const existing = await tx.taskItem.findMany({
             where: scope,
             select: { lineageId: true },
           });
           const { existingSet, removed } = this.diffLineageIds(
             existing.map((item) => item.lineageId),
-            dto.items,
+            dto.tasks,
           );
           if (removed.length)
             await tx.taskItem.deleteMany({
               where: { ...scope, lineageId: { in: removed } },
             });
 
-          for (const [position, item] of dto.items.entries()) {
+          for (const [position, item] of dto.tasks.entries()) {
             const data = {
               position,
               label: TranslationUtils.buildTranslation(item.label),

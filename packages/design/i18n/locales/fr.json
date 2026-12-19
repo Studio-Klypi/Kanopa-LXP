@@ -17,7 +17,8 @@
         "content": "Ajouter un contenu",
         "section": "Ajouter une section",
         "step": "Ajouter une étape",
-        "slide": "Ajouter une diapositive"
+        "slide": "Ajouter une diapositive",
+        "task": "Ajouter une tâche"
       },
       "join": {
         "default": "Rejoindre",
@@ -79,6 +80,7 @@
     "labels": {
       "or": "Ou",
       "optional": "Facultatif | Facultative",
+      "required": "Obligatoire",
       "soon": "Bientôt",
       "popular": "Populaire",
       "current": "Actuel | Actuelle",

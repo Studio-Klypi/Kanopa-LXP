@@ -91,7 +91,6 @@ export function useSections(): List<SectionGroup> {
         {
           type: SectionType.TaskList,
           icon: ListChecks,
-          disabled: true,
         },
       ],
     },

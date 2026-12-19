@@ -27,6 +27,7 @@ import type { UploadConfigExtPayload } from '~/types/forms/sections/extended-con
 import type { CarouselConfigExtPayload } from '~/types/forms/sections/extended-config/carousel-config.ext.form.ts';
 import type { TimelineConfigExtPayload } from '~/types/forms/sections/extended-config/timeline-config.ext.form.ts';
 import type { LinkConfigExtPayload } from '~/types/forms/sections/extended-config/link-config.ext.form.ts';
+import type { TaskListConfigPayload } from '~/types/forms/sections/config/tasklist-config.form.ts';
 
 export const useProgram = defineStore('program', {
   state: (): ProgramState => ({ ...initialState }),
@@ -332,6 +333,7 @@ export const useProgram = defineStore('program', {
         | VideoConfigPayload
         | LinkConfigPayload
         | UploadConfigPayload
+        | TaskListConfigPayload
         // extended configs
         | LinkConfigExtPayload
         | TimelineConfigExtPayload
