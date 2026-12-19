@@ -13,7 +13,7 @@ model SectionUpload {
   sectionId      String
   versionId      String
   organizationId String
-  instructions   Json
+  instructions   Json?
   acceptedTypes  FileCategory[]
   maxFiles       Int            @default(1)
   maxSizeMb      Int            @default(10)
