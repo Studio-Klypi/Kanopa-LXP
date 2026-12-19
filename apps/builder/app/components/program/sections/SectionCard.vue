@@ -6,6 +6,7 @@ import VideoConfig from '~/components/program/sections/config/VideoConfig.vue';
 import CarouselConfig from '~/components/program/sections/config/CarouselConfig.vue';
 import TimelineConfig from '~/components/program/sections/config/TimelineConfig.vue';
 import LinkConfig from '~/components/program/sections/config/LinkConfig.vue';
+import UploadConfig from '~/components/program/sections/config/UploadConfig.vue';
 
 const props = defineProps<{
   open: boolean;
@@ -83,6 +84,13 @@ const item = computed(() =>
           />
           <LinkConfig
             v-else-if="section.type === SectionType.Link"
+            :stage-id="stageId"
+            :content-id="contentId"
+            :section-id="section.id"
+            :config="section.config"
+          />
+          <UploadConfig
+            v-else-if="section.type === SectionType.Upload"
             :stage-id="stageId"
             :content-id="contentId"
             :section-id="section.id"

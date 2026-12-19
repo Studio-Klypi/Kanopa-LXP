@@ -1,29 +1,33 @@
-import type { Translation } from '@kanopa/types';
+import type { Nullable, Translation } from '@kanopa/types';
 import { FileCategory } from '@prisma/client';
-import { IsArray, IsEnum, IsInt, Min } from 'class-validator';
+import { IsArray, IsEnum, IsInt, IsOptional, Max, Min } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsTranslation } from '../../../../../common/validators/is-translation.validator';
-import { MinLanguage } from '../../../../../common/validators/min-language.validator';
 import { TranslationDto } from '../../../../../common/dto/translation.dto';
 
 export class UpdateSectionUploadConfigDto {
+  @IsOptional()
   @IsTranslation()
-  @MinLanguage()
-  @ApiProperty({ type: TranslationDto })
-  instructions: Translation;
+  @ApiProperty({ type: TranslationDto, nullable: true, required: false })
+  instructions?: Nullable<Translation>;
 
+  @IsOptional()
   @IsArray()
   @IsEnum(FileCategory, { each: true })
-  @ApiProperty({ enum: FileCategory, isArray: true })
-  acceptedTypes: FileCategory[];
+  @ApiProperty({ enum: FileCategory, isArray: true, required: false })
+  acceptedTypes?: FileCategory[];
 
+  @IsOptional()
   @IsInt()
   @Min(1)
-  @ApiProperty()
-  maxFiles: number;
+  @Max(20)
+  @ApiProperty({ minimum: 1, maximum: 20, required: false })
+  maxFiles?: number;
 
+  @IsOptional()
   @IsInt()
   @Min(1)
-  @ApiProperty()
-  maxSizeMb: number;
+  @Max(100)
+  @ApiProperty({ minimum: 1, maximum: 100, required: false })
+  maxSizeMb?: number;
 }

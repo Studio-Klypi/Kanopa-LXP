@@ -833,19 +833,14 @@ export class BuilderService {
       case SectionType.upload: {
         const dto = config as UpdateSectionUploadConfigDto;
         const data = {
-          instructions:
-            dto.instructions === undefined
-              ? undefined
-              : TranslationUtils.buildTranslation(dto.instructions),
+          instructions: this.patchTranslation(dto.instructions),
           acceptedTypes: dto.acceptedTypes,
           maxFiles: dto.maxFiles,
           maxSizeMb: dto.maxSizeMb,
         };
         await tx.sectionUpload.upsert({
           where: { sectionId_versionId_organizationId: scope },
-          // `instructions` is guaranteed present here: validation requires it
-          // in full on first save, when this `create` branch actually runs.
-          create: { ...scope, ...data, instructions: data.instructions! },
+          create: { ...scope, ...data },
           update: data,
         });
         return;

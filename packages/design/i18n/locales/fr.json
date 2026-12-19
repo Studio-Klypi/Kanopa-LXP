@@ -201,6 +201,16 @@
     "link-target": {
       "blank": "Nouvel onglet",
       "self": "Même onglet"
+    },
+    "file-categories": {
+      "pdf": "PDF",
+      "image": "Image | Images",
+      "document": "Document | Documents",
+      "spreadsheet": "Tableur | Tableurs",
+      "presentation": "Présentation | Présentations",
+      "archive": "Archive | Archives",
+      "video": "Vidéo | Vidéos",
+      "audio": "Audio | Audios"
     }
   },
   "wip": {

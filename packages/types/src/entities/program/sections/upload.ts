@@ -1,5 +1,5 @@
 import { Translation } from "../../translation.js";
-import { List } from "../../../objects/object.js";
+import { List, Nullable } from "../../../objects/object.js";
 
 export enum FileCategory {
   Pdf = "pdf",
@@ -13,7 +13,7 @@ export enum FileCategory {
 }
 
 export interface SectionUpload {
-  instructions: Translation;
+  instructions: Nullable<Translation>;
   acceptedTypes: List<FileCategory>;
   maxFiles: number;
   maxSizeMb: number;

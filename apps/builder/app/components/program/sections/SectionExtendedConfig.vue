@@ -16,6 +16,7 @@ import VideoExtendedConfig from '~/components/program/sections/aside/VideoExtend
 import CarouselExtendedConfig from '~/components/program/sections/aside/CarouselExtendedConfig.vue';
 import TimelineExtendedConfig from '~/components/program/sections/aside/TimelineExtendedConfig.vue';
 import LinkExtendedConfig from '~/components/program/sections/aside/LinkExtendedConfig.vue';
+import UploadExtendedConfig from '~/components/program/sections/aside/UploadExtendedConfig.vue';
 
 const types = useFlattenSections();
 
@@ -132,6 +133,7 @@ useAutosave(
     <CarouselExtendedConfig v-else-if="section.type === SectionType.Carousel" />
     <TimelineExtendedConfig v-else-if="section.type === SectionType.Timeline" />
     <LinkExtendedConfig v-else-if="section.type === SectionType.Link" />
+    <UploadExtendedConfig v-else-if="section.type === SectionType.Upload" />
 
     <footer
       class="pt-4 border-t flex flex-col gap-2 @xl/page:flex-row @xl/page:items-center mt-auto @xl/page:*:flex-1"

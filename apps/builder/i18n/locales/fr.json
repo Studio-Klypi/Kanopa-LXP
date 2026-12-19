@@ -69,7 +69,12 @@
     "loop": "Revenir au début après la dernière",
     "orientation": "Orientation",
     "link-display": "Affichage",
-    "link-target": "Ouverture"
+    "link-target": "Ouverture",
+
+    "instructions": "Consignes",
+    "accepted-types": "Formats acceptés",
+    "max-files": "Fichiers",
+    "max-size": "Taille max."
   },
 
   "program": {
@@ -108,6 +113,20 @@
       "new-section": {
         "title": "Nouvelle section",
         "added-after": "Cette section sera ajoutée après {section}."
+      },
+      "sections": {
+        "upload": {
+          "no-types-caption": "Le participant pourra ajouter n'importe quel type de fichier.",
+          "preview": {
+            "title": "Aperçu : glissez votre fichier ici ou parcourez | Aperçu : glissez vos fichiers ici ou parcourez",
+            "description": [
+              "{types} • {files} • {size}",
+              "Tous | {type} | {types} ou {lastType}",
+              "1 fichier | Jusqu'à {count} fichiers",
+              "{size} maximum"
+            ]
+          }
+        }
       }
     },
     "stage": {

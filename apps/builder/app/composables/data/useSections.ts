@@ -87,7 +87,6 @@ export function useSections(): List<SectionGroup> {
         {
           type: SectionType.Upload,
           icon: CloudUpload,
-          disabled: true,
         },
         {
           type: SectionType.TaskList,

@@ -22,6 +22,8 @@ import type { CarouselConfigPayload } from '~/types/forms/sections/config/carous
 import type { VideoConfigPayload } from '~/types/forms/sections/config/video-config.form.ts';
 import type { LinkConfigPayload } from '~/types/forms/sections/config/link-config.form.ts';
 import type { SectionPayload } from '~/types/forms/sections/section-config.form.ts';
+import type { UploadConfigPayload } from '~/types/forms/sections/config/upload-config.form.ts';
+import type { UploadConfigExtPayload } from '~/types/forms/sections/extended-config/upload-config.ext.form.ts';
 
 export const useProgram = defineStore('program', {
   state: (): ProgramState => ({ ...initialState }),
@@ -325,7 +327,10 @@ export const useProgram = defineStore('program', {
         | TimelineConfigPayload
         | CarouselConfigPayload
         | VideoConfigPayload
-        | LinkConfigPayload,
+        | LinkConfigPayload
+        | UploadConfigPayload
+        // extended configs
+        | UploadConfigExtPayload,
     ) {
       if (this.loading.save.section.includes(sectionId) || !this.program)
         return false;
