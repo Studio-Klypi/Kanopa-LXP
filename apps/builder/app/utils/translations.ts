@@ -149,7 +149,8 @@ export function collectSectionTranslations(section: Section): Translation[] {
       break;
 
     case SectionType.Upload:
-      translations.push(section.config.instructions);
+      if (section.config.instructions)
+        translations.push(section.config.instructions);
       break;
 
     case SectionType.Video:

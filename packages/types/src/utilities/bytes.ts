@@ -11,7 +11,7 @@ export class BytesUtils {
     );
     const scaled = value / 1024 ** exponent;
     const formatted = new Intl.NumberFormat(locale, {
-      minimumFractionDigits: 1,
+      minimumFractionDigits: 0,
       maximumFractionDigits: 1,
     }).format(scaled);
     return `${formatted} ${this.UNITS[exponent]}`;
