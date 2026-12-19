@@ -1,9 +1,44 @@
 <script setup lang="ts">
-import type { Content, Section, Stage } from '@kanopa/types';
+import type { Content, Section, SectionCarousel, Stage } from '@kanopa/types';
+import { useForm } from 'vee-validate';
+import { toTypedSchema } from '@vee-validate/zod';
+import {
+  carouselConfigExtForm,
+  type CarouselConfigExtPayload,
+} from '~/types/forms/sections/extended-config/carousel-config.ext.form.ts';
 
 const stage = inject<Ref<Stage>>('stage')!;
 const content = inject<Ref<Content>>('content')!;
 const section = inject<Ref<Section>>('section')!;
+
+const store = useProgram();
+
+const form = useForm({
+  validationSchema: toTypedSchema(carouselConfigExtForm),
+  initialValues: {
+    loop: (section.value.config as SectionCarousel)?.loop,
+  },
+  keepValuesOnUnmount: true,
+});
+
+useAutosave(
+  () => form.values,
+  async values =>
+    store.updateSectionConfig(
+      stage.value.id,
+      content.value.id,
+      section.value.id,
+      values,
+    ),
+  {
+    validate: () =>
+      form
+        .validate()
+        .then(({ valid }) =>
+          valid ? (form.values as CarouselConfigExtPayload) : valid,
+        ),
+  },
+);
 </script>
 
 <template>
