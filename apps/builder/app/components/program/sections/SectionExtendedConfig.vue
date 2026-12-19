@@ -11,7 +11,6 @@ import {
   SectionType,
   type Stage,
 } from '@kanopa/types';
-import TextExtendedConfig from '~/components/program/sections/aside/TextExtendedConfig.vue';
 import VideoExtendedConfig from '~/components/program/sections/aside/VideoExtendedConfig.vue';
 import CarouselExtendedConfig from '~/components/program/sections/aside/CarouselExtendedConfig.vue';
 import TimelineExtendedConfig from '~/components/program/sections/aside/TimelineExtendedConfig.vue';
@@ -103,8 +102,20 @@ useAutosave(
       </UiFormField>
     </div>
 
-    <template v-if="false">
-      <!-- todo: bind interactive section comparision — @loicmaes -->
+    <template
+      v-if="
+        [
+          SectionType.TaskList,
+          SectionType.Upload,
+          SectionType.File,
+          SectionType.Link,
+          SectionType.Video,
+          SectionType.Carousel,
+          SectionType.Form,
+          SectionType.Quiz,
+        ].includes(section.type)
+      "
+    >
       <UiSeparator />
 
       <div class="flex flex-col gap-4">
@@ -125,11 +136,20 @@ useAutosave(
       </div>
     </template>
 
-    <UiSeparator />
+    <UiSeparator
+      v-if="
+        [
+          SectionType.Video,
+          SectionType.Carousel,
+          SectionType.Timeline,
+          SectionType.Link,
+          SectionType.Upload,
+        ].includes(section.type)
+      "
+    />
 
     <!-- todo: extended section config — @loicmaes -->
-    <TextExtendedConfig v-if="section.type === SectionType.Text" />
-    <VideoExtendedConfig v-else-if="section.type === SectionType.Video" />
+    <VideoExtendedConfig v-if="false && section.type === SectionType.Video" />
     <CarouselExtendedConfig v-else-if="section.type === SectionType.Carousel" />
     <TimelineExtendedConfig v-else-if="section.type === SectionType.Timeline" />
     <LinkExtendedConfig v-else-if="section.type === SectionType.Link" />
