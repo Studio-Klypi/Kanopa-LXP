@@ -57,6 +57,25 @@
         "default": "Dupliquer"
       }
     },
+    "drop-zone": {
+      "hint": "Glissez-déposez vos fichiers ici, ou cliquez pour parcourir."
+    },
+    "crop-dialog": {
+      "title": "Recadrer l'image",
+      "step": "Image {current} sur {total}"
+    },
+    "pdf-preview": {
+      "toolbar": {
+        "print": "Imprimer",
+        "zoom-in": "Zoomer",
+        "zoom-out": "Dézoomer",
+        "page": "Page {current} sur {total}"
+      },
+      "empty": {
+        "title": "Aucun document",
+        "description": "Aucun document PDF n'est disponible pour le moment."
+      }
+    },
     "labels": {
       "or": "Ou",
       "optional": "Facultatif | Facultative",

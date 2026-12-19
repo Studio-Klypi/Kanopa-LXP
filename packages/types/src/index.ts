@@ -5,6 +5,7 @@ export * from './constants/alias.js';
 export * from './objects/api.js';
 export * from './objects/object.js';
 
+export * from './utilities/bytes.js';
 export * from './utilities/crypto.js';
 export * from './utilities/list.js';
 export * from './utilities/number.js';

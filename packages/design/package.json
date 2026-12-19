@@ -37,6 +37,7 @@
     "@babel/runtime": "^8.1.5",
     "@floating-ui/dom": "^1.0.0",
     "@kanopa/markdown": "*",
+    "@kanopa/types": "*",
     "@lucide/vue": "^1.91.0",
     "@nuxt/fonts": "^1.2.0",
     "@tiptap/core": "3.35.2",
@@ -52,9 +53,11 @@
     "cn": "^0.5.2",
     "culori": "^4.0.2",
     "date-fns": "^4.4.0",
+    "pdfjs-dist": "^6.5.438",
     "reka-ui": "^2.12.0",
     "tailwind-merge": "^3.7.1",
     "vee-validate": "^4.15.1",
+    "vue-advanced-cropper": "^2.8.9",
     "vue-sonner": "^2.0.9",
     "zod": "^4.6.7"
   }
