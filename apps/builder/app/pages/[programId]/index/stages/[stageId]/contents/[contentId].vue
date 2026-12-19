@@ -57,6 +57,7 @@ useAutosave(
             <UiInput
               v-bind="componentField"
               class="text-3xl! font-semibold! h-auto! px-0! border-none! bg-none! shadow-none! outline-none!"
+              :placeholder="`${$t('fields.title')} (${lang})`"
             />
           </UiFormControl>
 
