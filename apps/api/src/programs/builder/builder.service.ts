@@ -809,7 +809,7 @@ export class BuilderService {
         };
         await tx.sectionLink.upsert({
           where: { sectionId_versionId_organizationId: scope },
-          create: { ...scope, ...data },
+          create: { ...scope, ...data, url: data.url ?? '' },
           update: data,
         });
         return;

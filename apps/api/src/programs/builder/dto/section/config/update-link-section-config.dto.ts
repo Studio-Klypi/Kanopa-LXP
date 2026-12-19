@@ -6,9 +6,10 @@ import { IsTranslation } from '../../../../../common/validators/is-translation.v
 import { TranslationDto } from '../../../../../common/dto/translation.dto';
 
 export class UpdateSectionLinkConfigDto {
+  @IsOptional()
   @IsUrl()
-  @ApiProperty()
-  url: string;
+  @ApiProperty({ required: false })
+  url?: string;
 
   @IsOptional()
   @IsTranslation()
