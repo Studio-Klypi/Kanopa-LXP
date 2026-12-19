@@ -2,15 +2,20 @@
 import type { CropperResult } from 'vue-advanced-cropper';
 import useStepper from '~/composables/useStepper';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Cropper } from 'vue-advanced-cropper';
 import { computed, ref, watch } from 'vue';
 import { cn } from '~/lib/utils';
 import 'vue-advanced-cropper/dist/style.css';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   ratio?: number;
-}>();
+  trigger?: boolean;
+  disabled?: boolean;
+}>(), {
+  trigger: false,
+  disabled: false,
+});
 
 const emits = defineEmits<{
   (e: 'cropped', payload: File[]): void;
@@ -83,6 +88,14 @@ async function handleValidate() {
 
 <template>
   <Dialog v-model:open="open">
+    <DialogTrigger
+      v-if="trigger"
+      as-child
+      :disabled="disabled"
+    >
+      <slot />
+    </DialogTrigger>
+
     <DialogContent>
       <DialogHeader>
         <DialogTitle>{{ $t('common.crop-dialog.title') }}</DialogTitle>
