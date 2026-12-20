@@ -1178,12 +1178,15 @@ export class BuilderService {
                 required: field.required,
                 scaleMin: field.scaleMin ?? null,
                 scaleMax: field.scaleMax ?? null,
+                // `Prisma.DbNull` (true SQL NULL), not `Prisma.JsonNull` (a
+                // stored JSON "null" value) — chk_form_fields_scale_only_for_scale
+                // counts these via num_nonnulls(), which only a real SQL NULL satisfies
                 scaleMinLabel: field.scaleMinLabel
                   ? TranslationUtils.buildTranslation(field.scaleMinLabel)
-                  : Prisma.JsonNull,
+                  : Prisma.DbNull,
                 scaleMaxLabel: field.scaleMaxLabel
                   ? TranslationUtils.buildTranslation(field.scaleMaxLabel)
-                  : Prisma.JsonNull,
+                  : Prisma.DbNull,
               };
 
               const fieldRow =

@@ -1,0 +1,141 @@
+<script setup lang="ts">
+import { Plus } from '@lucide/vue';
+import type { Nullable, SectionForm } from '@kanopa/types';
+import FormPageConfig from '~/components/program/sections/config/form/FormPageConfig.vue';
+import { useForm } from 'vee-validate';
+import { toTypedSchema } from '@vee-validate/zod';
+import {
+  type FormConfigPayload,
+  formConfigForm,
+} from '~/types/forms/sections/config/form-config.form.ts';
+
+const props = defineProps<{
+  stageId: string;
+  contentId: string;
+  sectionId: string;
+  config: Nullable<SectionForm>;
+}>();
+
+const selectedPageIndex = ref<number>(0);
+
+const store = useProgram();
+const { lang } = storeToRefs(store);
+
+const form = useForm({
+  validationSchema: toTypedSchema(formConfigForm),
+  initialValues: {
+    intro: props.config?.intro ?? null,
+    pages:
+      props.config?.pages.map(p => ({
+        lineageId: p.lineageId,
+        title: p.title,
+        description: p.description,
+        fields: p.fields.map(f => ({
+          lineageId: f.lineageId,
+          type: f.type,
+          label: f.label,
+          help: f.help,
+          required: f.required,
+          scaleMin: f.scaleMin,
+          scaleMax: f.scaleMax,
+          scaleMinLabel: f.scaleMinLabel,
+          scaleMaxLabel: f.scaleMaxLabel,
+          options: f.options.map(o => ({
+            lineageId: o.lineageId,
+            label: o.label,
+          })),
+        })),
+      })) ?? [],
+  },
+  keepValuesOnUnmount: true,
+});
+
+function addPage() {
+  const pages = [
+    ...(form.values.pages ?? []),
+    { title: null, description: null, fields: [] },
+  ];
+  form.setFieldValue('pages', pages);
+  selectedPageIndex.value = pages.length - 1;
+}
+function removePage(index: number) {
+  const pages = [...(form.values.pages ?? [])];
+  pages.splice(index, 1);
+  form.setFieldValue('pages', pages);
+  if (selectedPageIndex.value >= pages.length)
+    selectedPageIndex.value = pages.length - 1;
+}
+
+useAutosave(
+  () => form.values,
+  async values =>
+    store.updateSectionConfig(
+      props.stageId,
+      props.contentId,
+      props.sectionId,
+      values,
+    ),
+  {
+    validate: () =>
+      form
+        .validate()
+        .then(({ valid }) =>
+          valid ? (form.values as FormConfigPayload) : valid,
+        ),
+  },
+);
+</script>
+
+<template>
+  <div class="flex flex-col gap-3">
+    <UiFormField
+      v-slot="{ componentField }"
+      :name="`intro.${lang}`"
+    >
+      <UiFormItem>
+        <UiFormControl>
+          <UiTextarea
+            v-bind="componentField"
+            class="h-20 resize-none"
+            :placeholder="$t('fields.form.intro', { lang })"
+          />
+        </UiFormControl>
+      </UiFormItem>
+    </UiFormField>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <UiButton
+        v-for="(page, index) in form.values.pages"
+        :key="page.lineageId ?? `tmp_page_${index}`"
+        :variant="selectedPageIndex === index ? 'default' : 'outline'"
+        size="sm"
+        class="rounded-full"
+        @click="selectedPageIndex = index"
+      >
+        {{
+          $t("common.labels.page", index + 1, {
+            named: { index: index + 1 },
+          })
+        }}
+      </UiButton>
+
+      <UiButton
+        variant="dashed"
+        size="sm"
+        class="rounded-full"
+        @click="addPage"
+      >
+        <Plus />
+        {{ $t("common.buttons.add.page") }}
+      </UiButton>
+    </div>
+
+    <FormPageConfig
+      v-if="form.values.pages?.[selectedPageIndex]"
+      :index="selectedPageIndex"
+      :lang
+      :form
+      @remove="removePage"
+    />
+  </div>
+</template>

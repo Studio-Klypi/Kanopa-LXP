@@ -9,6 +9,7 @@ import LinkConfig from '~/components/program/sections/config/LinkConfig.vue';
 import UploadConfig from '~/components/program/sections/config/UploadConfig.vue';
 import TaskListConfig from '~/components/program/sections/config/TaskListConfig.vue';
 import QuizConfig from '~/components/program/sections/config/QuizConfig.vue';
+import FormConfig from '~/components/program/sections/config/FormConfig.vue';
 
 const props = defineProps<{
   open: boolean;
@@ -107,6 +108,13 @@ const item = computed(() =>
           />
           <QuizConfig
             v-else-if="section.type === SectionType.Quiz"
+            :stage-id="stageId"
+            :content-id="contentId"
+            :section-id="section.id"
+            :config="section.config"
+          />
+          <FormConfig
+            v-else-if="section.type === SectionType.Form"
             :stage-id="stageId"
             :content-id="contentId"
             :section-id="section.id"

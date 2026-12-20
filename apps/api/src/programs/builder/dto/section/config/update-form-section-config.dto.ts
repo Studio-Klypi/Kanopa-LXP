@@ -116,13 +116,15 @@ export class UpdateSectionFormConfigDto {
   @ApiProperty({ type: TranslationDto, nullable: true, required: false })
   intro?: Nullable<Translation>;
 
+  @IsOptional()
   @IsBoolean()
-  @ApiProperty()
-  allowEdit: boolean;
+  @ApiProperty({ required: false })
+  allowEdit?: boolean;
 
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => UpdateFormPageDto)
-  @ApiProperty({ type: UpdateFormPageDto, isArray: true })
-  pages: UpdateFormPageDto[];
+  @ApiProperty({ type: UpdateFormPageDto, isArray: true, required: false })
+  pages?: UpdateFormPageDto[];
 }

@@ -20,7 +20,9 @@
         "slide": "Ajouter une diapositive",
         "task": "Ajouter une tâche",
         "question": "Ajouter une question",
-        "option": "Ajouter une option"
+        "option": "Ajouter une option",
+        "page": "Ajouter une page",
+        "field": "Ajouter un champ"
       },
       "join": {
         "default": "Rejoindre",
@@ -82,6 +84,8 @@
     "labels": {
       "or": "Ou",
       "question": "Question | Question 1 | Question {index}",
+      "page": "Page | Page 1 | Page {index}",
+      "field": "Champ | Champ 1 | Champ {index}",
       "optional": "Facultatif | Facultative",
       "required": "Obligatoire",
       "soon": "Bientôt",
@@ -225,6 +229,17 @@
     "quiz-option": {
       "true": "Vrai",
       "false": "Faux"
+    },
+    "form-field-type": {
+      "shortText": "Réponse courte",
+      "longText": "Réponse longue",
+      "singleChoice": "Choix unique",
+      "multipleChoice": "Choix multiple",
+      "dropdown": "Liste déroulante",
+      "scale": "Échelle",
+      "yesNo": "Oui / Non",
+      "number": "Nombre",
+      "date": "Date"
     }
   },
   "wip": {

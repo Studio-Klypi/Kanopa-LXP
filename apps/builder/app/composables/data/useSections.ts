@@ -81,7 +81,6 @@ export function useSections(): List<SectionGroup> {
         {
           type: SectionType.Form,
           icon: Form,
-          disabled: true,
         },
         {
           type: SectionType.Upload,

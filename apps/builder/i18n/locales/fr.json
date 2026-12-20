@@ -93,6 +93,20 @@
       "option": "Option ({lang})",
       "shuffle-questions": "Mélanger les questions",
       "shuffle-options": "Mélanger les réponses"
+    },
+    "form": {
+      "intro": "Introduction ({lang})",
+      "page-title": "Titre de la page ({lang})",
+      "page-description": "Description de la page ({lang})",
+      "label": "Intitulé du champ ({lang})",
+      "help": "Texte d'aide ({lang})",
+      "required": "Champ obligatoire",
+      "option": "Option ({lang})",
+      "scale-min": "Minimum",
+      "scale-max": "Maximum",
+      "scale-min-label": "Libellé du minimum ({lang})",
+      "scale-max-label": "Libellé du maximum ({lang})",
+      "allow-edit": "Autoriser la modification des réponses"
     }
   },
 
