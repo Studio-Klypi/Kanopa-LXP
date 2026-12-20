@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Plus, Trash } from '@lucide/vue';
+import { Plus } from '@lucide/vue';
 import {
   type Nullable,
   type SectionTimeline,
@@ -12,6 +12,7 @@ import {
   type TimelineConfigPayload,
   timelineSchema,
 } from '~/types/forms/sections/config/timeline-config.form.ts';
+import TimelineItemConfig from '~/components/program/sections/config/timeline/TimelineItemConfig.vue';
 
 const props = defineProps<{
   stageId: string;
@@ -104,84 +105,13 @@ useAutosave(
         </div>
 
         <div class="flex-1 flex flex-col pb-2">
-          <UiCard
+          <TimelineItemConfig
             v-if="selectedItemIndex === index"
-            class="py-4 gap-4 border-primary"
-          >
-            <UiCardContent class="flex flex-col gap-3 px-4">
-              <div class="flex items-center justify-between">
-                <UiFormField
-                  v-slot="{ componentField }"
-                  :name="`items[${index}].label.${lang}`"
-                >
-                  <UiFormItem>
-                    <UiFormControl>
-                      <UiInput
-                        class="w-min"
-                        v-bind="componentField"
-                      />
-                    </UiFormControl>
-                  </UiFormItem>
-                </UiFormField>
-
-                <div class="flex items-center gap-2">
-                  <UiTooltip>
-                    <UiTooltipTrigger as-child>
-                      <UiButton
-                        variant="outline"
-                        size="icon-sm"
-                        @click="() => (selectedItemIndex = -1)"
-                      >
-                        <Check />
-                      </UiButton>
-                    </UiTooltipTrigger>
-                    <UiTooltipContent>
-                      <p>{{ $t("common.buttons.validate") }}</p>
-                    </UiTooltipContent>
-                  </UiTooltip>
-                  <UiTooltip>
-                    <UiTooltipTrigger as-child>
-                      <UiButton
-                        variant="softDestructive"
-                        size="icon-sm"
-                        @click="() => removeStep(index)"
-                      >
-                        <Trash />
-                      </UiButton>
-                    </UiTooltipTrigger>
-                    <UiTooltipContent>
-                      <p>{{ $t("common.buttons.delete.step") }}</p>
-                    </UiTooltipContent>
-                  </UiTooltip>
-                </div>
-              </div>
-
-              <UiFormField
-                v-slot="{ componentField }"
-                :name="`items[${index}].title.${lang}`"
-              >
-                <UiFormItem>
-                  <UiFormControl>
-                    <UiInput v-bind="componentField" />
-                  </UiFormControl>
-                </UiFormItem>
-              </UiFormField>
-
-              <UiFormField
-                v-slot="{ componentField }"
-                :name="`items[${index}].body.${lang}`"
-              >
-                <UiFormItem>
-                  <UiFormControl>
-                    <UiTextarea
-                      v-bind="componentField"
-                      class="min-h-24 resize-none"
-                    />
-                  </UiFormControl>
-                </UiFormItem>
-              </UiFormField>
-            </UiCardContent>
-          </UiCard>
+            :lang
+            :index
+            @validate="() => (selectedItemIndex = -1)"
+            @remove="removeStep"
+          />
           <div
             v-else
             class="flex flex-col"

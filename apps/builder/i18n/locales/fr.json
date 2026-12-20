@@ -79,8 +79,13 @@
     "max-size": "Taille max.",
 
     "task": {
-      "label": "Intitulé de la tâche",
-      "description": "Description (facultative)"
+      "label": "Intitulé de la tâche ({lang})",
+      "description": "Description ({lang}, facultative)"
+    },
+    "timeline": {
+      "label": "Précision ({lang})",
+      "title": "Titre ({lang})",
+      "description": "Description ({lang})"
     }
   },
 
