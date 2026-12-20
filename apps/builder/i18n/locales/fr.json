@@ -76,7 +76,12 @@
     "instructions": "Consignes",
     "accepted-types": "Formats acceptés",
     "max-files": "Fichiers",
-    "max-size": "Taille max."
+    "max-size": "Taille max.",
+
+    "task": {
+      "label": "Intitulé de la tâche",
+      "description": "Description (facultative)"
+    }
   },
 
   "program": {

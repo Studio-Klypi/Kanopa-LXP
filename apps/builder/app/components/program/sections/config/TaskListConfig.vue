@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, GripVertical, Plus, Trash } from '@lucide/vue';
+import { GripVertical, Plus } from '@lucide/vue';
 import {
   type Nullable,
   type SectionTaskList,
@@ -11,6 +11,7 @@ import {
   tasklistConfigForm,
   type TaskListConfigPayload,
 } from '~/types/forms/sections/config/tasklist-config.form.ts';
+import TaskItemConfig from '~/components/program/sections/config/tasklist/TaskItemConfig.vue';
 
 const props = defineProps<{
   stageId: string;
@@ -95,76 +96,21 @@ useAutosave(
 
       <UiCheckbox disabled />
 
-      <UiCard
+      <TaskItemConfig
         v-if="selectedTaskIndex === index"
-        class="flex-1 py-4 gap-4"
-      >
-        <UiCardContent class="flex flex-col gap-4 px-4">
-          <div class="flex items-center justify-between gap-3">
-            <UiFormField
-              v-slot="{ componentField }"
-              :name="`tasks[${index}].label.${lang}`"
-            >
-              <UiFormItem class="w-full">
-                <UiFormControl>
-                  <UiInput v-bind="componentField" />
-                </UiFormControl>
-              </UiFormItem>
-            </UiFormField>
-
-            <div class="flex items-center gap-1">
-              <UiBadge
-                :variant="
-                  form.values.tasks?.[index]?.required ? 'default' : 'secondary'
-                "
-                class="cursor-pointer"
-                @click="toggleTaskRequired(index)"
-              >
-                {{
-                  $t(
-                    `common.labels.${form.values.tasks?.[index]?.required ? "required" : "optional"}`,
-                  )
-                }}
-              </UiBadge>
-
-              <UiButton
-                variant="outline"
-                size="icon-sm"
-                @click="() => (selectedTaskIndex = -1)"
-              >
-                <Check />
-              </UiButton>
-              <UiButton
-                variant="softDestructive"
-                size="icon-sm"
-                @click="() => removeTask(index)"
-              >
-                <Trash />
-              </UiButton>
-            </div>
-          </div>
-
-          <UiFormField
-            v-slot="{ componentField }"
-            :name="`tasks[${index}].description.${lang}`"
-          >
-            <UiFormItem>
-              <UiFormControl>
-                <UiTextarea
-                  v-bind="componentField"
-                  class="h-24 resize-none"
-                />
-              </UiFormControl>
-            </UiFormItem>
-          </UiFormField>
-        </UiCardContent>
-      </UiCard>
+        :lang="lang"
+        :index="index"
+        :required="!!form.values.tasks?.[index]?.required"
+        @update:required="toggleTaskRequired"
+        @validate="() => (selectedTaskIndex = -1)"
+        @remove="removeTask"
+      />
       <div
         v-else
         class="flex-1 flex items-center justify-between gap-4"
       >
         <p
-          class="flex-1"
+          class="flex-1 font-medium"
           @click="selectedTaskIndex = index"
         >
           {{ item.label[lang] || "??" }}
