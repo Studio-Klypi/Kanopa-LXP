@@ -27,7 +27,7 @@ defineEmits<{
             <UiFormControl>
               <UiInput
                 v-bind="componentField"
-                :placeholder="$t('fields.task.label')"
+                :placeholder="$t('fields.task.label', { lang })"
               />
             </UiFormControl>
           </UiFormItem>
@@ -82,7 +82,7 @@ defineEmits<{
             <UiTextarea
               v-bind="componentField"
               class="h-24 resize-none"
-              :placeholder="$t('fields.task.description')"
+              :placeholder="$t('fields.task.description', { lang })"
             />
           </UiFormControl>
         </UiFormItem>
