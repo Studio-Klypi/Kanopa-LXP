@@ -7,6 +7,7 @@ import {
   type CarouselConfigPayload,
   carouselConfigSchema,
 } from '~/types/forms/sections/config/carousel-config.form.ts';
+import CarouselSlideConfig from '~/components/program/sections/config/carousel/CarouselSlideConfig.vue';
 
 const props = defineProps<{
   stageId: string;
@@ -78,34 +79,12 @@ useAutosave(
 <template>
   <div class="flex flex-col gap-4">
     <template v-if="selectedSlideIndex !== -1">
-      <div class="flex flex-col gap-3">
-        <UiFormField
-          v-slot="{ componentField }"
-          :name="`slides[${selectedSlideIndex}].title.${lang}`"
-        >
-          <UiFormItem>
-            <UiFormLabel>{{ $t("fields.title") }}</UiFormLabel>
-            <UiFormControl>
-              <UiInput v-bind="componentField" />
-            </UiFormControl>
-          </UiFormItem>
-        </UiFormField>
-
-        <UiFormField
-          v-slot="{ componentField }"
-          :name="`slides[${selectedSlideIndex}].body.${lang}`"
-        >
-          <UiFormItem>
-            <UiFormLabel>{{ $t("fields.description") }}</UiFormLabel>
-            <UiFormControl>
-              <UiMarkdownEditor
-                v-bind="componentField"
-                class="min-h-24 resize-none"
-              />
-            </UiFormControl>
-          </UiFormItem>
-        </UiFormField>
-      </div>
+      <CarouselSlideConfig
+        :lang
+        :index="selectedSlideIndex"
+        @validate="() => (selectedSlideIndex = -1)"
+        @remove="removeSlide"
+      />
 
       <UiSeparator />
     </template>
