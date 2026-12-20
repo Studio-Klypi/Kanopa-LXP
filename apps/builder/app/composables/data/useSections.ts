@@ -72,7 +72,6 @@ export function useSections(): List<SectionGroup> {
         {
           type: SectionType.Quiz,
           icon: CircleQuestionMark,
-          disabled: true,
         },
       ],
     },

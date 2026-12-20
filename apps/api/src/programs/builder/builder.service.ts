@@ -981,10 +981,16 @@ export class BuilderService {
             });
 
           for (const [position, question] of dto.questions.entries()) {
+            const isExistingQuestion =
+              !!question.lineageId &&
+              existingQuestionLineageIds.has(question.lineageId);
+
             const questionData = {
               position,
               type: question.type,
-              prompt: TranslationUtils.buildTranslation(question.prompt),
+              prompt: question.prompt
+                ? TranslationUtils.buildTranslation(question.prompt)
+                : undefined,
               required: question.required,
               explanation: question.explanation
                 ? TranslationUtils.buildTranslation(question.explanation)
@@ -995,23 +1001,36 @@ export class BuilderService {
                 : Prisma.JsonNull,
             };
 
-            const questionRow =
-              question.lineageId &&
-              existingQuestionLineageIds.has(question.lineageId)
-                ? await tx.quizQuestion.update({
-                    where: {
-                      versionId_lineageId: {
-                        versionId,
-                        lineageId: question.lineageId,
-                      },
-                      sectionId,
-                      organizationId,
-                    },
-                    data: questionData,
-                  })
-                : await tx.quizQuestion.create({
-                    data: { ...scope, ...questionData },
-                  });
+            let questionRow;
+            if (isExistingQuestion) {
+              questionRow = await tx.quizQuestion.update({
+                where: {
+                  versionId_lineageId: {
+                    versionId,
+                    lineageId: question.lineageId!,
+                  },
+                  sectionId,
+                  organizationId,
+                },
+                data: questionData,
+              });
+            } else {
+              if (!question.type || !question.prompt)
+                throw new UnprocessableEntityException(
+                  'A new quiz question requires a type and a prompt.',
+                );
+
+              questionRow = await tx.quizQuestion.create({
+                data: {
+                  ...scope,
+                  ...questionData,
+                  type: question.type,
+                  prompt: TranslationUtils.buildTranslation(question.prompt),
+                },
+              });
+            }
+
+            if (question.options === undefined) continue;
 
             const existingOptions = await tx.quizQuestionOption.findMany({
               where: { questionId: questionRow.id, versionId, organizationId },

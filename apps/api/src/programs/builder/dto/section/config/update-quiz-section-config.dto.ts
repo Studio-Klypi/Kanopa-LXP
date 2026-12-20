@@ -11,7 +11,6 @@ import {
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsTranslation } from '../../../../../common/validators/is-translation.validator';
-import { MinLanguage } from '../../../../../common/validators/min-language.validator';
 import { TranslationDto } from '../../../../../common/dto/translation.dto';
 
 export class UpdateQuizQuestionOptionDto {
@@ -24,7 +23,6 @@ export class UpdateQuizQuestionOptionDto {
   lineageId?: string;
 
   @IsTranslation()
-  @MinLanguage()
   @ApiProperty({ type: TranslationDto })
   label: Translation;
 
@@ -48,7 +46,6 @@ export class UpdateQuizQuestionDto {
   type: QuizQuestionType;
 
   @IsTranslation()
-  @MinLanguage()
   @ApiProperty({ type: TranslationDto })
   prompt: Translation;
 
@@ -71,11 +68,16 @@ export class UpdateQuizQuestionDto {
   @ApiProperty({ type: TranslationDto, nullable: true, required: false })
   imageAlt?: Nullable<Translation>;
 
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => UpdateQuizQuestionOptionDto)
-  @ApiProperty({ type: UpdateQuizQuestionOptionDto, isArray: true })
-  options: UpdateQuizQuestionOptionDto[];
+  @ApiProperty({
+    type: UpdateQuizQuestionOptionDto,
+    isArray: true,
+    required: false,
+  })
+  options?: UpdateQuizQuestionOptionDto[];
 }
 
 export class UpdateSectionQuizConfigDto {
@@ -84,17 +86,20 @@ export class UpdateSectionQuizConfigDto {
   @ApiProperty({ type: TranslationDto, nullable: true, required: false })
   intro?: Nullable<Translation>;
 
+  @IsOptional()
   @IsBoolean()
-  @ApiProperty()
-  shuffleQuestions: boolean;
+  @ApiProperty({ type: Boolean, required: false })
+  shuffleQuestions?: boolean;
 
+  @IsOptional()
   @IsBoolean()
-  @ApiProperty()
-  shuffleOptions: boolean;
+  @ApiProperty({ type: Boolean, required: false })
+  shuffleOptions?: boolean;
 
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => UpdateQuizQuestionDto)
-  @ApiProperty({ type: UpdateQuizQuestionDto, isArray: true })
-  questions: UpdateQuizQuestionDto[];
+  @ApiProperty({ type: UpdateQuizQuestionDto, isArray: true, required: false })
+  questions?: UpdateQuizQuestionDto[];
 }

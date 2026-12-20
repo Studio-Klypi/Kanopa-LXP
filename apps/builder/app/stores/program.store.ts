@@ -28,6 +28,8 @@ import type { CarouselConfigExtPayload } from '~/types/forms/sections/extended-c
 import type { TimelineConfigExtPayload } from '~/types/forms/sections/extended-config/timeline-config.ext.form.ts';
 import type { LinkConfigExtPayload } from '~/types/forms/sections/extended-config/link-config.ext.form.ts';
 import type { TaskListConfigPayload } from '~/types/forms/sections/config/tasklist-config.form.ts';
+import type { QuizConfigPayload } from '~/types/forms/sections/config/quiz-config.form.ts';
+import type { QuizConfigExtPayload } from '~/types/forms/sections/extended-config/quiz-config.ext.form.ts';
 
 export const useProgram = defineStore('program', {
   state: (): ProgramState => ({ ...initialState }),
@@ -334,11 +336,13 @@ export const useProgram = defineStore('program', {
         | LinkConfigPayload
         | UploadConfigPayload
         | TaskListConfigPayload
+        | QuizConfigPayload
         // extended configs
         | LinkConfigExtPayload
         | TimelineConfigExtPayload
         | CarouselConfigExtPayload
-        | UploadConfigExtPayload,
+        | UploadConfigExtPayload
+        | QuizConfigExtPayload,
     ) {
       if (this.loading.save.section.includes(sectionId) || !this.program)
         return false;

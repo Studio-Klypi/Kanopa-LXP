@@ -8,6 +8,7 @@ import TimelineConfig from '~/components/program/sections/config/TimelineConfig.
 import LinkConfig from '~/components/program/sections/config/LinkConfig.vue';
 import UploadConfig from '~/components/program/sections/config/UploadConfig.vue';
 import TaskListConfig from '~/components/program/sections/config/TaskListConfig.vue';
+import QuizConfig from '~/components/program/sections/config/QuizConfig.vue';
 
 const props = defineProps<{
   open: boolean;
@@ -99,6 +100,13 @@ const item = computed(() =>
           />
           <TaskListConfig
             v-else-if="section.type === SectionType.TaskList"
+            :stage-id="stageId"
+            :content-id="contentId"
+            :section-id="section.id"
+            :config="section.config"
+          />
+          <QuizConfig
+            v-else-if="section.type === SectionType.Quiz"
             :stage-id="stageId"
             :content-id="contentId"
             :section-id="section.id"

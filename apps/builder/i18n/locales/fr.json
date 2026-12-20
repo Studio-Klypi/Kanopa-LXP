@@ -86,6 +86,13 @@
       "label": "Précision ({lang})",
       "title": "Titre ({lang})",
       "description": "Description ({lang})"
+    },
+    "quiz": {
+      "prompt": "Intitulé ({lang})",
+      "required": "Question obligatoire",
+      "option": "Option ({lang})",
+      "shuffle-questions": "Mélanger les questions",
+      "shuffle-options": "Mélanger les réponses"
     }
   },
 

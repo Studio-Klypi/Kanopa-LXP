@@ -15,6 +15,7 @@ import CarouselExtendedConfig from '~/components/program/sections/aside/Carousel
 import TimelineExtendedConfig from '~/components/program/sections/aside/TimelineExtendedConfig.vue';
 import LinkExtendedConfig from '~/components/program/sections/aside/LinkExtendedConfig.vue';
 import UploadExtendedConfig from '~/components/program/sections/aside/UploadExtendedConfig.vue';
+import QuizExtendedConfig from '~/components/program/sections/aside/QuizExtendedConfig.vue';
 
 const types = useFlattenSections();
 
@@ -142,6 +143,7 @@ useAutosave(
           SectionType.Timeline,
           SectionType.Link,
           SectionType.Upload,
+          SectionType.Quiz,
         ].includes(section.type)
       "
     />
@@ -151,6 +153,7 @@ useAutosave(
     <TimelineExtendedConfig v-else-if="section.type === SectionType.Timeline" />
     <LinkExtendedConfig v-else-if="section.type === SectionType.Link" />
     <UploadExtendedConfig v-else-if="section.type === SectionType.Upload" />
+    <QuizExtendedConfig v-else-if="section.type === SectionType.Quiz" />
 
     <footer
       class="pt-4 border-t flex flex-col gap-2 @xl/page:flex-row @xl/page:items-center mt-auto @xl/page:*:flex-1"

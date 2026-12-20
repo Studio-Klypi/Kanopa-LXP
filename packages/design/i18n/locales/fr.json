@@ -18,7 +18,9 @@
         "section": "Ajouter une section",
         "step": "Ajouter une étape",
         "slide": "Ajouter une diapositive",
-        "task": "Ajouter une tâche"
+        "task": "Ajouter une tâche",
+        "question": "Ajouter une question",
+        "option": "Ajouter une option"
       },
       "join": {
         "default": "Rejoindre",
@@ -79,6 +81,7 @@
     },
     "labels": {
       "or": "Ou",
+      "question": "Question | Question 1 | Question {index}",
       "optional": "Facultatif | Facultative",
       "required": "Obligatoire",
       "soon": "Bientôt",
@@ -213,6 +216,15 @@
       "archive": "Archive | Archives",
       "video": "Vidéo | Vidéos",
       "audio": "Audio | Audios"
+    },
+    "quiz-question-type": {
+      "singleChoice": "Choix unique",
+      "multipleChoice": "Choix multiple",
+      "trueFalse": "Vrai / Faux"
+    },
+    "quiz-option": {
+      "true": "Vrai",
+      "false": "Faux"
     }
   },
   "wip": {
