@@ -42,20 +42,34 @@ defineEmits<{
             {{ $t(`common.labels.${required ? "required" : "optional"}`) }}
           </UiBadge>
 
-          <UiButton
-            variant="outline"
-            size="icon-sm"
-            @click="() => $emit('validate')"
-          >
-            <Check />
-          </UiButton>
-          <UiButton
-            variant="softDestructive"
-            size="icon-sm"
-            @click="() => $emit('remove', index)"
-          >
-            <Trash />
-          </UiButton>
+          <UiTooltip>
+            <UiTooltipTrigger as-child>
+              <UiButton
+                variant="outline"
+                size="icon-sm"
+                @click="() => $emit('validate')"
+              >
+                <Check />
+              </UiButton>
+            </UiTooltipTrigger>
+            <UiTooltipContent>
+              <p>{{ $t("common.buttons.validate") }}</p>
+            </UiTooltipContent>
+          </UiTooltip>
+          <UiTooltip>
+            <UiTooltipTrigger as-child>
+              <UiButton
+                variant="softDestructive"
+                size="icon-sm"
+                @click="() => $emit('remove', index)"
+              >
+                <Trash />
+              </UiButton>
+            </UiTooltipTrigger>
+            <UiTooltipContent>
+              <p>{{ $t("common.buttons.delete.default") }}</p>
+            </UiTooltipContent>
+          </UiTooltip>
         </div>
       </div>
 
