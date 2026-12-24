@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import { Check, Trash } from '@lucide/vue';
-import type { Language } from '@kanopa/types';
+import type { Asset, Language, Nullable } from '@kanopa/types';
+import { AssetPurpose } from '@kanopa/types';
 import type { FormContext } from 'vee-validate';
 import type {
   QuizConfigPayload,
   QuizConfigValues,
 } from '~/types/forms/sections/config/quiz-config.form.ts';
 import QuizQuestionOptions from '~/components/program/sections/config/quiz/types/QuizQuestionOptions.vue';
+import AssetField from '@kanopa/design/app/components/storage/AssetField.vue';
 
 defineProps<{
   index: number;
   lang: Language;
   form: FormContext<QuizConfigValues, QuizConfigPayload>;
+  asset?: Nullable<Asset>;
 }>();
 defineEmits<{
   validate: [];
@@ -65,6 +68,34 @@ defineEmits<{
         </UiTooltipContent>
       </UiTooltip>
     </div>
+
+    <UiFormField
+      v-slot="{ value, handleChange }"
+      :name="`questions[${index}].assetId`"
+    >
+      <UiFormItem>
+        <UiFormControl>
+          <AssetField
+            :model-value="value ?? null"
+            :asset="asset"
+            :purpose="AssetPurpose.SectionImage"
+            @update:model-value="handleChange"
+          />
+        </UiFormControl>
+      </UiFormItem>
+    </UiFormField>
+
+    <UiFormField
+      v-slot="{ componentField }"
+      :name="`questions[${index}].imageAlt.${lang}`"
+    >
+      <UiFormItem>
+        <UiFormLabel>{{ $t('fields.image.alt', { lang }) }}</UiFormLabel>
+        <UiFormControl>
+          <UiInput v-bind="componentField" />
+        </UiFormControl>
+      </UiFormItem>
+    </UiFormField>
 
     <QuizQuestionOptions
       :index="index"

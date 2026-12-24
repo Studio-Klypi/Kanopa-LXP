@@ -13,14 +13,16 @@ export class SectionImageEntity {
   @ApiProperty() decorative: boolean;
   @ApiProperty() updatedAt: Date;
 
-  @ApiProperty({ type: AssetEntity }) asset: AssetEntity;
+  @ApiProperty({ type: AssetEntity, nullable: true }) asset: Nullable<AssetEntity>;
 
-  @Exclude() assetId: string;
-  @Exclude() relAsset: Prisma.AssetGetPayload<{
-    include: {
-      relUploader: true;
-    };
-  }>;
+  @Exclude() assetId: Nullable<string>;
+  @Exclude() relAsset: Nullable<
+    Prisma.AssetGetPayload<{
+      include: {
+        relUploader: true;
+      };
+    }>
+  >;
 
   constructor(
     partial: Prisma.SectionImageGetPayload<{
@@ -39,6 +41,6 @@ export class SectionImageEntity {
     this.caption = partial.caption
       ? new TranslationEntity(partial.caption)
       : null;
-    this.asset = new AssetEntity(this.relAsset);
+    this.asset = this.relAsset ? new AssetEntity(this.relAsset) : null;
   }
 }

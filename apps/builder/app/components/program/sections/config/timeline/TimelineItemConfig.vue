@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { Check, Trash } from '@lucide/vue';
-import type { Language } from '@kanopa/types';
+import type { Asset, Language, Nullable } from '@kanopa/types';
+import { AssetPurpose } from '@kanopa/types';
+import AssetField from '@kanopa/design/app/components/storage/AssetField.vue';
 
 defineProps<{
   index: number;
   lang: Language;
+  asset?: Nullable<Asset>;
 }>();
 
 defineEmits<{
@@ -89,6 +92,34 @@ defineEmits<{
               class="min-h-24 resize-none"
               :placeholder="$t('fields.timeline.description', { lang })"
             />
+          </UiFormControl>
+        </UiFormItem>
+      </UiFormField>
+
+      <UiFormField
+        v-slot="{ value, handleChange }"
+        :name="`items[${index}].assetId`"
+      >
+        <UiFormItem>
+          <UiFormControl>
+            <AssetField
+              :model-value="value"
+              :asset="asset"
+              :purpose="AssetPurpose.SectionImage"
+              @update:model-value="handleChange"
+            />
+          </UiFormControl>
+        </UiFormItem>
+      </UiFormField>
+
+      <UiFormField
+        v-slot="{ componentField }"
+        :name="`items[${index}].imageAlt.${lang}`"
+      >
+        <UiFormItem>
+          <UiFormLabel>{{ $t('fields.image.alt', { lang }) }}</UiFormLabel>
+          <UiFormControl>
+            <UiInput v-bind="componentField" />
           </UiFormControl>
         </UiFormItem>
       </UiFormField>

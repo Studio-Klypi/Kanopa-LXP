@@ -441,5 +441,31 @@ export const useProgram = defineStore('program', {
 
       return state;
     },
+
+    async updateCover(coverId: string | null) {
+      if (this.loading.save.cover || !this.program) return false;
+      this.loading.save.cover = true;
+      let state = true;
+
+      try {
+        const response = await $fetch<ApiResponse<Program>>(
+          `${this.apiUrl}/programs/builder/${this.program.id}/cover`,
+          {
+            method: 'PUT',
+            ...useApiOptions({ body: { coverId } }),
+          },
+        );
+
+        this.program.cover = response.data.cover;
+      }
+      catch {
+        state = false;
+      }
+      finally {
+        this.loading.save.cover = false;
+      }
+
+      return state;
+    },
   },
 });

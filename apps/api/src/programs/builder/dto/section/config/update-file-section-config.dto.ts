@@ -1,14 +1,14 @@
 import type { Nullable, Translation } from '@kanopa/types';
-import { IsBoolean, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsTranslation } from '../../../../../common/validators/is-translation.validator';
 import { TranslationDto } from '../../../../../common/dto/translation.dto';
 
 export class UpdateSectionFileConfigDto {
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  @ApiProperty()
-  assetId: string;
+  @ApiProperty({ type: String, nullable: true, required: false })
+  assetId?: Nullable<string>;
 
   @IsOptional()
   @IsTranslation()

@@ -26,6 +26,7 @@ import {
 } from '@nestjs/swagger';
 import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
 import { OrganizationEntity } from '../../common/entities/organization/organization.entity';
+import { UpdateProgramCoverDto } from './dto/program/update-cover.dto';
 import { CreateStageDto } from './dto/stage/create-stage.dto';
 import { ActiveUser } from '../../common/decorators/active-user.decorator';
 import { UserEntity } from '../../common/entities/auth/user.entity';
@@ -65,6 +66,18 @@ export class BuilderController {
     @Param('programId') id: string,
   ) {
     return this.builderService.get(organization.id, id);
+  }
+
+  @Put(':programId/cover')
+  @ApiOperation({ summary: 'Update program cover' })
+  @ApiBody({ type: UpdateProgramCoverDto })
+  @ApiNotFoundResponse({ description: 'Program not found.' })
+  async updateCover(
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Body() body: UpdateProgramCoverDto,
+  ) {
+    return this.builderService.updateCover(organization.id, programId, body);
   }
 
   // stages

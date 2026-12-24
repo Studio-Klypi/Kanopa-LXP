@@ -36,6 +36,8 @@ const form = useForm({
         label: i.label,
         title: i.title,
         body: i.body ?? null,
+        assetId: i.asset?.id ?? null,
+        imageAlt: i.imageAlt ?? null,
       })) ?? [],
   },
   keepValuesOnUnmount: true,
@@ -50,6 +52,8 @@ function addStep() {
       label: TranslationUtils.buildTranslation(),
       title: TranslationUtils.buildTranslation(),
       body: null,
+      assetId: null,
+      imageAlt: null,
     },
   ]);
 }
@@ -109,6 +113,7 @@ useAutosave(
             v-if="selectedItemIndex === index"
             :lang
             :index
+            :asset="config?.items[index]?.asset"
             @validate="() => (selectedItemIndex = -1)"
             @remove="removeStep"
           />

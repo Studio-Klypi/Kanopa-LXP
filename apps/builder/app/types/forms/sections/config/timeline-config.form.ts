@@ -10,6 +10,8 @@ export const timelineSchema = z.object({
       label: translatedField,
       title: translatedField,
       body: translatedField.nullable().optional(),
+      assetId: z.string().nullable(),
+      imageAlt: translatedField.nullable().optional(),
     }),
   ),
 });

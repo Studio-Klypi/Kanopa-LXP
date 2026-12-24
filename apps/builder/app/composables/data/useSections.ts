@@ -36,7 +36,6 @@ export function useSections(): List<SectionGroup> {
         {
           type: SectionType.Image,
           icon: Image,
-          disabled: true,
         },
         {
           type: SectionType.Video,
@@ -58,7 +57,6 @@ export function useSections(): List<SectionGroup> {
         {
           type: SectionType.File,
           icon: File,
-          disabled: true,
         },
         {
           type: SectionType.Link,

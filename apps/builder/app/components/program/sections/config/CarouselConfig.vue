@@ -28,6 +28,7 @@ const form = useForm({
     slides:
       props.config?.slides.map(s => ({
         lineageId: s.lineageId,
+        assetId: s.asset?.id ?? null,
         alt: s.alt,
         decorative: s.decorative,
         title: s.title,
@@ -42,6 +43,7 @@ function addSlide() {
     ...(form.values.slides ?? []),
     {
       lineageId: null,
+      assetId: null,
       alt: null,
       decorative: false,
       title: null,
@@ -80,8 +82,13 @@ useAutosave(
   <div class="flex flex-col gap-4">
     <template v-if="selectedSlideIndex !== -1">
       <CarouselSlideConfig
+        :key="
+          form.values.slides?.[selectedSlideIndex]?.lineageId
+            ?? `tmp_slide_${selectedSlideIndex}`
+        "
         :lang
         :index="selectedSlideIndex"
+        :asset="config?.slides[selectedSlideIndex]?.asset"
         @validate="() => (selectedSlideIndex = -1)"
         @remove="removeSlide"
       />
@@ -105,7 +112,13 @@ useAutosave(
           <div
             class="aspect-video w-full bg-muted grid place-items-center [&>svg]:size-4 [&>svg]:text-muted-foreground"
           >
-            <Type />
+            <img
+              v-if="config?.slides[index]?.asset?.url"
+              :src="config?.slides[index]?.asset?.url"
+              :alt="slide.alt?.[lang] ?? ''"
+              class="size-full object-cover"
+            >
+            <Type v-else />
           </div>
         </div>
         <p class="text-xs text-muted-foreground">

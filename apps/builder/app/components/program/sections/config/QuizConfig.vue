@@ -61,6 +61,8 @@ const form = useForm({
         type: q.type,
         prompt: q.prompt,
         required: q.required,
+        assetId: q.asset?.id ?? null,
+        imageAlt: q.imageAlt ?? null,
         options: q.options.map(o => ({
           lineageId: o.lineageId,
           label: o.label,
@@ -76,6 +78,8 @@ function addQuestion(type: QuizQuestionType) {
     type,
     prompt: TranslationUtils.buildTranslation(),
     required: true,
+    assetId: null,
+    imageAlt: null,
     options: defaultOptions(type),
   };
 
@@ -186,6 +190,7 @@ useAutosave(
           :index="selectedQuestionIndex"
           :lang
           :form
+          :asset="config?.questions[selectedQuestionIndex]?.asset"
           @validate="() => (selectedQuestionIndex = -1)"
           @remove="removeQuestion"
         />

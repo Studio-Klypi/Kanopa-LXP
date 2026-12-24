@@ -2,6 +2,8 @@
 import { GripVertical } from '@lucide/vue';
 import { type Section, SectionType } from '@kanopa/types';
 import TextConfig from '~/components/program/sections/config/TextConfig.vue';
+import ImageConfig from '~/components/program/sections/config/ImageConfig.vue';
+import FileConfig from '~/components/program/sections/config/FileConfig.vue';
 import VideoConfig from '~/components/program/sections/config/VideoConfig.vue';
 import CarouselConfig from '~/components/program/sections/config/CarouselConfig.vue';
 import TimelineConfig from '~/components/program/sections/config/TimelineConfig.vue';
@@ -59,6 +61,20 @@ const item = computed(() =>
         >
           <TextConfig
             v-if="section.type === SectionType.Text"
+            :stage-id="stageId"
+            :content-id="contentId"
+            :section-id="section.id"
+            :config="section.config"
+          />
+          <ImageConfig
+            v-else-if="section.type === SectionType.Image"
+            :stage-id="stageId"
+            :content-id="contentId"
+            :section-id="section.id"
+            :config="section.config"
+          />
+          <FileConfig
+            v-else-if="section.type === SectionType.File"
             :stage-id="stageId"
             :content-id="contentId"
             :section-id="section.id"

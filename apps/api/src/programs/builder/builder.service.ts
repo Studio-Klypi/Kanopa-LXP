@@ -29,6 +29,7 @@ import {
   SectionType,
   Stage,
 } from '@prisma/client';
+import { UpdateProgramCoverDto } from './dto/program/update-cover.dto';
 import { CreateStageDto } from './dto/stage/create-stage.dto';
 import { UpdateStageDto } from './dto/stage/update-stage.dto';
 import { CreateContentDto } from './dto/content/create-content.dto';
@@ -155,6 +156,36 @@ export class BuilderService {
       this.logger.error(e);
       throw new InternalServerErrorException(
         'Unable to recover program. (internal error)',
+      );
+    }
+  }
+
+  async updateCover(
+    organizationId: string,
+    programId: string,
+    dto: UpdateProgramCoverDto,
+  ) {
+    await this.exists(organizationId, programId);
+
+    try {
+      const program = await this.db.program.update({
+        where: { id_organizationId: { id: programId, organizationId } },
+        data: { coverId: dto.coverId ?? null },
+        include: { ...PROGRAM_DETAILS_INCLUDES },
+      });
+
+      return new ApiResponse(new ProgramEntity(program));
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if (e.code === 'P2025')
+          throw new NotFoundException('Program not found.');
+        if (e.code === 'P2003')
+          throw new UnprocessableEntityException('Invalid cover asset.');
+      }
+
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to update program cover. (internal error)',
       );
     }
   }

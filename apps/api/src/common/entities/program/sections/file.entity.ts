@@ -13,15 +13,17 @@ export class SectionFileEntity {
   @ApiProperty() allowDownload: boolean;
   @ApiProperty() updatedAt: Date;
 
-  @ApiProperty({ type: AssetEntity }) asset: AssetEntity;
+  @ApiProperty({ type: AssetEntity, nullable: true }) asset: Nullable<AssetEntity>;
 
-  @Exclude() assetId: string;
+  @Exclude() assetId: Nullable<string>;
   @Exclude() assetIdByLang: Nullable<Prisma.JsonValue>;
-  @Exclude() relAsset: Prisma.AssetGetPayload<{
-    include: {
-      relUploader: true;
-    };
-  }>;
+  @Exclude() relAsset: Nullable<
+    Prisma.AssetGetPayload<{
+      include: {
+        relUploader: true;
+      };
+    }>
+  >;
 
   constructor(
     partial: Prisma.SectionFileGetPayload<{
@@ -40,6 +42,6 @@ export class SectionFileEntity {
     this.description = partial.description
       ? new TranslationEntity(partial.description)
       : null;
-    this.asset = new AssetEntity(this.relAsset);
+    this.asset = this.relAsset ? new AssetEntity(this.relAsset) : null;
   }
 }

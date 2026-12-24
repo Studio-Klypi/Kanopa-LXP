@@ -17,6 +17,8 @@ export const quizConfigForm = z.object({
       type: z.enum(QuizQuestionType),
       prompt: translatedField,
       required: z.boolean(),
+      assetId: z.string().nullable().optional(),
+      imageAlt: translatedField.nullable().optional(),
       options: z.array(quizOptionForm),
     }),
   ),

@@ -2,7 +2,7 @@ model SectionFile {
   sectionId      String
   versionId      String
   organizationId String
-  assetId        String
+  assetId        String?
   assetIdByLang  Json?
   label          Json?
   description    Json?
@@ -10,7 +10,7 @@ model SectionFile {
   updatedAt      DateTime @updatedAt @db.Timestamptz(3)
 
   relSection Section @relation(fields: [sectionId, versionId, organizationId], references: [id, versionId, organizationId], onDelete: Cascade)
-  relAsset   Asset   @relation(fields: [assetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  relAsset   Asset?  @relation(fields: [assetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
 
   @@id([sectionId, versionId, organizationId])
   @@index([assetId])
