@@ -32,6 +32,7 @@ import type { QuizConfigPayload } from '~/types/forms/sections/config/quiz-confi
 import type { QuizConfigExtPayload } from '~/types/forms/sections/extended-config/quiz-config.ext.form.ts';
 import type { FormConfigPayload } from '~/types/forms/sections/config/form-config.form.ts';
 import type { FormConfigExtPayload } from '~/types/forms/sections/extended-config/form-config.ext.form.ts';
+import type { MissingTranslationNode } from '~/utils/translations.ts';
 
 export const useProgram = defineStore('program', {
   state: (): ProgramState => ({ ...initialState }),
@@ -56,6 +57,12 @@ export const useProgram = defineStore('program', {
         ).length;
         return filled > 0 && filled < translations.length;
       });
+    },
+    missingTranslations: (state) => {
+      return (lang: Language): MissingTranslationNode[] => {
+        if (!state.program) return [];
+        return collectMissingTranslations(state.program, lang);
+      };
     },
   },
   actions: {

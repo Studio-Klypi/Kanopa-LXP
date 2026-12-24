@@ -8,12 +8,13 @@ import {
   GitCompare,
   Undo2,
 } from '@lucide/vue';
+import MissingTranslationsPopover from '~/components/program/MissingTranslationsPopover.vue';
 
 const languages = Object.values(Language);
 const program = useActiveProgram();
 const organization = useActiveOrganization();
 
-const { lang, completeLanguages, partialLanguages } = storeToRefs(useProgram());
+const { lang } = storeToRefs(useProgram());
 
 function computeLink(path: string): string {
   return `/${program.value.id}/${path.startsWith('/') ? path.substring(1) : path}`;
@@ -142,28 +143,24 @@ function computeLink(path: string): string {
     <div class="flex items-center gap-2">
       <UiTabs v-model="lang">
         <UiTabsList>
-          <UiTabsTrigger
+          <div
             v-for="language in languages"
             :key="language"
-            :value="language"
+            class="relative flex items-center"
           >
-            <span class="uppercase">
-              {{ language }}
-            </span>
+            <UiTabsTrigger
+              :value="language"
+              class="pr-5"
+            >
+              <span class="uppercase">
+                {{ language }}
+              </span>
+            </UiTabsTrigger>
 
-            <span
-              v-if="completeLanguages.includes(language)"
-              class="ml-1 block size-1.25 rounded-full bg-emerald-600 dark:bg-emerald-500"
-            />
-            <span
-              v-else-if="partialLanguages.includes(language)"
-              class="ml-1 block size-1.25 rounded-full bg-amber-600 dark:bg-amber-500"
-            />
-            <span
-              v-else
-              class="ml-1 block size-1.25 rounded-full bg-current/75"
-            />
-          </UiTabsTrigger>
+            <span class="absolute right-1.5 top-1/2 -translate-y-1/2">
+              <MissingTranslationsPopover :language="language" />
+            </span>
+          </div>
         </UiTabsList>
       </UiTabs>
 

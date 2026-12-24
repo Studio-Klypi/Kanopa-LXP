@@ -14,6 +14,15 @@ export function isFilled(value?: string | null): boolean {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+// an optional Translation field is never persisted as a literal `null` — the API always
+// initializes it via TranslationUtils.buildTranslation() (`{fr: null, en: null, ...}`), so a
+// plain truthy check can't tell "untouched placeholder" from "actually started" apart
+function hasContent(
+  translation: Translation | null | undefined,
+): translation is Translation {
+  return !!translation && Object.values(translation).some(isFilled);
+}
+
 // keeps the API payload consistent with the completeness check: an empty string is a missing translation
 export function normalizeTranslation(translation: Translation): Translation {
   return Object.fromEntries(
@@ -57,110 +66,234 @@ export function normalizeTranslations<T>(value: T): T {
   return value;
 }
 
+// one place within a section's config a translation lives at — `path` is empty for a
+// section-wide field, or carries the (possibly nested) repeatable item it belongs to
+// (a carousel slide, a quiz question's option, ...) so the UI can both label and group it
+export interface SectionTranslationPathStep {
+  kind: string;
+  index: number;
+}
+export interface SectionTranslationField {
+  path: SectionTranslationPathStep[];
+  fieldKey: string;
+  translation: Translation;
+}
+
 // og* fields on SectionLink are fetched server-side from the target URL, not authored content
-export function collectSectionTranslations(section: Section): Translation[] {
-  const translations: Translation[] = [];
-  if (section.title) translations.push(section.title);
+export function collectSectionTranslationFields(
+  section: Section,
+): SectionTranslationField[] {
+  const fields: SectionTranslationField[] = [];
+  if (hasContent(section.title)) {
+    fields.push({ path: [], fieldKey: 'fields.section-title.label', translation: section.title });
+  }
 
   // the type claims `config` always matches the section's type, but a freshly created
   // section can reach us before its config exists — treat it as untranslated, not a crash
   if (!section.config) {
-    translations.push(TranslationUtils.buildTranslation());
-    return translations;
+    fields.push({
+      path: [],
+      fieldKey: 'fields.section-title.label',
+      translation: TranslationUtils.buildTranslation(),
+    });
+    return fields;
   }
 
   switch (section.type) {
     case SectionType.Text:
-      translations.push(section.config.body);
+      fields.push({ path: [], fieldKey: 'fields.description', translation: section.config.body });
       break;
 
     case SectionType.Carousel:
-      for (const slide of section.config.slides) {
-        if (slide.alt) translations.push(slide.alt);
-        if (slide.title) translations.push(slide.title);
-        if (slide.body) translations.push(slide.body);
-      }
+      section.config.slides.forEach((slide, i) => {
+        const path = [{ kind: 'slide', index: i + 1 }];
+        // unlike the Image section, a carousel slide's alt is only mandatory once it
+        // *also* has a file — an untouched (null) alt must still count as missing then
+        if (hasContent(slide.alt) || (!!slide.asset && !slide.decorative)) {
+          fields.push({
+            path,
+            fieldKey: 'fields.image.alt',
+            translation: slide.alt ?? TranslationUtils.buildTranslation(),
+          });
+        }
+        if (hasContent(slide.title)) fields.push({ path, fieldKey: 'fields.title', translation: slide.title });
+        if (hasContent(slide.body)) fields.push({ path, fieldKey: 'fields.description', translation: slide.body });
+      });
       break;
 
     case SectionType.File:
-      if (section.config.label) translations.push(section.config.label);
-      if (section.config.description)
-        translations.push(section.config.description);
+      if (hasContent(section.config.label))
+        fields.push({ path: [], fieldKey: 'fields.file.label', translation: section.config.label });
+      if (hasContent(section.config.description)) {
+        fields.push({
+          path: [],
+          fieldKey: 'fields.file.description',
+          translation: section.config.description,
+        });
+      }
       break;
 
     case SectionType.Form:
-      if (section.config.intro) translations.push(section.config.intro);
-      for (const page of section.config.pages) {
-        if (page.title) translations.push(page.title);
-        if (page.description) translations.push(page.description);
+      if (hasContent(section.config.intro))
+        fields.push({ path: [], fieldKey: 'fields.form.intro', translation: section.config.intro });
 
-        for (const field of page.fields) {
-          translations.push(field.label);
-          if (field.help) translations.push(field.help);
-          if (field.scaleMinLabel) translations.push(field.scaleMinLabel);
-          if (field.scaleMaxLabel) translations.push(field.scaleMaxLabel);
-
-          for (const option of field.options) {
-            translations.push(option.label);
-          }
+      section.config.pages.forEach((page, pageIndex) => {
+        const pagePath = [{ kind: 'page', index: pageIndex + 1 }];
+        if (hasContent(page.title)) {
+          fields.push({ path: pagePath, fieldKey: 'fields.form.page-title', translation: page.title });
         }
-      }
+        if (hasContent(page.description)) {
+          fields.push({
+            path: pagePath,
+            fieldKey: 'fields.form.page-description',
+            translation: page.description,
+          });
+        }
+
+        page.fields.forEach((pageField, fieldIndex) => {
+          const fieldPath = [...pagePath, { kind: 'field', index: fieldIndex + 1 }];
+          fields.push({ path: fieldPath, fieldKey: 'fields.form.label', translation: pageField.label });
+          if (hasContent(pageField.help)) {
+            fields.push({ path: fieldPath, fieldKey: 'fields.form.help', translation: pageField.help });
+          }
+          if (hasContent(pageField.scaleMinLabel)) {
+            fields.push({
+              path: fieldPath,
+              fieldKey: 'fields.form.scale-min-label',
+              translation: pageField.scaleMinLabel,
+            });
+          }
+          if (hasContent(pageField.scaleMaxLabel)) {
+            fields.push({
+              path: fieldPath,
+              fieldKey: 'fields.form.scale-max-label',
+              translation: pageField.scaleMaxLabel,
+            });
+          }
+
+          pageField.options.forEach((option, optionIndex) => {
+            fields.push({
+              path: [...fieldPath, { kind: 'option', index: optionIndex + 1 }],
+              fieldKey: 'fields.form.option',
+              translation: option.label,
+            });
+          });
+        });
+      });
       break;
 
     case SectionType.Image:
-      if (section.config.alt) translations.push(section.config.alt);
-      if (section.config.caption) translations.push(section.config.caption);
+      // for an Image section, alt is mandatory as soon as it isn't decorative,
+      // whether or not a file has been uploaded yet — so an untouched (null)
+      // alt must still count as missing
+      if (hasContent(section.config.alt) || !section.config.decorative) {
+        fields.push({
+          path: [],
+          fieldKey: 'fields.image.alt',
+          translation: section.config.alt ?? TranslationUtils.buildTranslation(),
+        });
+      }
+      if (hasContent(section.config.caption)) {
+        fields.push({ path: [], fieldKey: 'fields.image.caption', translation: section.config.caption });
+      }
       break;
 
     case SectionType.Link:
-      if (section.config.label) translations.push(section.config.label);
-      if (section.config.description)
-        translations.push(section.config.description);
-      if (section.config.urlByLang) translations.push(section.config.urlByLang);
+      if (hasContent(section.config.label))
+        fields.push({ path: [], fieldKey: 'fields.link.label', translation: section.config.label });
+      if (hasContent(section.config.description)) {
+        fields.push({
+          path: [],
+          fieldKey: 'fields.link.description',
+          translation: section.config.description,
+        });
+      }
+      if (hasContent(section.config.urlByLang)) {
+        fields.push({
+          path: [],
+          fieldKey: 'fields.link.url-by-lang',
+          translation: section.config.urlByLang,
+        });
+      }
       break;
 
     case SectionType.Quiz:
-      if (section.config.intro) translations.push(section.config.intro);
-      for (const question of section.config.questions) {
-        translations.push(question.prompt);
-        if (question.explanation) translations.push(question.explanation);
-        if (question.imageAlt) translations.push(question.imageAlt);
+      if (hasContent(section.config.intro))
+        fields.push({ path: [], fieldKey: 'fields.quiz.intro', translation: section.config.intro });
 
-        for (const option of question.options) {
-          translations.push(option.label);
+      section.config.questions.forEach((question, questionIndex) => {
+        const path = [{ kind: 'question', index: questionIndex + 1 }];
+        fields.push({ path, fieldKey: 'fields.quiz.prompt', translation: question.prompt });
+        if (hasContent(question.explanation)) {
+          fields.push({ path, fieldKey: 'fields.quiz.explanation', translation: question.explanation });
         }
-      }
+        if (hasContent(question.imageAlt)) {
+          fields.push({ path, fieldKey: 'fields.image.alt', translation: question.imageAlt });
+        }
+
+        question.options.forEach((option, optionIndex) => {
+          fields.push({
+            path: [...path, { kind: 'option', index: optionIndex + 1 }],
+            fieldKey: 'fields.quiz.option',
+            translation: option.label,
+          });
+        });
+      });
       break;
 
     case SectionType.TaskList:
-      for (const task of section.config.tasks) {
-        translations.push(task.label);
-        if (task.description) translations.push(task.description);
-      }
+      section.config.tasks.forEach((task, taskIndex) => {
+        const path = [{ kind: 'task', index: taskIndex + 1 }];
+        fields.push({ path, fieldKey: 'fields.task.label', translation: task.label });
+        if (hasContent(task.description)) {
+          fields.push({ path, fieldKey: 'fields.task.description', translation: task.description });
+        }
+      });
       break;
 
     case SectionType.Timeline:
-      for (const item of section.config.items) {
-        translations.push(item.label);
-        translations.push(item.title);
-        if (item.body) translations.push(item.body);
-        if (item.imageAlt) translations.push(item.imageAlt);
-      }
+      section.config.items.forEach((item, itemIndex) => {
+        const path = [{ kind: 'item', index: itemIndex + 1 }];
+        fields.push({ path, fieldKey: 'fields.timeline.label', translation: item.label });
+        fields.push({ path, fieldKey: 'fields.timeline.title', translation: item.title });
+        if (hasContent(item.body)) {
+          fields.push({ path, fieldKey: 'fields.timeline.description', translation: item.body });
+        }
+        if (hasContent(item.imageAlt)) {
+          fields.push({ path, fieldKey: 'fields.image.alt', translation: item.imageAlt });
+        }
+      });
       break;
 
     case SectionType.Upload:
-      if (section.config.instructions)
-        translations.push(section.config.instructions);
+      if (hasContent(section.config.instructions)) {
+        fields.push({
+          path: [],
+          fieldKey: 'fields.instructions',
+          translation: section.config.instructions,
+        });
+      }
       break;
 
     case SectionType.Video:
-      if (section.config.transcript)
-        translations.push(section.config.transcript);
-      if (section.config.title) translations.push(section.config.title);
+      if (hasContent(section.config.transcript)) {
+        fields.push({
+          path: [],
+          fieldKey: 'fields.video.transcript',
+          translation: section.config.transcript,
+        });
+      }
+      if (hasContent(section.config.title)) {
+        fields.push({ path: [], fieldKey: 'fields.video.title', translation: section.config.title });
+      }
       break;
   }
 
-  return translations;
+  return fields;
+}
+
+export function collectSectionTranslations(section: Section): Translation[] {
+  return collectSectionTranslationFields(section).map(field => field.translation);
 }
 
 export function collectTranslations(
@@ -181,4 +314,101 @@ export function collectTranslations(
   }
 
   return translations;
+}
+
+// a single missing translation within a node — `path` locates it inside a repeatable
+// item (a slide, a quiz question's option, ...) the same way SectionTranslationField does
+export interface MissingField {
+  path: SectionTranslationPathStep[];
+  fieldKey: string;
+}
+
+export type MissingTranslationNode
+  = | { scope: 'program'; fields: MissingField[] }
+    | { scope: 'stage'; stageId: string; title: Translation; fields: MissingField[] }
+    | {
+      scope: 'content';
+      stageId: string;
+      contentId: string;
+      title: Translation;
+      fields: MissingField[];
+    }
+    | {
+      scope: 'section';
+      stageId: string;
+      contentId: string;
+      sectionId: string;
+      sectionType: SectionType;
+      title: Translation | null;
+      fields: MissingField[];
+    };
+
+// mirrors collectTranslations' traversal, but keeps enough of the program tree around each
+// missing field to point back at it (stage/content/section ids) instead of just a boolean
+export function collectMissingTranslations(
+  program: Program & { draftVersion: ProgramVersion },
+  lang: Language,
+): MissingTranslationNode[] {
+  const nodes: MissingTranslationNode[] = [];
+
+  const programFields: MissingField[] = [];
+  if (!isFilled(program.title[lang])) {
+    programFields.push({ path: [], fieldKey: 'fields.title' });
+  }
+  if (!isFilled(program.description[lang])) {
+    programFields.push({ path: [], fieldKey: 'fields.description' });
+  }
+  if (programFields.length > 0) {
+    nodes.push({ scope: 'program', fields: programFields });
+  }
+
+  for (const stage of program.draftVersion.stages) {
+    if (!isFilled(stage.title[lang])) {
+      nodes.push({
+        scope: 'stage',
+        stageId: stage.id,
+        title: stage.title,
+        fields: [{ path: [], fieldKey: 'fields.title' }],
+      });
+    }
+
+    for (const content of stage.contents) {
+      if (!isFilled(content.title[lang])) {
+        nodes.push({
+          scope: 'content',
+          stageId: stage.id,
+          contentId: content.id,
+          title: content.title,
+          fields: [{ path: [], fieldKey: 'fields.title' }],
+        });
+      }
+
+      for (const section of content.sections) {
+        const missingFields = collectSectionTranslationFields(section)
+          .filter(field => !isFilled(field.translation[lang]))
+          .map(({ path, fieldKey }) => ({ path, fieldKey }));
+
+        if (missingFields.length > 0) {
+          nodes.push({
+            scope: 'section',
+            stageId: stage.id,
+            contentId: content.id,
+            sectionId: section.id,
+            sectionType: section.type,
+            title: section.title,
+            fields: missingFields,
+          });
+        }
+      }
+    }
+  }
+
+  return nodes;
+}
+
+export function fallbackTranslation(
+  translation: Translation | null | undefined,
+): string | null {
+  if (!translation) return null;
+  return Object.values(translation).find(isFilled) ?? null;
 }
