@@ -1,0 +1,24 @@
+name = "kanopa-cdn"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# Secret SIGNING_KEY must be set per-environment with:
+#   wrangler secret put SIGNING_KEY [--env staging|production]
+# and must match the API's FILES_SIGNING_KEY exactly.
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "kanopa-private-staging"
+
+[env.staging]
+# No `routes`: kanopa.app stays on OVH DNS, so the Worker is exposed on its
+# free workers.dev subdomain instead (wrangler defaults workers_dev = true
+# when no route is set). FILES_BASE_URL = that workers.dev URL.
+[[env.staging.r2_buckets]]
+binding = "BUCKET"
+bucket_name = "kanopa-private-staging"
+
+[env.production]
+[[env.production.r2_buckets]]
+binding = "BUCKET"
+bucket_name = "kanopa-private"

@@ -1,6 +1,7 @@
 export * from './constants/regex.js';
 export * from './constants/time.js';
 export * from './constants/alias.js';
+export * from './constants/storage.js';
 
 export * from './objects/api.js';
 export * from './objects/object.js';
@@ -23,4 +24,5 @@ export * from './entities/system/log.js';
 export * from './entities/organization/billing.js';
 export * from './entities/organization/organization.js';
 export * from './entities/system/asset.js';
+export * from './entities/system/storage.js';
 export * from './entities/program/program.js';

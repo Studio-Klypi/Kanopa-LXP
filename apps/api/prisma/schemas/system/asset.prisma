@@ -1,35 +1,71 @@
 enum AssetStatus {
   pending
   ready
+  failed
+}
+
+enum AssetPurpose {
+  programCover
+  orgBranding
+  sectionImage
+  sectionFile
+  linkPreview
+  submission
+  packageSource
+  userAvatar
+}
+
+enum AssetVisibility {
+  public
+  private
 }
 
 model Asset {
-  id              String      @id @default(cuid())
+  id              String          @id @default(cuid())
   organizationId  String
+  purpose         AssetPurpose
+  visibility      AssetVisibility
   originalName    String
   key             String
   mimeType        String
-  status          AssetStatus @default(pending)
+  status          AssetStatus     @default(pending)
   width           Int?
   height          Int?
   size            BigInt
   durationSeconds Int?
   uploadedById    String?
-  createdAt       DateTime    @default(now()) @db.Timestamptz(3)
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+  readyAt         DateTime?       @db.Timestamptz(3)
+  deletedAt       DateTime?       @db.Timestamptz(3)
 
-  relOrganization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  relUploader     User?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  relOrganization Organization @relation(name: "ownership", fields: [organizationId], references: [id], onDelete: Restrict)
+  relUploader     User?        @relation(name: "uploader", fields: [uploadedById], references: [id], onDelete: SetNull)
 
-  linkedProgramCovers  Program[]
-  linkedImageSections  SectionImage[]
-  linkedFileSections   SectionFile[]
-  linkedCarouselSlides CarouselSlide[]
-  linkedQuizQuestions  QuizQuestion[]
-  linkedTimelineItems  TimelineItem[]
-  linkedLinkSections   SectionLink[]
+  linkedProgramCovers     Program[]
+  linkedImageSections     SectionImage[]
+  linkedFileSections      SectionFile[]
+  linkedCarouselSlides    CarouselSlide[]
+  linkedQuizQuestions     QuizQuestion[]
+  linkedTimelineItems     TimelineItem[]
+  linkedLinkSections      SectionLink[]
+  linkedUserAvatars       User[]          @relation("avatar")
+  linkedOrganizationLogos Organization[]  @relation("logo")
 
   @@unique([id, organizationId])
   @@unique([organizationId, key])
   @@index([uploadedById])
+  @@index([organizationId, status])
+  @@index([status, createdAt])
   @@map("assets")
+}
+
+model OrganizationStorage {
+  organizationId String   @id
+  usedBytes      BigInt   @default(0)
+  reservedBytes  BigInt   @default(0)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+
+  relOrganization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@map("organization_storages")
 }

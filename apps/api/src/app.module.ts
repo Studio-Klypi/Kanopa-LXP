@@ -13,6 +13,7 @@ import { BillingModule } from './billing/billing.module';
 import { OrganizationsModule } from './organizations/organizations.module';
 import { InjectOrganizationMiddleware } from './common/middleware/inject-organization.middleware';
 import { ProgramsModule } from './programs/programs.module';
+import { StorageModule } from './storage/storage.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { ProgramsModule } from './programs/programs.module';
     BillingModule,
     OrganizationsModule,
     ProgramsModule,
+    StorageModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

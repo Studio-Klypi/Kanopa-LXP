@@ -136,6 +136,27 @@
           }
         }
       }
+    },
+
+    "storage": {
+      "title": "Espace de stockage",
+      "used": "{used} sur {limit} utilisés",
+      "warning": "L'espace de stockage approche de sa limite.",
+      "max-file": "Taille maximale par fichier : {size}",
+      "breakdown": {
+        "title": "Répartition par usage",
+        "count": "0 fichier | 1 fichier | {count} fichiers"
+      },
+      "purpose": {
+        "programCover": "Couvertures de programme",
+        "orgBranding": "Image de marque",
+        "sectionImage": "Images de section",
+        "sectionFile": "Fichiers de section",
+        "linkPreview": "Aperçus de lien",
+        "submission": "Dépôts d'apprenants",
+        "packageSource": "Paquets importés",
+        "userAvatar": "Avatars utilisateurs"
+      }
     }
   }
 }

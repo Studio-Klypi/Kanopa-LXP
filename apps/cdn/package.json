@@ -1,0 +1,19 @@
+{
+  "name": "@kanopa-apps/cdn",
+  "version": "0.0.1",
+  "description": "Signed delivery worker for Kanopa's private R2 bucket",
+  "author": "Loic Maes",
+  "license": "CC-BY-NC-ND-4.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start:dev": "wrangler dev --remote",
+    "deploy": "wrangler deploy",
+    "check-types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "typescript": "^5.7.3",
+    "wrangler": "^4.42.3"
+  }
+}

@@ -1,11 +1,14 @@
-import { AssetStatus, Prisma, User } from '@prisma/client';
+import { AssetPurpose, AssetStatus, AssetVisibility, Prisma } from '@prisma/client';
 import type { Nullable } from '@kanopa/types';
 import { ApiProperty } from '@nestjs/swagger';
 import { Exclude } from 'class-transformer';
 import { UserEntity } from '../auth/user.entity';
+import { SignedUrlUtils } from '../../utils/signed-url.utils';
 
 export class AssetEntity {
   @ApiProperty() id: string;
+  @ApiProperty({ enum: AssetPurpose }) purpose: AssetPurpose;
+  @ApiProperty({ enum: AssetVisibility }) visibility: AssetVisibility;
   @ApiProperty() originalName: string;
   @ApiProperty() mimeType: string;
   @ApiProperty({ enum: AssetStatus }) status: AssetStatus;
@@ -14,15 +17,19 @@ export class AssetEntity {
   @ApiProperty() size: number;
   @ApiProperty({ type: Number, nullable: true })
   durationSeconds: Nullable<number>;
+  @ApiProperty({ type: String, nullable: true }) url: Nullable<string>;
   @ApiProperty() createdAt: Date;
+  @ApiProperty({ type: Date, nullable: true }) readyAt: Nullable<Date>;
 
-  @ApiProperty({ type: UserEntity, nullable: true })
+  @ApiProperty({ type: () => UserEntity, nullable: true })
   uploader: Nullable<UserEntity>;
 
   @Exclude() organizationId: string;
   @Exclude() key: string;
   @Exclude() uploadedById: Nullable<string>;
-  @Exclude() relUser: Nullable<User>;
+  @Exclude() relUploader: Nullable<
+    Prisma.UserGetPayload<{ include: { linkedPreferences: true } }>
+  >;
 
   constructor(
     partial: Partial<
@@ -35,8 +42,18 @@ export class AssetEntity {
   ) {
     Object.assign(this, {
       ...partial,
-      ...(partial.size && { size: Number(partial.size) }),
+      ...(partial.size !== undefined && { size: Number(partial.size) }),
     });
-    this.uploader = this.relUser ? new UserEntity(this.relUser) : null;
+    this.uploader = this.relUploader ? new UserEntity(this.relUploader) : null;
+    this.url = this.computeUrl();
+  }
+
+  private computeUrl(): Nullable<string> {
+    if (this.status !== AssetStatus.ready) return null;
+
+    if (this.visibility === AssetVisibility.public)
+      return `${process.env.PUBLIC_FILES_BASE_URL}/${this.key}`;
+
+    return SignedUrlUtils.buildPrivateUrl(this.key);
   }
 }
