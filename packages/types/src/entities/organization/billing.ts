@@ -10,6 +10,8 @@ export enum EntitlementKey {
 
   MaxActiveLearners = "limit_maxActiveLearners",
   MaxPowerUsers = "limit_maxPowerUsers",
+  StorageQuotaMb = "limit_storageQuotaMb",
+  StorageMaxFileMb = "limit_storageMaxFileMb",
 
   StoreCommissionRate = "value_storeCommissionRate",
 }

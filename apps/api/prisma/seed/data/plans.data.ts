@@ -30,6 +30,14 @@ export default [
         key: EntitlementKey.value_storeCommissionRate,
         value: 10,
       },
+      {
+        key: EntitlementKey.limit_storageQuotaMb,
+        value: 20480,
+      },
+      {
+        key: EntitlementKey.limit_storageMaxFileMb,
+        value: 100,
+      },
     ],
   },
   {
@@ -68,6 +76,14 @@ export default [
       {
         key: EntitlementKey.value_storeCommissionRate,
         value: 5,
+      },
+      {
+        key: EntitlementKey.limit_storageQuotaMb,
+        value: 102400,
+      },
+      {
+        key: EntitlementKey.limit_storageMaxFileMb,
+        value: 500,
       },
     ],
   },
@@ -115,6 +131,14 @@ export default [
       {
         key: EntitlementKey.value_storeCommissionRate,
         value: 3,
+      },
+      {
+        key: EntitlementKey.limit_storageQuotaMb,
+        value: 512000,
+      },
+      {
+        key: EntitlementKey.limit_storageMaxFileMb,
+        value: 2048,
       },
     ],
   },

@@ -6,7 +6,7 @@ export class PlanSeeder extends Seeder {
     for (const plan of data) {
       const { entitlements, ...data } = plan;
 
-      await this.db.plan.upsert({
+      const { id: planId } = await this.db.plan.upsert({
         where: {
           key: plan.key,
         },
@@ -20,6 +20,16 @@ export class PlanSeeder extends Seeder {
         },
         update: {},
       });
+
+      for (const entitlement of entitlements) {
+        await this.db.planEntitlement.upsert({
+          where: {
+            id: { planId, key: entitlement.key },
+          },
+          create: { planId, ...entitlement },
+          update: { value: entitlement.value },
+        });
+      }
     }
   }
 }

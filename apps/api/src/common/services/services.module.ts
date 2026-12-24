@@ -3,6 +3,7 @@ import { SessionService } from './session/session.service';
 import { DeviceService } from './device/device.service';
 import { MailService } from './mail/mail.service';
 import { VerificationTokenService } from './verification-token/verification-token.service';
+import { EntitlementService } from './entitlement/entitlement.service';
 
 @Module({
   providers: [
@@ -10,12 +11,14 @@ import { VerificationTokenService } from './verification-token/verification-toke
     DeviceService,
     MailService,
     VerificationTokenService,
+    EntitlementService,
   ],
   exports: [
     SessionService,
     DeviceService,
     MailService,
     VerificationTokenService,
+    EntitlementService,
   ],
 })
 @Global()
