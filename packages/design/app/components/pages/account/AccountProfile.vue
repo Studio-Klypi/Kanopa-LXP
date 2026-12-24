@@ -82,6 +82,10 @@ watch(alias, (value) => {
         <UiCard>
           <UiCardContent class="flex items-center gap-6">
             <UiAvatar class="size-20">
+              <UiAvatarImage
+                v-if="user.avatar?.url"
+                :src="user.avatar.url"
+              />
               <UiAvatarFallback>{{ user.name.initials }}</UiAvatarFallback>
             </UiAvatar>
 

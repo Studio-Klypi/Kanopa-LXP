@@ -1,4 +1,4 @@
-import type { ApiResponse, Organization, User } from '@kanopa/types';
+import type { ApiResponse, Nullable, Organization, User } from '@kanopa/types';
 import { type AuthState, initialState } from '~/types/states/auth.state.ts';
 import type { OrganizationIdentityPayload } from '~/types/forms/organization/organization-identity.form.ts';
 
@@ -80,6 +80,25 @@ export const useAuth = defineStore('auth', {
       }
 
       return state;
+    },
+
+    async updateOrganizationLogo(logoAssetId: Nullable<string>): Promise<boolean> {
+      try {
+        const response = await $fetch<ApiResponse<Organization>>(
+          `${this.apiUrl}/organizations/save/logo`,
+          {
+            method: 'PATCH',
+            ...useApiOptions({ body: { logoAssetId } }),
+          },
+        );
+
+        this.organization = response.data;
+        useOrganizationTheme(response.data);
+        return true;
+      }
+      catch {
+        return false;
+      }
     },
   },
 });

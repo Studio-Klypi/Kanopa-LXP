@@ -2,7 +2,8 @@
 import { organizationIdentitySchema } from '~/types/forms/organization/organization-identity.form.ts';
 import { toTypedSchema } from '@vee-validate/zod';
 import { useForm } from 'vee-validate';
-import { Language, OrganizationType } from '@kanopa/types';
+import { AssetPurpose, Language, OrganizationType } from '@kanopa/types';
+import AssetField from '@kanopa/design/app/components/storage/AssetField.vue';
 
 const organization = useActiveOrganization();
 const avatarVars = useOrganizationThemeVars(organization, [
@@ -13,12 +14,20 @@ const avatarVars = useOrganizationThemeVars(organization, [
 const store = useAuth();
 const { loading } = storeToRefs(store);
 
+const logoLoading = ref(false);
+async function handleLogoChange(logoAssetId: string | null) {
+  logoLoading.value = true;
+  await store.updateOrganizationLogo(logoAssetId);
+  logoLoading.value = false;
+}
+
 const form = useForm({
   validationSchema: toTypedSchema(organizationIdentitySchema),
   initialValues: {
     name: organization.value.name,
     alias: organization.value.alias,
     accentColor: organization.value.accentColor,
+    logoAssetId: organization.value.logo?.id ?? null,
     defaultLanguage: organization.value.defaultLanguage,
     timezone: organization.value.timezone,
     type: organization.value.type,
@@ -49,6 +58,7 @@ function resetForm() {
       name: organization.value.name,
       alias: organization.value.alias,
       accentColor: organization.value.accentColor,
+      logoAssetId: organization.value.logo?.id ?? null,
       defaultLanguage: organization.value.defaultLanguage,
       timezone: organization.value.timezone,
       type: organization.value.type,
@@ -81,23 +91,29 @@ const themePreview = useColorThemeVars(
         </UiCardHeader>
 
         <UiCardContent class="flex flex-col gap-6">
-          <UiFormField name="logo">
-            <UiFormItem class="flex items-center gap-2 space-y-0">
-              <UiAvatar class="size-12">
-                <UiAvatarFallback
-                  class="bg-primary text-primary-foreground"
-                  :style="avatarVars"
+          <UiFormField
+            v-slot="{ value, handleChange }"
+            name="logoAssetId"
+          >
+            <UiFormItem class="space-y-0 flex items-center gap-2">
+              <UiFormControl>
+                <AssetField
+                  :model-value="value"
+                  :asset="organization.logo"
+                  :purpose="AssetPurpose.OrgBranding"
+                  :disabled="loading.save.organizationDetails || logoLoading"
+                  size="size-12"
+                  variant="avatar"
+                  :label="$t('settings.organization.identity.fields.logo.change')"
+                  fallback-class="bg-primary text-primary-foreground"
+                  :fallback-style="avatarVars"
+                  @update:model-value="(v) => { handleChange(v); handleLogoChange(v); }"
                 >
-                  {{ organization.name.slice(0, 2) }}
-                </UiAvatarFallback>
-              </UiAvatar>
-
-              <UiButton
-                variant="outline"
-                disabled
-              >
-                {{ $t("settings.organization.identity.fields.logo.change") }}
-              </UiButton>
+                  <template #fallback>
+                    {{ organization.name.slice(0, 2) }}
+                  </template>
+                </AssetField>
+              </UiFormControl>
             </UiFormItem>
           </UiFormField>
 

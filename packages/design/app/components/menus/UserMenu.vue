@@ -60,6 +60,10 @@ async function logout() {
         variant="ghost"
       >
         <UiAvatar>
+          <UiAvatarImage
+            v-if="user.avatar?.url"
+            :src="user.avatar.url"
+          />
           <UiAvatarFallback>
             {{ user.name.initials }}
           </UiAvatarFallback>
@@ -70,6 +74,10 @@ async function logout() {
     <UiDropdownMenuContent align="end">
       <UiDropdownMenuGroup class="px-2 pt-1 pb-2 flex items-center gap-3">
         <UiAvatar>
+          <UiAvatarImage
+            v-if="user.avatar?.url"
+            :src="user.avatar.url"
+          />
           <UiAvatarFallback>
             {{ user.name.initials }}
           </UiAvatarFallback>

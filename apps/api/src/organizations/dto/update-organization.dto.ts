@@ -31,6 +31,11 @@ export class UpdateOrganizationDto {
   @ApiProperty()
   accentColor: string;
 
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ type: String, nullable: true, required: false })
+  logoAssetId?: Nullable<string>;
+
   @IsEnum(Language)
   @ApiProperty({ enum: Language })
   defaultLanguage: Language;

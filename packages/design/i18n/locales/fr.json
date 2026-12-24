@@ -65,6 +65,29 @@
     "drop-zone": {
       "hint": "Glissez-déposez vos fichiers ici, ou cliquez pour parcourir."
     },
+    "asset-field": {
+      "empty": {
+        "hint": "Glissez un fichier ici ou cliquez pour parcourir"
+      },
+      "uploading": "Envoi en cours…",
+      "verifying": "Vérification…",
+      "cancel": "Annuler",
+      "upload": "Importer",
+      "replace": "Remplacer",
+      "remove": "Retirer",
+      "errors": {
+        "invalid-type": "Ce format de fichier n'est pas accepté ici.",
+        "too-large": "Fichier trop volumineux (max. {maxSize}).",
+        "quota-exceeded": "L'espace de stockage de l'organisation est plein.",
+        "verification-failed": "La vérification du fichier a échoué. Réessayez.",
+        "generic": "Une erreur est survenue pendant l'envoi."
+      },
+      "quota-full": {
+        "view-usage": "Voir l'espace utilisé",
+        "change-plan": "Changer d'offre",
+        "notify-admin": "Prévenez un administrateur"
+      }
+    },
     "crop-dialog": {
       "title": "Recadrer l'image",
       "step": "Image {current} sur {total}"

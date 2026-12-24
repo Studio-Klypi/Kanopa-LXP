@@ -24,6 +24,10 @@ const avatarVars = useOrganizationThemeVars(() => props.organization, [
       external
     >
       <UiAvatar :style="avatarVars">
+        <UiAvatarImage
+          v-if="organization.logoUrl"
+          :src="organization.logoUrl"
+        />
         <UiAvatarFallback class="bg-primary text-primary-foreground">
           {{ organization.name.slice(0, 2) }}
         </UiAvatarFallback>

@@ -36,6 +36,7 @@ model Organization {
   name                      String
   accentColor               String             @default("#1159a2")
   logoKey                   String?
+  logoAssetId               String?
   legalName                 String?
   registrationNumber        String?
   activityDeclarationNumber String?
@@ -47,13 +48,16 @@ model Organization {
   updatedAt                 DateTime           @updatedAt @db.Timestamptz(3)
   deletedAt                 DateTime?          @db.Timestamptz(3)
 
-  relPlan Plan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  relPlan Plan   @relation(fields: [planId], references: [id], onDelete: Restrict)
+  relLogo Asset? @relation(name: "logo", fields: [logoAssetId, id], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
 
   linkedEntitlementsOverride OrganizationEntitlementOverride[]
   linkedMemberships          OrganizationMembership[]
-  linkedAssets               Asset[]
+  linkedAssets               Asset[]                           @relation("ownership")
   linkedPrograms             Program[]
+  relStorage                 OrganizationStorage?
 
+  @@index([logoAssetId])
   @@map("organizations")
 }
 

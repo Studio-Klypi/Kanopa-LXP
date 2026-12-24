@@ -121,6 +121,10 @@ function handleOrganizationToggle(organizationId: string, state: boolean) {
                   />
 
                   <UiAvatar>
+                    <UiAvatarImage
+                      v-if="organization.logoUrl"
+                      :src="organization.logoUrl"
+                    />
                     <UiAvatarFallback
                       :style="
                         useOrganizationThemeVars(organization, [

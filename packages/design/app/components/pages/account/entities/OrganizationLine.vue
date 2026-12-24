@@ -15,6 +15,10 @@ const avatarVars = useOrganizationThemeVars(props.organization, [
 <template>
   <div class="flex items-center gap-4">
     <UiAvatar class="size-10">
+      <UiAvatarImage
+        v-if="organization.logoUrl"
+        :src="organization.logoUrl"
+      />
       <UiAvatarFallback
         class="uppercase bg-primary text-primary-foreground"
         :style="avatarVars"

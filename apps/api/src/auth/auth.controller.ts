@@ -37,6 +37,7 @@ import { type Session, VerificationPurpose } from '@prisma/client';
 import { RequestResetTokenDto } from './dto/request-reset-token.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UpdateAccountDto } from './dto/update-account.dto';
+import { UpdateAvatarDto } from './dto/update-avatar.dto';
 import { ActiveUser } from '../common/decorators/active-user.decorator';
 import { UserEntity } from '../common/entities/auth/user.entity';
 import { UpdateThemeDto } from './dto/update-theme.dto';
@@ -181,6 +182,21 @@ export class AuthController {
     @Body() body: UpdateAccountDto,
   ) {
     return this.authService.saveAccountDetails(user.id, body);
+  }
+
+  @Patch('save/avatar')
+  @UseGuards(
+    AppGuard.for(App.Admin, App.Invitation, App.Shop, App.Learn),
+    AuthGuard,
+  )
+  @ApiOperation({ summary: 'Update avatar' })
+  @ApiBody({ type: UpdateAvatarDto })
+  @ApiNotFoundResponse({ description: 'User not found.' })
+  async saveAvatar(
+    @ActiveUser() user: UserEntity,
+    @Body() body: UpdateAvatarDto,
+  ) {
+    return this.authService.updateAvatar(user.id, body);
   }
 
   @Patch('save/theme')

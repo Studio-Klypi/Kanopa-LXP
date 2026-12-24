@@ -58,6 +58,10 @@ const learnersProgress = computed(() => {
             :tooltip="organization.name"
           >
             <UiAvatar>
+              <UiAvatarImage
+                v-if="organization.logo?.url"
+                :src="organization.logo.url"
+              />
               <UiAvatarFallback
                 :style="avatarVars"
                 class="bg-primary text-primary-foreground"

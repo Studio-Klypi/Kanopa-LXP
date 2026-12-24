@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  Patch,
   Post,
   Put,
   UseGuards,
@@ -26,10 +27,16 @@ import { UserEntity } from '../common/entities/auth/user.entity';
 import { CacheControl } from '../common/decorators/cache-control.decorator';
 import { RoleGuard } from '../common/guards/role.guard';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
+import { UpdateOrganizationLogoDto } from './dto/update-organization-logo.dto';
+import { OrganizationRole } from '@prisma/client';
+import { StorageService } from '../storage/storage.service';
 
 @Controller('organizations')
 export class OrganizationsController {
-  constructor(private readonly organizationsService: OrganizationsService) {}
+  constructor(
+    private readonly organizationsService: OrganizationsService,
+    private readonly storageService: StorageService,
+  ) {}
 
   @Get('public/:alias')
   @UseGuards(AppGuard.for(App.Auth, App.Shop, App.Invitation))
@@ -44,6 +51,18 @@ export class OrganizationsController {
   @ApiOperation({ summary: 'Get current organization' })
   getCurrent(@ActiveOrganization() organization: OrganizationEntity) {
     return new ApiResponse(organization);
+  }
+
+  @Get('storage')
+  @UseGuards(
+    AppGuard.for(App.Builder, App.Admin),
+    AuthGuard,
+    ActiveOrganizationGuard,
+    RoleGuard.for(OrganizationRole.creator),
+  )
+  @ApiOperation({ summary: 'Get organization storage usage' })
+  getStorage(@ActiveOrganization() organization: OrganizationEntity) {
+    return this.storageService.getOrganizationStorage(organization);
   }
 
   @Get('check-availability/:alias')
@@ -76,5 +95,22 @@ export class OrganizationsController {
     @Body() body: UpdateOrganizationDto,
   ) {
     return this.organizationsService.update(user.id, organization.id, body);
+  }
+
+  @Patch('save/logo')
+  @UseGuards(AppGuard.for(App.Admin), AuthGuard, RoleGuard.for())
+  @ApiOperation({ summary: 'Update organization logo' })
+  @ApiBody({ type: UpdateOrganizationLogoDto })
+  @ApiNotFoundResponse({ description: 'Organization not found.' })
+  async updateLogo(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Body() body: UpdateOrganizationLogoDto,
+  ) {
+    return this.organizationsService.updateLogo(
+      user.id,
+      organization.id,
+      body,
+    );
   }
 }

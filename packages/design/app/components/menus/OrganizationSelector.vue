@@ -56,6 +56,10 @@ const otherOrganizations = computed(() =>
           class="pl-1! py-1! h-auto!"
         >
           <UiAvatar class="size-7">
+            <UiAvatarImage
+              v-if="organization?.logo?.url"
+              :src="organization.logo.url"
+            />
             <UiAvatarFallback class="bg-primary text-primary-foreground">
               {{ organization?.name.slice(0, 2) }}
             </UiAvatarFallback>
@@ -73,6 +77,10 @@ const otherOrganizations = computed(() =>
     <UiDropdownMenuContent align="start">
       <UiDropdownMenuGroup class="flex items-center gap-3 px-2 pt-1 pb-2">
         <UiAvatar>
+          <UiAvatarImage
+            v-if="organization?.logo?.url"
+            :src="organization.logo.url"
+          />
           <UiAvatarFallback class="bg-primary text-primary-foreground">
             {{ organization?.name.slice(0, 2) }}
           </UiAvatarFallback>

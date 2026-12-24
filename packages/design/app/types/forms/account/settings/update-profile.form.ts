@@ -6,6 +6,7 @@ export const profileSchema = z.object({
   email: z.email(),
   phone: z.string(),
   linkedin: z.string(),
+  avatarAssetId: z.string().nullable(),
   preferences: z.object({
     showEmail: z.boolean(),
     showPhone: z.boolean(),

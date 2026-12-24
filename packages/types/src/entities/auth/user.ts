@@ -1,5 +1,6 @@
 import { List, Nullable } from "../../objects/object.js";
 import { UserOrganization } from "../organization/organization.js";
+import { Asset } from "../system/asset.js";
 
 export enum Language {
   French = "fr",
@@ -48,6 +49,7 @@ export interface User {
   name: UserName;
   contacts: UserContacts;
   active: boolean;
+  avatar: Nullable<Asset>;
   emailVerifiedAt: Nullable<Date>;
   createdAt: Date;
   updatedAt: Date;

@@ -1,13 +1,19 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   InternalServerErrorException,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { DatabaseService } from '../common/database/database.service';
-import { OrganizationRole, OrganizationStatus, Prisma } from '@prisma/client';
+import {
+  AssetPurpose,
+  OrganizationRole,
+  OrganizationStatus,
+  Prisma,
+} from '@prisma/client';
 import { ALIAS_REGEX, ApiResponse, isForbiddenAlias } from '@kanopa/types';
 import {
   OrganizationBrandingEntity,
@@ -16,6 +22,7 @@ import {
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { ORGANIZATION_INCLUDES } from '../common/constants/organization/organisation.constants';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
+import { UpdateOrganizationLogoDto } from './dto/update-organization-logo.dto';
 
 @Injectable()
 export class OrganizationsService {
@@ -84,6 +91,9 @@ export class OrganizationsService {
               userId,
               role: OrganizationRole.admin,
             },
+          },
+          relStorage: {
+            create: {},
           },
         },
         include: {
@@ -159,6 +169,56 @@ export class OrganizationsService {
       this.logger.error(e);
       throw new InternalServerErrorException(
         'Unable to update organization. (internal error)',
+      );
+    }
+  }
+
+  async updateLogo(
+    userId: string,
+    organizationId: string,
+    dto: UpdateOrganizationLogoDto,
+  ) {
+    if (dto.logoAssetId) {
+      const asset = await this.db.asset.findFirst({
+        where: {
+          id: dto.logoAssetId,
+          organizationId,
+          purpose: AssetPurpose.orgBranding,
+          deletedAt: null,
+        },
+      });
+      if (!asset) throw new ForbiddenException('Invalid logo asset.');
+    }
+
+    try {
+      const organization = await this.db.organization.update({
+        where: {
+          id: organizationId,
+          linkedMemberships: {
+            some: {
+              userId,
+              role: OrganizationRole.admin,
+            },
+          },
+        },
+        data: {
+          logoAssetId: dto.logoAssetId ?? null,
+        },
+        include: {
+          ...ORGANIZATION_INCLUDES,
+        },
+      });
+
+      return new ApiResponse(new OrganizationEntity(organization));
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if (e.code === 'P2025')
+          throw new NotFoundException('Organization not found.');
+      }
+
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to update organization logo. (internal error)',
       );
     }
   }

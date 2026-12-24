@@ -13,7 +13,13 @@ import { DatabaseService } from '../common/database/database.service';
 import { SessionService } from '../common/services/session/session.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { MailService } from '../common/services/mail/mail.service';
-import { Prisma, Session, User, VerificationPurpose } from '@prisma/client';
+import {
+  AssetPurpose,
+  Prisma,
+  Session,
+  User,
+  VerificationPurpose,
+} from '@prisma/client';
 import { VerificationTokenService } from '../common/services/verification-token/verification-token.service';
 import {
   ApiResponse,
@@ -33,6 +39,7 @@ import { RequestResetTokenDto } from './dto/request-reset-token.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { ConfigService } from '@nestjs/config';
 import { UpdateAccountDto } from './dto/update-account.dto';
+import { UpdateAvatarDto } from './dto/update-avatar.dto';
 import { UpdateThemeDto } from './dto/update-theme.dto';
 import { UpdateLangDto } from './dto/update-lang.dto';
 import { UpdateTimezoneDto } from './dto/update-timezone.dto';
@@ -491,6 +498,49 @@ export class AuthService {
       this.logger.error(e);
       throw new InternalServerErrorException(
         'Unable to save account details. (internal error)',
+      );
+    }
+  }
+
+  async updateAvatar(userId: string, dto: UpdateAvatarDto) {
+    if (!(await this.userExists(userId)))
+      throw new NotFoundException('User not found.');
+
+    if (dto.avatarAssetId) {
+      const asset = await this.db.asset.findFirst({
+        where: {
+          id: dto.avatarAssetId,
+          uploadedById: userId,
+          purpose: AssetPurpose.userAvatar,
+          deletedAt: null,
+        },
+      });
+      if (!asset) throw new ForbiddenException('Invalid avatar asset.');
+    }
+
+    try {
+      const user = await this.db.user.update({
+        where: {
+          id: userId,
+          deletedAt: null,
+        },
+        data: {
+          avatarAssetId: dto.avatarAssetId ?? null,
+        },
+        include: {
+          ...USER_INCLUDES,
+        },
+      });
+
+      return new ApiResponse(new UserEntity(user));
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if (e.code === 'P2025') throw new NotFoundException('User not found.');
+      }
+
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to update avatar. (internal error)',
       );
     }
   }

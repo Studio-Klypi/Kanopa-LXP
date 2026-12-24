@@ -1,6 +1,7 @@
 import { OrganizationEntitlementOverride, Plan } from "./billing.js";
 import { List, Nullable } from "../../objects/object.js";
 import { Language, User } from "../auth/user.js";
+import { Asset } from "../system/asset.js";
 
 export enum OrganizationType {
   LearningProvider = "learningProvider",
@@ -34,6 +35,7 @@ export interface UserOrganization {
   alias: string;
   name: string;
   accentColor: string;
+  logoUrl: Nullable<string>;
 }
 
 export interface OrganizationStatistics {
@@ -52,6 +54,7 @@ export interface Organization {
   alias: string;
   name: string;
   accentColor: string;
+  logo: Nullable<Asset>;
   legalName: Nullable<string>;
   registrationNumber: Nullable<string>;
   activityDeclarationNumber: Nullable<string>;

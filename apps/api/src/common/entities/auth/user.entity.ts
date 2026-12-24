@@ -11,6 +11,7 @@ import {
   UserPreference,
 } from '@prisma/client';
 import { UserOrganizationEntity } from '../organization/organization.entity';
+import { AssetEntity } from '../system/asset.entity';
 
 export class UserName {
   @ApiProperty() first: string;
@@ -64,6 +65,7 @@ export class UserEntity {
   @ApiProperty({ type: UserName }) name: UserName;
   @ApiProperty({ type: UserContacts }) contacts: UserContacts;
   @ApiProperty() active: boolean;
+  @ApiProperty({ type: () => AssetEntity, nullable: true }) avatar: Nullable<AssetEntity>;
   @ApiProperty({ type: Date, nullable: true }) emailVerifiedAt: Nullable<Date>;
   @ApiProperty() createdAt: Date;
   @ApiProperty() updatedAt: Date;
@@ -81,10 +83,22 @@ export class UserEntity {
   @Exclude() linkedin: Nullable<string>;
   @Exclude() linkedPreferences: Nullable<UserPreference>;
   @Exclude() linkedPassword: Nullable<UserPassword>;
+  @Exclude() avatarAssetId: Nullable<string>;
+  @Exclude() relAvatar: Nullable<
+    Prisma.AssetGetPayload<{ include: { relUploader: { include: { linkedPreferences: true } } } }>
+  >;
   @Exclude() linkedMemberships?: List<
     Prisma.OrganizationMembershipGetPayload<{
       include: {
-        relOrganization: true;
+        relOrganization: {
+          include: {
+            relLogo: {
+              include: {
+                relUploader: { include: { linkedPreferences: true } };
+              };
+            };
+          };
+        };
       };
     }>
   >;
@@ -94,6 +108,7 @@ export class UserEntity {
 
     this.name = new UserName(this.firstName, this.lastName);
     this.contacts = new UserContacts(this.email, this.phone, this.linkedin);
+    this.avatar = this.relAvatar ? new AssetEntity(this.relAvatar) : null;
 
     if (!this.linkedPreferences)
       throw new Error('User preference not provided.');

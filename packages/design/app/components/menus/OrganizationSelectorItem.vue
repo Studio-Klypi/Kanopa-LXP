@@ -23,6 +23,10 @@ const avatarVars = useOrganizationThemeVars(
         class="size-6 rounded-sm"
         :style="avatarVars"
       >
+        <UiAvatarImage
+          v-if="organization.logoUrl"
+          :src="organization.logoUrl"
+        />
         <UiAvatarFallback class="text-xs text-primary-foreground bg-primary">
           {{ organization.name.slice(0, 2) }}
         </UiAvatarFallback>

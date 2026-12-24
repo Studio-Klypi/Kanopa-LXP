@@ -8,6 +8,7 @@ export const organizationIdentitySchema = z.object({
     value => (typeof value === 'string' ? value.replace('#', '') : value),
     z.hex(),
   ),
+  logoAssetId: z.string().nullable(),
   defaultLanguage: z.enum(Language),
   timezone: z.string(),
   type: z.enum(OrganizationType),

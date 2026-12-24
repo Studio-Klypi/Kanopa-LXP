@@ -49,6 +49,11 @@ export class UpdateAccountDto {
   @ApiProperty({ type: String, nullable: true, required: false })
   linkedin?: Nullable<string>;
 
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ type: String, nullable: true, required: false })
+  avatarAssetId?: Nullable<string>;
+
   @Type(() => UpdateAccountPreferences)
   @ValidateNested()
   @ApiProperty({ type: UpdateAccountPreferences })

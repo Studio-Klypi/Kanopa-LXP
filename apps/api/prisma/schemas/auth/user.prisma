@@ -25,10 +25,13 @@ model User {
   email           String    @db.Citext
   linkedin        String?
   active          Boolean   @default(true)
+  avatarAssetId   String?
   emailVerifiedAt DateTime? @db.Timestamptz(3)
   createdAt       DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
   deletedAt       DateTime? @db.Timestamptz(3)
+
+  relAvatar Asset? @relation(name: "avatar", fields: [avatarAssetId], references: [id], onDelete: Restrict, onUpdate: Restrict)
 
   linkedPassword           UserPassword?
   linkedPreferences        UserPreference?
@@ -38,11 +41,12 @@ model User {
   linkedLogs               Log[]
   linkedMemberships        OrganizationMembership[]
   linkedPrograms           Program[]
-  linkedUploadedAssets     Asset[]
+  linkedUploadedAssets     Asset[]                  @relation("uploader")
   linkedPublishedVersions  ProgramVersion[]         @relation("publisher")
   linkedEditedVersions     ProgramVersion[]         @relation("lastEditor")
 
   @@unique([email, deletedAt])
+  @@index([avatarAssetId])
   @@map("users")
 }
 

@@ -15,6 +15,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { PlanEntity } from '../billing/plan.entity';
 import { asFeature, asLimit } from '../../utils/entitlement.utils';
 import { UserEntity } from '../auth/user.entity';
+import { AssetEntity } from '../system/asset.entity';
 
 export class UserOrganizationEntity {
   id: string; // organizationId
@@ -22,11 +23,20 @@ export class UserOrganizationEntity {
   alias: string;
   name: string;
   accentColor: string;
+  logoUrl: Nullable<string>;
 
   constructor(
     partial: Prisma.OrganizationMembershipGetPayload<{
       include: {
-        relOrganization: true;
+        relOrganization: {
+          include: {
+            relLogo: {
+              include: {
+                relUploader: { include: { linkedPreferences: true } };
+              };
+            };
+          };
+        };
       };
     }>,
   ) {
@@ -35,6 +45,9 @@ export class UserOrganizationEntity {
     this.alias = partial.relOrganization.alias;
     this.name = partial.relOrganization.name;
     this.accentColor = partial.relOrganization.accentColor;
+    this.logoUrl = partial.relOrganization.relLogo
+      ? new AssetEntity(partial.relOrganization.relLogo).url
+      : null;
   }
 }
 
@@ -111,6 +124,8 @@ export class OrganizationEntity {
   @ApiProperty() alias: string;
   @ApiProperty() name: string;
   @ApiProperty({ example: '#FFFFFF' }) accentColor: string;
+  @ApiProperty({ type: () => AssetEntity, nullable: true })
+  logo: Nullable<AssetEntity>;
   @ApiProperty({ type: String, nullable: true }) legalName: Nullable<string>;
   @ApiProperty({ type: String, nullable: true })
   registrationNumber: Nullable<string>;
@@ -132,6 +147,12 @@ export class OrganizationEntity {
 
   @Exclude() planId: string;
   @Exclude() logoKey: Nullable<string>;
+  @Exclude() logoAssetId: Nullable<string>;
+  @Exclude() relLogo: Nullable<
+    Prisma.AssetGetPayload<{
+      include: { relUploader: { include: { linkedPreferences: true } } };
+    }>
+  >;
   @Exclude() relPlan: Prisma.PlanGetPayload<{
     include: {
       linkedEntitlements: true;
@@ -150,6 +171,7 @@ export class OrganizationEntity {
     Object.assign(this, partial);
 
     this.plan = new PlanEntity(this.relPlan);
+    this.logo = this.relLogo ? new AssetEntity(this.relLogo) : null;
     this.entitlementOverrides =
       this.linkedEntitlementsOverride?.map(
         (o) => new OrganizationEntitlementOverrideEntity(o),

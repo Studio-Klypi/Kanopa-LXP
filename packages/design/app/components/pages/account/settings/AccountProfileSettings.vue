@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { App, User } from '@kanopa/types';
+import { AssetPurpose } from '@kanopa/types';
 import { useForm } from 'vee-validate';
 import { profileSchema } from '~/types/forms/account/settings/update-profile.form.ts';
 import { toTypedSchema } from '@vee-validate/zod';
+import AssetField from '~/components/storage/AssetField.vue';
 
 const props = defineProps<{
   user: User;
@@ -21,6 +23,13 @@ watch(
 );
 
 const { loading, send } = useUserProfileUpdate(props.app);
+const { loading: avatarLoading, send: sendAvatar } = useUserAvatarUpdate(props.app);
+
+async function handleAvatarChange(avatarAssetId: string | null) {
+  const user = await sendAvatar(avatarAssetId);
+  if (!user) return;
+  emit('userUpdated', user);
+}
 
 const form = useForm({
   validationSchema: toTypedSchema(profileSchema),
@@ -30,6 +39,7 @@ const form = useForm({
     email: props.user.contacts.email,
     phone: props.user.contacts.phone ?? undefined,
     linkedin: props.user.contacts.linkedin ?? undefined,
+    avatarAssetId: props.user.avatar?.id ?? null,
     preferences: {
       showEmail: props.user.preferences.showEmail,
       showPhone: props.user.preferences.showPhone,
@@ -53,6 +63,7 @@ function resetForm(user?: User) {
       phone: user?.contacts.phone ?? props.user.contacts.phone ?? undefined,
       linkedin:
         user?.contacts.linkedin ?? props.user.contacts.linkedin ?? undefined,
+      avatarAssetId: user?.avatar?.id ?? props.user.avatar?.id ?? null,
       preferences: {
         showEmail:
           user?.preferences.showEmail ?? props.user.preferences.showEmail,
@@ -86,19 +97,27 @@ onBeforeRouteLeave(() => {
         </UiCardHeader>
 
         <UiCardContent class="flex flex-col gap-6">
-          <UiFormField name="avatar">
+          <UiFormField
+            v-slot="{ value, handleChange }"
+            name="avatarAssetId"
+          >
             <UiFormItem class="space-y-0 flex items-center gap-2">
-              <UiAvatar class="size-16">
-                <UiAvatarFallback>
-                  {{ user.name.initials }}
-                </UiAvatarFallback>
-              </UiAvatar>
-              <UiButton
-                variant="outline"
-                disabled
-              >
-                {{ $t("pages.account.settings.profile.fields.avatar") }}
-              </UiButton>
+              <UiFormControl>
+                <AssetField
+                  :model-value="value"
+                  :asset="user.avatar"
+                  :purpose="AssetPurpose.UserAvatar"
+                  :disabled="loading || avatarLoading"
+                  size="size-16"
+                  variant="avatar"
+                  :label="$t('pages.account.settings.profile.fields.avatar')"
+                  @update:model-value="(v) => { handleChange(v); handleAvatarChange(v); }"
+                >
+                  <template #fallback>
+                    {{ user.name.initials }}
+                  </template>
+                </AssetField>
+              </UiFormControl>
             </UiFormItem>
           </UiFormField>
 
