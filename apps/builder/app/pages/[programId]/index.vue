@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { Nullable, ProgramVersion } from '@kanopa/types';
+import type { Nullable, ProgramVersion, Stage } from '@kanopa/types';
 import { Plus } from '@lucide/vue';
+import { useDropContainer, type DragDropResult } from '@kanopa/dnd';
 import AddStageDialog from '~/components/program/dialogs/AddStageDialog.vue';
 import CollapsibleStage from '~/components/program/entities/CollapsibleStage.vue';
 import SectionExtendedConfig from '~/components/program/sections/SectionExtendedConfig.vue';
@@ -9,9 +10,29 @@ import ContentConfig from '~/components/program/config/ContentConfig.vue';
 
 const addStageOpen = ref<boolean>(false);
 
+const store = useProgram();
 const program = useActiveProgram();
 const stages = computed(
   () => (program.value.draftVersion! as ProgramVersion).stages,
+);
+
+const stagesGroupId = `program-${program.value.id}-stages`;
+const stagesEl = ref<HTMLElement | null>(null);
+const { insertionIndex: stageInsertionIndex } = useDropContainer<Stage>(
+  stagesEl,
+  {
+    groupId: stagesGroupId,
+    containerId: 'stages',
+    axis: 'vertical',
+    onDrop: (result: DragDropResult<Stage>) => {
+      if (!result.to) return;
+      const toIndex
+        = result.from.index < result.to.index
+          ? result.to.index - 1
+          : result.to.index;
+      store.moveStage(result.item.id, toIndex);
+    },
+  },
 );
 
 const sectionId = ref<Nullable<string>>((useRoute().query.s as string) ?? null);
@@ -80,12 +101,23 @@ provide('section', section);
         </AddStageDialog>
       </header>
 
-      <main class="flex flex-col gap-6">
+      <main
+        ref="stagesEl"
+        class="flex flex-col gap-6"
+      >
         <template v-if="stages.length">
           <CollapsibleStage
-            v-for="stage in stages"
+            v-for="(stage, index) in stages"
             :key="stage.id"
             :stage
+            :index
+            :group-id="stagesGroupId"
+            :show-placeholder-before="stageInsertionIndex === index"
+          />
+          <div
+            v-if="stageInsertionIndex === stages.length"
+            data-dnd-ignore="true"
+            class="h-0.5 rounded-full bg-primary"
           />
         </template>
         <UiEmpty v-else>

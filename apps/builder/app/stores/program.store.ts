@@ -68,8 +68,8 @@ export const useProgram = defineStore('program', {
     },
   },
   actions: {
-    async load(id: string) {
-      if (this.program?.id === id) return;
+    async load(id: string, force = false) {
+      if (this.program?.id === id && !force) return;
       if (this.loading.entity) this.controller?.abort();
       this.loading.entity = true;
       this.controller = new AbortController();
@@ -153,6 +153,102 @@ export const useProgram = defineStore('program', {
       }
 
       return state;
+    },
+    async deleteStage(stageId: string) {
+      if (this.loading.delete.stage.includes(stageId) || !this.program)
+        return false;
+      this.loading.delete.stage.push(stageId);
+      let state = true;
+
+      try {
+        await $fetch(
+          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}`,
+          {
+            method: 'DELETE',
+            ...useApiOptions(),
+          },
+        );
+
+        this.program.draftVersion.stages = this.program.draftVersion.stages.filter(
+          s => s.id !== stageId,
+        );
+      }
+      catch {
+        state = false;
+      }
+      finally {
+        this.loading.delete.stage.splice(
+          this.loading.delete.stage.indexOf(stageId),
+          1,
+        );
+      }
+
+      return state;
+    },
+    async duplicateStage(stageId: string): Promise<Nullable<Stage>> {
+      if (this.loading.duplicate.stage.includes(stageId) || !this.program)
+        return null;
+      this.loading.duplicate.stage.push(stageId);
+      let created: Nullable<Stage> = null;
+
+      try {
+        const response = await $fetch<ApiResponse<Stage>>(
+          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/duplicate`,
+          {
+            method: 'POST',
+            ...useApiOptions(),
+          },
+        );
+        created = response.data;
+
+        this.program.draftVersion.stages = [
+          ...this.program.draftVersion.stages.map(s =>
+            s.position >= response.data.position
+              ? { ...s, position: s.position + 1 }
+              : s,
+          ),
+          created,
+        ].sort((a, b) => a.position - b.position);
+      }
+      catch {
+        created = null;
+      }
+      finally {
+        this.loading.duplicate.stage.splice(
+          this.loading.duplicate.stage.indexOf(stageId),
+          1,
+        );
+      }
+
+      return created;
+    },
+    async moveStage(stageId: string, toIndex: number) {
+      if (!this.program) return;
+
+      const stages = this.program.draftVersion.stages;
+      const fromIndex = stages.findIndex(s => s.id === stageId);
+      if (fromIndex === -1 || fromIndex === toIndex) return;
+
+      const reordered = [...stages];
+      const [moved] = reordered.splice(fromIndex, 1);
+      reordered.splice(toIndex, 0, moved!);
+      this.program.draftVersion.stages = reordered.map((s, index) => ({
+        ...s,
+        position: index,
+      }));
+
+      try {
+        await $fetch(
+          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/position`,
+          {
+            method: 'PUT',
+            ...useApiOptions({ body: { toIndex } }),
+          },
+        );
+      }
+      catch {
+        await this.load(this.program.id, true);
+      }
     },
 
     // contents
@@ -320,6 +416,89 @@ export const useProgram = defineStore('program', {
       }
 
       return state;
+    },
+    async moveContent(
+      stageId: string,
+      contentId: string,
+      toStageId: string,
+      toIndex: number,
+    ) {
+      if (!this.program) return;
+
+      const stages = this.program.draftVersion.stages;
+      const fromStage = stages.find(s => s.id === stageId);
+      const moved = fromStage?.contents.find(c => c.id === contentId);
+      if (!fromStage || !moved) return;
+
+      const sameStage = toStageId === stageId;
+
+      if (sameStage) {
+        this.program.draftVersion.stages = stages.map((stage) => {
+          if (stage.id !== stageId) return stage;
+
+          const reordered = stage.contents.filter(c => c.id !== contentId);
+          reordered.splice(toIndex, 0, moved);
+
+          return {
+            ...stage,
+            contents: reordered.map((c, index) => ({ ...c, position: index })),
+          };
+        });
+      }
+      else {
+        // Add to the destination stage, navigate there if this content is
+        // the one currently open, and only then remove it from the source
+        // stage — in that order. Removing it first would null out the
+        // page's `content` computed while the route still points at the
+        // old stage, so any request still in flight for it (e.g. the title
+        // autosave) keeps using the stale stageId, which the backend no
+        // longer finds this content under, and 500s.
+        this.program.draftVersion.stages = stages.map((stage) => {
+          if (stage.id !== toStageId) return stage;
+
+          const reordered = [...stage.contents];
+          reordered.splice(toIndex, 0, moved);
+
+          return {
+            ...stage,
+            contents: reordered.map((c, index) => ({ ...c, position: index })),
+          };
+        });
+
+        if (useRoute().params.contentId === contentId) {
+          await navigateTo(
+            useProgramLink(`/stages/${toStageId}/contents/${contentId}`).value,
+          );
+        }
+
+        this.program.draftVersion.stages = this.program.draftVersion.stages.map(
+          (stage) => {
+            if (stage.id !== stageId) return stage;
+
+            return {
+              ...stage,
+              contents: stage.contents
+                .filter(c => c.id !== contentId)
+                .map((c, index) => ({ ...c, position: index })),
+            };
+          },
+        );
+      }
+
+      try {
+        await $fetch(
+          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/contents/${contentId}/position`,
+          {
+            method: 'PUT',
+            ...useApiOptions({
+              body: { toIndex, toStageId: sameStage ? undefined : toStageId },
+            }),
+          },
+        );
+      }
+      catch {
+        await this.load(this.program.id, true);
+      }
     },
 
     // sections
@@ -592,6 +771,73 @@ export const useProgram = defineStore('program', {
       }
 
       return created;
+    },
+    async moveSection(
+      stageId: string,
+      contentId: string,
+      sectionId: string,
+      toContentId: string,
+      toIndex: number,
+    ) {
+      if (!this.program) return;
+
+      const stages = this.program.draftVersion.stages;
+      const fromStage = stages.find(s => s.id === stageId);
+      const fromContent = fromStage?.contents.find(c => c.id === contentId);
+      const moved = fromContent?.sections.find(s => s.id === sectionId);
+      if (!fromStage || !fromContent || !moved) return;
+
+      const sameContent = toContentId === contentId;
+
+      this.program.draftVersion.stages = stages.map(stage => ({
+        ...stage,
+        contents: stage.contents.map((content) => {
+          if (content.id === contentId && !sameContent) {
+            return {
+              ...content,
+              sections: content.sections
+                .filter(s => s.id !== sectionId)
+                .map((s, index) => ({ ...s, position: index })),
+            };
+          }
+
+          if (content.id === toContentId) {
+            const remaining = sameContent
+              ? content.sections.filter(s => s.id !== sectionId)
+              : content.sections;
+            const reordered = [...remaining];
+            reordered.splice(toIndex, 0, moved);
+
+            return {
+              ...content,
+              sections: reordered.map((s, index) => ({
+                ...s,
+                position: index,
+              })),
+            };
+          }
+
+          return content;
+        }),
+      }));
+
+      try {
+        await $fetch(
+          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/contents/${contentId}/sections/${sectionId}/position`,
+          {
+            method: 'PUT',
+            ...useApiOptions({
+              body: {
+                toIndex,
+                toContentId: sameContent ? undefined : toContentId,
+              },
+            }),
+          },
+        );
+      }
+      catch {
+        await this.load(this.program.id, true);
+      }
     },
 
     async updateCover(coverId: string | null) {

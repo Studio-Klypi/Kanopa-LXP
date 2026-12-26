@@ -7,7 +7,8 @@ import {
 } from '~/types/forms/contents/update-content.form.ts';
 import AddSectionDialog from '~/components/program/dialogs/AddSectionDialog.vue';
 import SectionCard from '~/components/program/sections/SectionCard.vue';
-import type { Nullable } from '@kanopa/types';
+import type { Nullable, Section } from '@kanopa/types';
+import { useDropContainer, type DragDropResult } from '@kanopa/dnd';
 
 const store = useProgram();
 const { lang } = storeToRefs(store);
@@ -15,6 +16,32 @@ const { lang } = storeToRefs(store);
 const stage = useActiveStage();
 const content = useActiveContent();
 const sectionId = inject<Ref<Nullable<string>>>('sectionId')!;
+
+const sectionsGroupId = `program-${useActiveProgram().value.id}-sections`;
+const sectionsEl = ref<HTMLElement | null>(null);
+const { insertionIndex: sectionInsertionIndex } = useDropContainer<Section>(
+  sectionsEl,
+  {
+    groupId: sectionsGroupId,
+    containerId: content.value.id,
+    axis: 'vertical',
+    onDrop: (result: DragDropResult<Section>) => {
+      if (!result.to) return;
+      const sameContainer = result.from.containerId === result.to.containerId;
+      const toIndex
+        = sameContainer && result.from.index < result.to.index
+          ? result.to.index - 1
+          : result.to.index;
+      store.moveSection(
+        stage.value.id,
+        result.from.containerId,
+        result.item.id,
+        result.to.containerId,
+        toIndex,
+      );
+    },
+  },
+);
 
 const form = useForm({
   validationSchema: toTypedSchema(updateContentSchema),
@@ -64,15 +91,28 @@ useAutosave(
     </header>
 
     <main class="flex-1 flex flex-col gap-4">
-      <SectionCard
-        v-for="section in content.sections"
-        :key="section.id"
-        :stage-id="stage.id"
-        :content-id="content.id"
-        :section
-        :open="sectionId === section.id"
-        @update:open="(val) => (sectionId = val ? section.id : null)"
-      />
+      <div
+        ref="sectionsEl"
+        class="flex flex-col gap-4"
+      >
+        <SectionCard
+          v-for="(section, index) in content.sections"
+          :key="section.id"
+          :stage-id="stage.id"
+          :content-id="content.id"
+          :section
+          :index
+          :group-id="sectionsGroupId"
+          :show-placeholder-before="sectionInsertionIndex === index"
+          :open="sectionId === section.id"
+          @update:open="(val) => (sectionId = val ? section.id : null)"
+        />
+        <div
+          v-if="sectionInsertionIndex === content.sections.length"
+          data-dnd-ignore="true"
+          class="h-0.5 rounded-full bg-primary"
+        />
+      </div>
 
       <AddSectionDialog
         :stage-id="stage.id"
