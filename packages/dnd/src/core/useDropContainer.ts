@@ -17,9 +17,13 @@ interface DraggedPayload<T> {
   item: T;
 }
 
+/** Direct children the consumer marks with `data-dnd-ignore` (placeholders,
+ * "add new" buttons, spacers...) never count towards index math — only
+ * actual draggable items do. */
 function childElements(container: HTMLElement): HTMLElement[] {
   return Array.from(container.children).filter(
-    (child): child is HTMLElement => child instanceof HTMLElement,
+    (child): child is HTMLElement =>
+      child instanceof HTMLElement && child.dataset.dndIgnore !== "true",
   );
 }
 
@@ -82,10 +86,6 @@ export function useDropContainer<T = unknown>(
         isOver.value = false;
         insertionIndex.value = null;
       },
-      onDrop: () => {
-        isOver.value = false;
-        insertionIndex.value = null;
-      },
     });
 
     onCleanup(stop);
@@ -94,6 +94,9 @@ export function useDropContainer<T = unknown>(
   watchEffect((onCleanup) => {
     const stop = monitorForElements({
       canMonitor: ({ source }) => source.data.groupId === options.groupId,
+      // Reads `insertionIndex` before clearing it — the adapter dispatches
+      // to `dropTargetForElements` before `monitorForElements`, so clearing
+      // it over there would race this read and always report index 0.
       onDrop: ({ source, location }) => {
         const payload = source.data as unknown as DraggedPayload<T>;
         const dropTargets = location.current.dropTargets;
@@ -107,18 +110,19 @@ export function useDropContainer<T = unknown>(
             from: payload.source,
             to: { containerId: options.containerId, index: insertionIndex.value ?? 0 },
           });
-          return;
         }
-
-        // Nothing in the whole group claimed this drop: it's cancelled.
-        // Only the origin container reports it, so it only fires once.
-        if (dropTargets.length === 0 && payload.source.containerId === options.containerId) {
+        else if (dropTargets.length === 0 && payload.source.containerId === options.containerId) {
+          // Nothing in the whole group claimed this drop: it's cancelled.
+          // Only the origin container reports it, so it only fires once.
           options.onDrop({
             item: payload.item,
             from: payload.source,
             to: null,
           });
         }
+
+        isOver.value = false;
+        insertionIndex.value = null;
       },
     });
 

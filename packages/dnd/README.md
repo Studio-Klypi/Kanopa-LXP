@@ -174,6 +174,20 @@ Elle vous donne juste les données pour le faire vous-même :
 - `isDragging` (sur chaque item) : pour griser/masquer l'item en cours de
   drag.
 
+> **Important** : le container enregistré via `useDropContainer` (ou
+> `useSortableList`/`useBucketDrop`) doit n'avoir comme **enfants DOM directs**
+> que les items triables — `insertionIndex` est calculé en comparant la
+> position du curseur aux rects de `container.children`, sans distinction. Un
+> bouton "ajouter", un spacer, ou même votre propre barre de placeholder
+> glissés dans le même container faussent ce calcul (index décalé, voire
+> position persistée différente de ce qui est affiché). Deux options :
+> - sortez ces éléments non triables du container enregistré (ex. un wrapper
+>   dédié autour de la liste, avec le bouton "ajouter" en frère à côté, pas
+>   dedans) ;
+> - ou marquez-les `data-dnd-ignore="true"` — ces enfants directs sont
+>   exclus du calcul d'index, qu'il s'agisse d'un bouton permanent ou d'un
+>   placeholder que vous affichez vous-même pendant le survol.
+
 ### Drag handle
 
 Pour restreindre la zone de "prise" (ex. une icône `⠿` plutôt que tout
