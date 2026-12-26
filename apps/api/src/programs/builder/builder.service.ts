@@ -37,10 +37,13 @@ import {
 import { UpdateProgramCoverDto } from './dto/program/update-cover.dto';
 import { CreateStageDto } from './dto/stage/create-stage.dto';
 import { UpdateStageDto } from './dto/stage/update-stage.dto';
+import { MoveStageDto } from './dto/stage/move-stage.dto';
 import { CreateContentDto } from './dto/content/create-content.dto';
 import { UpdateContentDto } from './dto/content/update-content.dto';
+import { MoveContentDto } from './dto/content/move-content.dto';
 import { CreateSectionDto } from './dto/section/create-section.dto';
 import { UpdateSectionDto } from './dto/section/update-section.dto';
+import { MoveSectionDto } from './dto/section/move-section.dto';
 import { SECTION_INCLUDES } from '../../common/constants/program/section.constants';
 import { SECTION_CONFIG_DTO } from './dto/section/config/section-config.registry';
 import { UpdateSectionTextConfigDto } from './dto/section/config/update-text-section-config.dto';
@@ -321,8 +324,245 @@ export class BuilderService {
       );
     }
   }
-  async deleteStage() {}
-  async updateStagePositions() {}
+  async deleteStage(
+    userId: string,
+    organizationId: string,
+    programId: string,
+    stageId: string,
+  ) {
+    const program = await this.exists(organizationId, programId);
+    const draftId = program.draftVersionId;
+    if (!draftId)
+      throw new UnprocessableEntityException(
+        'No draft version for this program.',
+      );
+
+    await this.stageExists(stageId, draftId, organizationId);
+
+    try {
+      await this.db.$transaction(async (tx) => {
+        await tx.programVersion.update({
+          where: {
+            id_organizationId: {
+              id: draftId,
+              organizationId,
+            },
+          },
+          data: { lastEditedById: userId },
+          select: { id: true },
+        });
+
+        const contents = await tx.content.findMany({
+          where: { stageId, versionId: draftId, organizationId },
+          select: { id: true },
+        });
+
+        await tx.section.deleteMany({
+          where: {
+            contentId: { in: contents.map((c) => c.id) },
+            versionId: draftId,
+            organizationId,
+          },
+        });
+
+        await tx.content.deleteMany({
+          where: { stageId, versionId: draftId, organizationId },
+        });
+
+        await tx.stage.delete({
+          where: {
+            id_versionId_organizationId: {
+              id: stageId,
+              versionId: draftId,
+              organizationId,
+            },
+          },
+        });
+      });
+    } catch (e) {
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to delete stage. (internal error)',
+      );
+    }
+  }
+
+  async duplicateStage(
+    userId: string,
+    organizationId: string,
+    programId: string,
+    stageId: string,
+  ) {
+    const program = await this.exists(organizationId, programId);
+    const draftId = program.draftVersionId;
+    if (!draftId)
+      throw new UnprocessableEntityException(
+        'No draft version for this program.',
+      );
+
+    await this.stageExists(stageId, draftId, organizationId);
+
+    try {
+      const stage = await this.db.$transaction(async (tx) => {
+        await tx.programVersion.update({
+          where: {
+            id_organizationId: {
+              id: draftId,
+              organizationId,
+            },
+          },
+          data: { lastEditedById: userId },
+          select: { id: true },
+        });
+
+        const source = await tx.stage.findUniqueOrThrow({
+          where: {
+            id_versionId_organizationId: {
+              id: stageId,
+              versionId: draftId,
+              organizationId,
+            },
+          },
+          include: STAGE_INCLUDES,
+        });
+
+        await tx.stage.updateMany({
+          where: {
+            versionId: draftId,
+            organizationId,
+            position: { gt: source.position },
+          },
+          data: { position: { increment: 1 } },
+        });
+
+        const created = await tx.stage.create({
+          data: {
+            versionId: draftId,
+            organizationId,
+            position: source.position + 1,
+            title: this.copyJson(source.title),
+            required: source.required,
+          },
+        });
+
+        for (const content of source.linkedContents) {
+          await this.cloneContent(
+            tx,
+            content,
+            created.id,
+            content.position,
+            draftId,
+            organizationId,
+          );
+        }
+
+        const conditions = await tx.unlockCondition.findMany({
+          where: { stageId: source.id, versionId: draftId, organizationId },
+        });
+        for (const condition of conditions) {
+          await tx.unlockCondition.create({
+            data: {
+              versionId: draftId,
+              organizationId,
+              stageId: created.id,
+              contentId: null,
+              type: condition.type,
+              days: condition.days,
+              requiredContentId: condition.requiredContentId,
+              requiredStageId: condition.requiredStageId,
+            },
+          });
+        }
+
+        return tx.stage.findUniqueOrThrow({
+          where: {
+            id_versionId_organizationId: {
+              id: created.id,
+              versionId: draftId,
+              organizationId,
+            },
+          },
+          include: STAGE_INCLUDES,
+        });
+      });
+
+      return new ApiResponse(new StageEntity(stage));
+    } catch (e) {
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to duplicate stage. (internal error)',
+      );
+    }
+  }
+
+  async moveStage(
+    userId: string,
+    organizationId: string,
+    programId: string,
+    stageId: string,
+    dto: MoveStageDto,
+  ) {
+    const program = await this.exists(organizationId, programId);
+    const draftId = program.draftVersionId;
+    if (!draftId)
+      throw new UnprocessableEntityException(
+        'No draft version for this program.',
+      );
+
+    const stage = await this.stageExists(stageId, draftId, organizationId);
+
+    try {
+      await this.db.$transaction(async (tx) => {
+        await tx.programVersion.update({
+          where: { id_organizationId: { id: draftId, organizationId } },
+          data: { lastEditedById: userId },
+          select: { id: true },
+        });
+
+        const count = await tx.stage.count({
+          where: { versionId: draftId, organizationId },
+        });
+        const toIndex = Math.min(dto.toIndex, count - 1);
+        if (toIndex === stage.position) return;
+
+        if (toIndex > stage.position) {
+          await tx.stage.updateMany({
+            where: {
+              versionId: draftId,
+              organizationId,
+              position: { gt: stage.position, lte: toIndex },
+            },
+            data: { position: { decrement: 1 } },
+          });
+        } else {
+          await tx.stage.updateMany({
+            where: {
+              versionId: draftId,
+              organizationId,
+              position: { gte: toIndex, lt: stage.position },
+            },
+            data: { position: { increment: 1 } },
+          });
+        }
+
+        await tx.stage.update({
+          where: {
+            id_versionId_organizationId: {
+              id: stageId,
+              versionId: draftId,
+              organizationId,
+            },
+          },
+          data: { position: toIndex },
+        });
+      });
+    } catch (e) {
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to move stage. (internal error)',
+      );
+    }
+  }
 
   // contents
   async createContent(
@@ -483,27 +723,14 @@ export class BuilderService {
           data: { position: { increment: 1 } },
         });
 
-        const created = await tx.content.create({
-          data: {
-            stageId,
-            versionId: draftId,
-            organizationId,
-            position: source.position + 1,
-            title: this.copyJson(source.title),
-            required: source.required,
-          },
-        });
-
-        for (const section of source.linkedSections) {
-          await this.cloneSection(
-            tx,
-            section,
-            created.id,
-            section.position,
-            draftId,
-            organizationId,
-          );
-        }
+        const created = await this.cloneContent(
+          tx,
+          source,
+          stageId,
+          source.position + 1,
+          draftId,
+          organizationId,
+        );
 
         return tx.content.findUniqueOrThrow({
           where: {
@@ -581,7 +808,131 @@ export class BuilderService {
       );
     }
   }
-  async updateContentsPositions() {}
+  async moveContent(
+    userId: string,
+    organizationId: string,
+    programId: string,
+    stageId: string,
+    contentId: string,
+    dto: MoveContentDto,
+  ) {
+    const program = await this.exists(organizationId, programId);
+    const draftId = program.draftVersionId;
+    if (!draftId)
+      throw new UnprocessableEntityException(
+        'No draft version for this program.',
+      );
+
+    await this.stageExists(stageId, draftId, organizationId);
+    const content = await this.contentExists(
+      contentId,
+      draftId,
+      organizationId,
+      stageId,
+    );
+
+    const targetStageId = dto.toStageId ?? stageId;
+    if (targetStageId !== stageId)
+      await this.stageExists(targetStageId, draftId, organizationId);
+
+    try {
+      await this.db.$transaction(async (tx) => {
+        await tx.programVersion.update({
+          where: { id_organizationId: { id: draftId, organizationId } },
+          data: { lastEditedById: userId },
+          select: { id: true },
+        });
+
+        if (targetStageId === stageId) {
+          const count = await tx.content.count({
+            where: { stageId, versionId: draftId, organizationId },
+          });
+          const toIndex = Math.min(dto.toIndex, count - 1);
+          if (toIndex === content.position) return;
+
+          if (toIndex > content.position) {
+            await tx.content.updateMany({
+              where: {
+                stageId,
+                versionId: draftId,
+                organizationId,
+                position: { gt: content.position, lte: toIndex },
+              },
+              data: { position: { decrement: 1 } },
+            });
+          } else {
+            await tx.content.updateMany({
+              where: {
+                stageId,
+                versionId: draftId,
+                organizationId,
+                position: { gte: toIndex, lt: content.position },
+              },
+              data: { position: { increment: 1 } },
+            });
+          }
+
+          await tx.content.update({
+            where: {
+              id_versionId_organizationId: {
+                id: contentId,
+                versionId: draftId,
+                organizationId,
+              },
+              stageId,
+            },
+            data: { position: toIndex },
+          });
+          return;
+        }
+
+        const count = await tx.content.count({
+          where: {
+            stageId: targetStageId,
+            versionId: draftId,
+            organizationId,
+          },
+        });
+        const toIndex = Math.min(dto.toIndex, count);
+
+        await tx.content.updateMany({
+          where: {
+            stageId,
+            versionId: draftId,
+            organizationId,
+            position: { gt: content.position },
+          },
+          data: { position: { decrement: 1 } },
+        });
+        await tx.content.updateMany({
+          where: {
+            stageId: targetStageId,
+            versionId: draftId,
+            organizationId,
+            position: { gte: toIndex },
+          },
+          data: { position: { increment: 1 } },
+        });
+
+        await tx.content.update({
+          where: {
+            id_versionId_organizationId: {
+              id: contentId,
+              versionId: draftId,
+              organizationId,
+            },
+            stageId,
+          },
+          data: { stageId: targetStageId, position: toIndex },
+        });
+      });
+    } catch (e) {
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to move content. (internal error)',
+      );
+    }
+  }
 
   // sections
   async createSection(
@@ -831,6 +1182,61 @@ export class BuilderService {
 
   private copyJson(value: Prisma.JsonValue | null) {
     return value === null ? Prisma.JsonNull : (value as Prisma.InputJsonValue);
+  }
+
+  private async cloneContent(
+    tx: Prisma.TransactionClient,
+    source: Prisma.ContentGetPayload<{ include: typeof CONTENT_INCLUDES }>,
+    stageId: string,
+    position: number,
+    versionId: string,
+    organizationId: string,
+  ) {
+    const created = await tx.content.create({
+      data: {
+        stageId,
+        versionId,
+        organizationId,
+        position,
+        title: this.copyJson(source.title),
+        required: source.required,
+      },
+    });
+
+    for (const section of source.linkedSections) {
+      await this.cloneSection(
+        tx,
+        section,
+        created.id,
+        section.position,
+        versionId,
+        organizationId,
+      );
+    }
+
+    // only the conditions gating this content itself are cloned — not any
+    // condition elsewhere that requires *this* content's completion, which
+    // should keep pointing at the original, not silently also depend on the
+    // new copy.
+    const conditions = await tx.unlockCondition.findMany({
+      where: { contentId: source.id, versionId, organizationId },
+    });
+    for (const condition of conditions) {
+      await tx.unlockCondition.create({
+        data: {
+          versionId,
+          organizationId,
+          contentId: created.id,
+          stageId: null,
+          type: condition.type,
+          days: condition.days,
+          requiredContentId: condition.requiredContentId,
+          requiredStageId: condition.requiredStageId,
+        },
+      });
+    }
+
+    return created;
   }
 
   private async cloneSection(
@@ -1117,7 +1523,137 @@ export class BuilderService {
       }
     }
   }
-  async updateSectionsPositions() {}
+  async moveSection(
+    userId: string,
+    organizationId: string,
+    programId: string,
+    stageId: string,
+    contentId: string,
+    sectionId: string,
+    dto: MoveSectionDto,
+  ) {
+    const program = await this.exists(organizationId, programId);
+    const draftId = program.draftVersionId;
+    if (!draftId)
+      throw new UnprocessableEntityException(
+        'No draft version for this program.',
+      );
+
+    await this.stageExists(stageId, draftId, organizationId);
+    await this.contentExists(contentId, draftId, organizationId, stageId);
+    const section = await this.sectionExists(
+      sectionId,
+      draftId,
+      organizationId,
+      contentId,
+    );
+
+    const targetContentId = dto.toContentId ?? contentId;
+    if (targetContentId !== contentId)
+      await this.contentExistsAnywhere(
+        targetContentId,
+        draftId,
+        organizationId,
+      );
+
+    try {
+      await this.db.$transaction(async (tx) => {
+        await tx.programVersion.update({
+          where: { id_organizationId: { id: draftId, organizationId } },
+          data: { lastEditedById: userId },
+          select: { id: true },
+        });
+
+        if (targetContentId === contentId) {
+          const count = await tx.section.count({
+            where: { contentId, versionId: draftId, organizationId },
+          });
+          const toIndex = Math.min(dto.toIndex, count - 1);
+          if (toIndex === section.position) return;
+
+          if (toIndex > section.position) {
+            await tx.section.updateMany({
+              where: {
+                contentId,
+                versionId: draftId,
+                organizationId,
+                position: { gt: section.position, lte: toIndex },
+              },
+              data: { position: { decrement: 1 } },
+            });
+          } else {
+            await tx.section.updateMany({
+              where: {
+                contentId,
+                versionId: draftId,
+                organizationId,
+                position: { gte: toIndex, lt: section.position },
+              },
+              data: { position: { increment: 1 } },
+            });
+          }
+
+          await tx.section.update({
+            where: {
+              id_versionId_organizationId: {
+                id: sectionId,
+                versionId: draftId,
+                organizationId,
+              },
+              contentId,
+            },
+            data: { position: toIndex },
+          });
+          return;
+        }
+
+        const count = await tx.section.count({
+          where: {
+            contentId: targetContentId,
+            versionId: draftId,
+            organizationId,
+          },
+        });
+        const toIndex = Math.min(dto.toIndex, count);
+
+        await tx.section.updateMany({
+          where: {
+            contentId,
+            versionId: draftId,
+            organizationId,
+            position: { gt: section.position },
+          },
+          data: { position: { decrement: 1 } },
+        });
+        await tx.section.updateMany({
+          where: {
+            contentId: targetContentId,
+            versionId: draftId,
+            organizationId,
+            position: { gte: toIndex },
+          },
+          data: { position: { increment: 1 } },
+        });
+
+        await tx.section.update({
+          where: {
+            id_versionId_organizationId: {
+              id: sectionId,
+              versionId: draftId,
+              organizationId,
+            },
+            contentId,
+          },
+          data: { contentId: targetContentId, position: toIndex },
+        });
+      });
+    } catch (e) {
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to move section. (internal error)',
+      );
+    }
+  }
 
   /**
    * `requireAll` gates whether omitted properties must still satisfy their

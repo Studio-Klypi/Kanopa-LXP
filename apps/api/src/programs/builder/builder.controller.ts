@@ -31,10 +31,13 @@ import { CreateStageDto } from './dto/stage/create-stage.dto';
 import { ActiveUser } from '../../common/decorators/active-user.decorator';
 import { UserEntity } from '../../common/entities/auth/user.entity';
 import { UpdateStageDto } from './dto/stage/update-stage.dto';
+import { MoveStageDto } from './dto/stage/move-stage.dto';
 import { CreateContentDto } from './dto/content/create-content.dto';
 import { UpdateContentDto } from './dto/content/update-content.dto';
+import { MoveContentDto } from './dto/content/move-content.dto';
 import { CreateSectionDto } from './dto/section/create-section.dto';
 import { UpdateSectionDto } from './dto/section/update-section.dto';
+import { MoveSectionDto } from './dto/section/move-section.dto';
 import { UpdateSectionCarouselConfigDto } from './dto/section/config/update-carousel-section-config.dto';
 import { UpdateSectionFileConfigDto } from './dto/section/config/update-file-section-config.dto';
 import { UpdateSectionFormConfigDto } from './dto/section/config/update-form-section-config.dto';
@@ -116,6 +119,69 @@ export class BuilderController {
     @Body() body: UpdateStageDto,
   ) {
     return this.builderService.updateStage(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      body,
+    );
+  }
+
+  @Delete(':programId/stages/:stageId')
+  @ApiOperation({ summary: 'Delete a stage' })
+  @ApiNotFoundResponse({ description: 'Program or stage not found.' })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async deleteStage(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+  ) {
+    return this.builderService.deleteStage(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+    );
+  }
+
+  @Post(':programId/stages/:stageId/duplicate')
+  @ApiOperation({ summary: 'Duplicate a stage' })
+  @ApiNotFoundResponse({ description: 'Program or stage not found.' })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async duplicateStage(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+  ) {
+    return this.builderService.duplicateStage(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+    );
+  }
+
+  @Put(':programId/stages/:stageId/position')
+  @ApiOperation({ summary: 'Move a stage to a new position' })
+  @ApiBody({ type: MoveStageDto })
+  @ApiNotFoundResponse({ description: 'Program or stage not found.' })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async moveStage(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Body() body: MoveStageDto,
+  ) {
+    return this.builderService.moveStage(
       user.id,
       organization.id,
       programId,
@@ -214,6 +280,31 @@ export class BuilderController {
       programId,
       stageId,
       contentId,
+    );
+  }
+
+  @Put(':programId/stages/:stageId/contents/:contentId/position')
+  @ApiOperation({ summary: 'Move a content to a new position or stage' })
+  @ApiBody({ type: MoveContentDto })
+  @ApiNotFoundResponse({ description: 'Program, stage or content not found.' })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async moveContent(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('contentId') contentId: string,
+    @Body() body: MoveContentDto,
+  ) {
+    return this.builderService.moveContent(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      contentId,
+      body,
     );
   }
 
@@ -382,6 +473,37 @@ export class BuilderController {
       stageId,
       contentId,
       sectionId,
+    );
+  }
+
+  @Put(
+    ':programId/stages/:stageId/contents/:contentId/sections/:sectionId/position',
+  )
+  @ApiOperation({ summary: 'Move a section to a new position or content' })
+  @ApiBody({ type: MoveSectionDto })
+  @ApiNotFoundResponse({
+    description: 'Program, stage, content or section not found.',
+  })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async moveSection(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('contentId') contentId: string,
+    @Param('sectionId') sectionId: string,
+    @Body() body: MoveSectionDto,
+  ) {
+    return this.builderService.moveSection(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      contentId,
+      sectionId,
+      body,
     );
   }
 
