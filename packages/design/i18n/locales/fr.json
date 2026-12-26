@@ -22,7 +22,8 @@
         "question": "Ajouter une question",
         "option": "Ajouter une option",
         "page": "Ajouter une page",
-        "field": "Ajouter un champ"
+        "field": "Ajouter un champ",
+        "condition": "Ajouter une condition"
       },
       "join": {
         "default": "Rejoindre",
@@ -55,6 +56,7 @@
       "delete": {
         "default": "Supprimer",
         "stage": "Supprimer le module",
+        "content": "Supprimer le contenu",
         "section": "Supprimer la section",
         "step": "Supprimer l'étape"
       },
@@ -263,6 +265,16 @@
       "yesNo": "Oui / Non",
       "number": "Nombre",
       "date": "Date"
+    },
+    "conditions": {
+      "relativeDays": {
+        "title": "Après un délai",
+        "description": "J+N après le début de la cohorte"
+      },
+      "completion": {
+        "title": "Après une étape terminée",
+        "description": "Un contenu ou un module précédent"
+      }
     }
   },
   "wip": {

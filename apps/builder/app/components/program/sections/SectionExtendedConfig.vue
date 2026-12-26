@@ -7,6 +7,7 @@ import {
 } from '~/types/forms/sections/section-config.form.ts';
 import {
   type Content,
+  type Nullable,
   type Section,
   SectionType,
   type Stage,
@@ -23,11 +24,21 @@ const types = useFlattenSections();
 const stage = inject<Ref<Stage>>('stage')!;
 const content = inject<Ref<Content>>('content')!;
 const section = inject<Ref<Section>>('section')!;
+const sectionId = inject<Ref<Nullable<string>>>('sectionId')!;
 const type = computed(() => types.find(t => t.type === section.value.type)!);
 const { lang } = storeToRefs(useProgram());
 
 const store = useProgram();
 const { loading } = storeToRefs(store);
+
+async function handleDuplicate() {
+  const created = await store.duplicateSection(
+    stage.value.id,
+    content.value.id,
+    section.value.id,
+  );
+  if (created) sectionId.value = created.id;
+}
 
 const form = useForm({
   validationSchema: toTypedSchema(sectionSchema),
@@ -164,9 +175,11 @@ useAutosave(
       <UiButton
         variant="outline"
         size="sm"
-        disabled
+        :disabled="loading.duplicate.section.includes(section.id)"
+        @click="handleDuplicate"
       >
         {{ $t("common.buttons.duplicate.default") }}
+        <UiSpinner v-if="loading.duplicate.section.includes(section.id)" />
       </UiButton>
       <UiConfirmDialog
         trigger
@@ -183,8 +196,12 @@ useAutosave(
           <UiSpinner v-if="loading.delete.section.includes(section.id)" />
         </UiButton>
 
-        <template #title />
-        <template #description />
+        <template #title>
+          {{ $t("program.section.delete.title") }}
+        </template>
+        <template #description>
+          {{ $t("program.section.delete.description") }}
+        </template>
         <template #action>
           {{ $t("common.buttons.delete.section") }}
         </template>

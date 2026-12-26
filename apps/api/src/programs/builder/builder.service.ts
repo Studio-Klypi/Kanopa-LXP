@@ -1,4 +1,6 @@
 import {
+  BadRequestException,
+  ConflictException,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -21,6 +23,8 @@ import {
   SectionEntity,
   StageEntity,
 } from '../../common/entities/program/program.entities';
+import { UnlockConditionEntity } from '../../common/entities/program/logic.entity';
+import { UNLOCK_CONDITIONS_INCLUDES } from '../../common/constants/program/logic.constants';
 import {
   Content,
   Prisma,
@@ -28,6 +32,7 @@ import {
   Section,
   SectionType,
   Stage,
+  UnlockConditionType,
 } from '@prisma/client';
 import { UpdateProgramCoverDto } from './dto/program/update-cover.dto';
 import { CreateStageDto } from './dto/stage/create-stage.dto';
@@ -49,6 +54,8 @@ import { UpdateSectionTaskListConfigDto } from './dto/section/config/update-task
 import { UpdateSectionQuizConfigDto } from './dto/section/config/update-quiz-section-config.dto';
 import { UpdateSectionFormConfigDto } from './dto/section/config/update-form-section-config.dto';
 import { UpdateSectionCarouselConfigDto } from './dto/section/config/update-carousel-section-config.dto';
+import { CreateConditionDto } from './dto/condition/create-condition.dto';
+import { UpdateConditionDto } from './dto/condition/update-condition.dto';
 
 @Injectable()
 export class BuilderService {
@@ -127,6 +134,25 @@ export class BuilderService {
     });
     if (!section) throw new NotFoundException('Section not found.');
     return section;
+  }
+  /** Unlike `contentExists`, not scoped to a particular stage — a completion
+   * condition's required content may live anywhere in the program. */
+  private async contentExistsAnywhere(
+    id: string,
+    versionId: string,
+    organizationId: string,
+  ): Promise<Content> {
+    const content = await this.db.content.findUnique({
+      where: {
+        id_versionId_organizationId: {
+          id,
+          versionId,
+          organizationId,
+        },
+      },
+    });
+    if (!content) throw new NotFoundException('Required content not found.');
+    return content;
   }
 
   async get(organizationId: string, programId: string) {
@@ -406,7 +432,155 @@ export class BuilderService {
       );
     }
   }
-  async deleteContent() {}
+  async duplicateContent(
+    userId: string,
+    organizationId: string,
+    programId: string,
+    stageId: string,
+    contentId: string,
+  ) {
+    const program = await this.exists(organizationId, programId);
+    const draftId = program.draftVersionId;
+    if (!draftId)
+      throw new UnprocessableEntityException(
+        'No draft version for this program.',
+      );
+
+    await this.stageExists(stageId, draftId, organizationId);
+    await this.contentExists(contentId, draftId, organizationId, stageId);
+
+    try {
+      const content = await this.db.$transaction(async (tx) => {
+        await tx.programVersion.update({
+          where: {
+            id_organizationId: {
+              id: draftId,
+              organizationId,
+            },
+          },
+          data: { lastEditedById: userId },
+          select: { id: true },
+        });
+
+        const source = await tx.content.findUniqueOrThrow({
+          where: {
+            id_versionId_organizationId: {
+              id: contentId,
+              versionId: draftId,
+              organizationId,
+            },
+          },
+          include: CONTENT_INCLUDES,
+        });
+
+        await tx.content.updateMany({
+          where: {
+            stageId,
+            versionId: draftId,
+            organizationId,
+            position: { gt: source.position },
+          },
+          data: { position: { increment: 1 } },
+        });
+
+        const created = await tx.content.create({
+          data: {
+            stageId,
+            versionId: draftId,
+            organizationId,
+            position: source.position + 1,
+            title: this.copyJson(source.title),
+            required: source.required,
+          },
+        });
+
+        for (const section of source.linkedSections) {
+          await this.cloneSection(
+            tx,
+            section,
+            created.id,
+            section.position,
+            draftId,
+            organizationId,
+          );
+        }
+
+        return tx.content.findUniqueOrThrow({
+          where: {
+            id_versionId_organizationId: {
+              id: created.id,
+              versionId: draftId,
+              organizationId,
+            },
+          },
+          include: CONTENT_INCLUDES,
+        });
+      });
+
+      return new ApiResponse(new ContentEntity(content));
+    } catch (e) {
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to duplicate content. (internal error)',
+      );
+    }
+  }
+  async deleteContent(
+    userId: string,
+    organizationId: string,
+    programId: string,
+    stageId: string,
+    contentId: string,
+  ) {
+    const program = await this.exists(organizationId, programId);
+    const draftId = program.draftVersionId;
+    if (!draftId)
+      throw new UnprocessableEntityException(
+        'No draft version for this program.',
+      );
+
+    await this.stageExists(stageId, draftId, organizationId);
+    await this.contentExists(contentId, draftId, organizationId, stageId);
+
+    try {
+      await this.db.$transaction(async (tx) => {
+        await tx.programVersion.update({
+          where: {
+            id_organizationId: {
+              id: draftId,
+              organizationId,
+            },
+          },
+          data: { lastEditedById: userId },
+          select: { id: true },
+        });
+
+        await tx.section.deleteMany({
+          where: {
+            contentId,
+            versionId: draftId,
+            organizationId,
+          },
+        });
+
+        return await tx.content.delete({
+          where: {
+            id_versionId_organizationId: {
+              id: contentId,
+              versionId: draftId,
+              organizationId,
+            },
+            stageId,
+          },
+        });
+      });
+    } catch (e) {
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to delete content. (internal error)',
+      );
+    }
+  }
   async updateContentsPositions() {}
 
   // sections
@@ -570,6 +744,377 @@ export class BuilderService {
       throw new InternalServerErrorException(
         'Unable to delete section. (internal error)',
       );
+    }
+  }
+  async duplicateSection(
+    userId: string,
+    organizationId: string,
+    programId: string,
+    stageId: string,
+    contentId: string,
+    sectionId: string,
+  ) {
+    const program = await this.exists(organizationId, programId);
+    const draftId = program.draftVersionId;
+    if (!draftId)
+      throw new UnprocessableEntityException(
+        'No draft version for this program.',
+      );
+
+    await this.stageExists(stageId, draftId, organizationId);
+    await this.contentExists(contentId, draftId, organizationId, stageId);
+    await this.sectionExists(sectionId, draftId, organizationId, contentId);
+
+    try {
+      const section = await this.db.$transaction(async (tx) => {
+        await tx.programVersion.update({
+          where: {
+            id_organizationId: {
+              id: draftId,
+              organizationId,
+            },
+          },
+          data: { lastEditedById: userId },
+          select: { id: true },
+        });
+
+        const source = await tx.section.findUniqueOrThrow({
+          where: {
+            id_versionId_organizationId: {
+              id: sectionId,
+              versionId: draftId,
+              organizationId,
+            },
+          },
+          include: SECTION_INCLUDES,
+        });
+
+        await tx.section.updateMany({
+          where: {
+            contentId,
+            versionId: draftId,
+            organizationId,
+            position: { gt: source.position },
+          },
+          data: { position: { increment: 1 } },
+        });
+
+        const created = await this.cloneSection(
+          tx,
+          source,
+          contentId,
+          source.position + 1,
+          draftId,
+          organizationId,
+        );
+
+        return tx.section.findUniqueOrThrow({
+          where: {
+            id_versionId_organizationId: {
+              id: created.id,
+              versionId: draftId,
+              organizationId,
+            },
+          },
+          include: SECTION_INCLUDES,
+        });
+      });
+
+      return new ApiResponse(new SectionEntity(section));
+    } catch (e) {
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to duplicate section. (internal error)',
+      );
+    }
+  }
+
+  private copyJson(value: Prisma.JsonValue | null) {
+    return value === null ? Prisma.JsonNull : (value as Prisma.InputJsonValue);
+  }
+
+  private async cloneSection(
+    tx: Prisma.TransactionClient,
+    source: Prisma.SectionGetPayload<{ include: typeof SECTION_INCLUDES }>,
+    contentId: string,
+    position: number,
+    versionId: string,
+    organizationId: string,
+  ) {
+    const created = await tx.section.create({
+      data: {
+        contentId,
+        versionId,
+        organizationId,
+        position,
+        type: source.type,
+        title: this.copyJson(source.title),
+        displayTitle: source.displayTitle,
+        required: source.required,
+      },
+    });
+
+    await this.cloneSectionConfig(
+      tx,
+      source,
+      created.id,
+      versionId,
+      organizationId,
+    );
+
+    return created;
+  }
+
+  private async cloneSectionConfig(
+    tx: Prisma.TransactionClient,
+    source: Prisma.SectionGetPayload<{ include: typeof SECTION_INCLUDES }>,
+    sectionId: string,
+    versionId: string,
+    organizationId: string,
+  ) {
+    const scope = { sectionId, versionId, organizationId };
+
+    switch (source.type) {
+      case SectionType.text: {
+        const src = source.linkedText!;
+        await tx.sectionText.create({
+          data: {
+            ...scope,
+            body: this.copyJson(src.body),
+            wordCount: this.copyJson(src.wordCount),
+          },
+        });
+        break;
+      }
+      case SectionType.image: {
+        const src = source.linkedImage!;
+        await tx.sectionImage.create({
+          data: {
+            ...scope,
+            assetId: src.assetId,
+            alt: this.copyJson(src.alt),
+            caption: this.copyJson(src.caption),
+            decorative: src.decorative,
+          },
+        });
+        break;
+      }
+      case SectionType.video: {
+        const src = source.linkedVideo!;
+        await tx.sectionVideo.create({
+          data: {
+            ...scope,
+            provider: src.provider,
+            externalId: src.externalId,
+            externalHash: src.externalHash,
+            externalIdByLang: this.copyJson(src.externalIdByLang),
+            startSeconds: src.startSeconds,
+            endSeconds: src.endSeconds,
+            transcript: this.copyJson(src.transcript),
+            title: this.copyJson(src.title),
+            thumbnailUrl: src.thumbnailUrl,
+            durationSeconds: src.durationSeconds,
+          },
+        });
+        break;
+      }
+      case SectionType.link: {
+        const src = source.linkedLink!;
+        await tx.sectionLink.create({
+          data: {
+            ...scope,
+            url: src.url,
+            urlByLang: this.copyJson(src.urlByLang),
+            label: this.copyJson(src.label),
+            description: this.copyJson(src.description),
+            display: src.display,
+            target: src.target,
+            ogTitle: this.copyJson(src.ogTitle),
+            ogDescription: this.copyJson(src.ogDescription),
+            ogSiteName: this.copyJson(src.ogSiteName),
+            ogImageAssetId: src.ogImageAssetId,
+            fetchedAt: src.fetchedAt,
+          },
+        });
+        break;
+      }
+      case SectionType.file: {
+        const src = source.linkedFile!;
+        await tx.sectionFile.create({
+          data: {
+            ...scope,
+            assetId: src.assetId,
+            assetIdByLang: this.copyJson(src.assetIdByLang),
+            label: this.copyJson(src.label),
+            description: this.copyJson(src.description),
+            allowDownload: src.allowDownload,
+          },
+        });
+        break;
+      }
+      case SectionType.upload: {
+        const src = source.linkedUpload!;
+        await tx.sectionUpload.create({
+          data: {
+            ...scope,
+            instructions: this.copyJson(src.instructions),
+            acceptedTypes: src.acceptedTypes,
+            maxFiles: src.maxFiles,
+            maxSizeMb: src.maxSizeMb,
+          },
+        });
+        break;
+      }
+      case SectionType.tasklist: {
+        const src = source.linkedTaskList!;
+        await tx.sectionTaskList.create({ data: { ...scope } });
+        for (const item of src.linkedItems) {
+          await tx.taskItem.create({
+            data: {
+              ...scope,
+              position: item.position,
+              label: this.copyJson(item.label),
+              description: this.copyJson(item.description),
+              required: item.required,
+            },
+          });
+        }
+        break;
+      }
+      case SectionType.timeline: {
+        const src = source.linkedTimeline!;
+        await tx.sectionTimeline.create({
+          data: { ...scope, orientation: src.orientation },
+        });
+        for (const item of src.linkedItems) {
+          await tx.timelineItem.create({
+            data: {
+              ...scope,
+              position: item.position,
+              label: this.copyJson(item.label),
+              title: this.copyJson(item.title),
+              body: this.copyJson(item.body),
+              assetId: item.assetId,
+              imageAlt: this.copyJson(item.imageAlt),
+            },
+          });
+        }
+        break;
+      }
+      case SectionType.quiz: {
+        const src = source.linkedQuiz!;
+        await tx.sectionQuiz.create({
+          data: {
+            ...scope,
+            intro: this.copyJson(src.intro),
+            shuffleQuestions: src.shuffleQuestions,
+            shuffleOptions: src.shuffleOptions,
+          },
+        });
+        for (const question of src.linkedQuestions) {
+          const createdQuestion = await tx.quizQuestion.create({
+            data: {
+              ...scope,
+              position: question.position,
+              type: question.type,
+              prompt: this.copyJson(question.prompt),
+              required: question.required,
+              explanation: this.copyJson(question.explanation),
+              assetId: question.assetId,
+              imageAlt: this.copyJson(question.imageAlt),
+            },
+          });
+          for (const option of question.linkedOptions) {
+            await tx.quizQuestionOption.create({
+              data: {
+                questionId: createdQuestion.id,
+                versionId,
+                organizationId,
+                position: option.position,
+                label: this.copyJson(option.label),
+                isCorrect: option.isCorrect,
+              },
+            });
+          }
+        }
+        break;
+      }
+      case SectionType.carousel: {
+        const src = source.linkedCarousel!;
+        await tx.sectionCarousel.create({
+          data: { ...scope, loop: src.loop },
+        });
+        for (const slide of src.linkedSlides) {
+          await tx.carouselSlide.create({
+            data: {
+              ...scope,
+              position: slide.position,
+              assetId: slide.assetId,
+              alt: this.copyJson(slide.alt),
+              decorative: slide.decorative,
+              title: this.copyJson(slide.title),
+              body: this.copyJson(slide.body),
+            },
+          });
+        }
+        break;
+      }
+      case SectionType.form: {
+        const src = source.linkedForm!;
+        await tx.sectionForm.create({
+          data: {
+            ...scope,
+            intro: this.copyJson(src.intro),
+            allowEdit: src.allowEdit,
+          },
+        });
+        for (const page of src.linkedPages) {
+          const createdPage = await tx.formPage.create({
+            data: {
+              ...scope,
+              position: page.position,
+              title: this.copyJson(page.title),
+              description: this.copyJson(page.description),
+            },
+          });
+          for (const field of page.linkedFields) {
+            const createdField = await tx.formField.create({
+              data: {
+                pageId: createdPage.id,
+                versionId,
+                organizationId,
+                position: field.position,
+                type: field.type,
+                label: this.copyJson(field.label),
+                help: this.copyJson(field.help),
+                required: field.required,
+                scaleMin: field.scaleMin,
+                scaleMax: field.scaleMax,
+                scaleMinLabel:
+                  field.scaleMinLabel === null
+                    ? Prisma.DbNull
+                    : (field.scaleMinLabel as Prisma.InputJsonValue),
+                scaleMaxLabel:
+                  field.scaleMaxLabel === null
+                    ? Prisma.DbNull
+                    : (field.scaleMaxLabel as Prisma.InputJsonValue),
+              },
+            });
+            for (const option of field.linkedOptions) {
+              await tx.formFieldOption.create({
+                data: {
+                  fieldId: createdField.id,
+                  versionId,
+                  organizationId,
+                  position: option.position,
+                  label: this.copyJson(option.label),
+                },
+              });
+            }
+          }
+        }
+        break;
+      }
     }
   }
   async updateSectionsPositions() {}
@@ -1372,5 +1917,321 @@ export class BuilderService {
       (lineageId) => !incomingSet.has(lineageId),
     );
     return { existingSet, removed };
+  }
+
+  // unlock conditions
+  async createCondition(
+    userId: string,
+    organizationId: string,
+    programId: string,
+    stageId: string,
+    contentId: string | null,
+    dto: CreateConditionDto,
+  ) {
+    const program = await this.exists(organizationId, programId);
+    const draftId = program.draftVersionId;
+    if (!draftId)
+      throw new UnprocessableEntityException(
+        'No draft version for this program.',
+      );
+
+    await this.stageExists(stageId, draftId, organizationId);
+    if (contentId)
+      await this.contentExists(contentId, draftId, organizationId, stageId);
+
+    if (dto.type === UnlockConditionType.completion) {
+      if (!!dto.requiredContentId === !!dto.requiredStageId)
+        throw new BadRequestException(
+          'Exactly one of requiredContentId or requiredStageId must be set.',
+        );
+
+      if (dto.requiredContentId)
+        await this.contentExistsAnywhere(
+          dto.requiredContentId,
+          draftId,
+          organizationId,
+        );
+      if (dto.requiredStageId)
+        await this.stageExists(dto.requiredStageId, draftId, organizationId);
+
+      const targetNode = contentId ? `content:${contentId}` : `stage:${stageId}`;
+      const requiredNode = dto.requiredContentId
+        ? `content:${dto.requiredContentId}`
+        : `stage:${dto.requiredStageId}`;
+
+      const completions = await this.db.unlockCondition.findMany({
+        where: {
+          versionId: draftId,
+          organizationId,
+          type: UnlockConditionType.completion,
+        },
+        select: {
+          contentId: true,
+          stageId: true,
+          requiredContentId: true,
+          requiredStageId: true,
+        },
+      });
+
+      if (this.wouldCreateCycle(completions, targetNode, requiredNode))
+        throw new ConflictException(
+          'This would create a circular dependency between contents/stages.',
+        );
+    }
+
+    if (dto.type === UnlockConditionType.relativeDays) {
+      const existing = await this.db.unlockCondition.findFirst({
+        where: {
+          versionId: draftId,
+          organizationId,
+          type: UnlockConditionType.relativeDays,
+          ...(contentId ? { contentId } : { stageId }),
+        },
+      });
+      if (existing)
+        throw new ConflictException(
+          'Only one relative-days condition is allowed per target.',
+        );
+    }
+
+    try {
+      const condition = await this.db.$transaction(async (tx) => {
+        await tx.programVersion.update({
+          where: {
+            id_organizationId: {
+              id: draftId,
+              organizationId,
+            },
+          },
+          data: { lastEditedById: userId },
+          select: { id: true },
+        });
+
+        const created = await tx.unlockCondition.create({
+          data: {
+            versionId: draftId,
+            organizationId,
+            contentId: contentId ?? null,
+            stageId: contentId ? null : stageId,
+            type: dto.type,
+            days: dto.type === UnlockConditionType.relativeDays ? dto.days! : null,
+            requiredContentId: dto.requiredContentId ?? null,
+            requiredStageId: dto.requiredStageId ?? null,
+          },
+        });
+
+        return tx.unlockCondition.findUniqueOrThrow({
+          where: { id: created.id },
+          include: UNLOCK_CONDITIONS_INCLUDES,
+        });
+      });
+
+      return new ApiResponse(new UnlockConditionEntity(condition));
+    } catch (e) {
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to create condition. (internal error)',
+      );
+    }
+  }
+
+  async updateCondition(
+    userId: string,
+    organizationId: string,
+    programId: string,
+    stageId: string,
+    contentId: string | null,
+    conditionId: string,
+    dto: UpdateConditionDto,
+  ) {
+    const program = await this.exists(organizationId, programId);
+    const draftId = program.draftVersionId;
+    if (!draftId)
+      throw new UnprocessableEntityException(
+        'No draft version for this program.',
+      );
+
+    await this.stageExists(stageId, draftId, organizationId);
+    if (contentId)
+      await this.contentExists(contentId, draftId, organizationId, stageId);
+
+    const existing = await this.db.unlockCondition.findUnique({
+      where: {
+        id: conditionId,
+        versionId: draftId,
+        organizationId,
+        ...(contentId ? { contentId } : { stageId }),
+      },
+    });
+    if (!existing) throw new NotFoundException('Condition not found.');
+
+    if (existing.type === UnlockConditionType.completion) {
+      if (dto.requiredContentId && dto.requiredStageId)
+        throw new BadRequestException(
+          'Only one of requiredContentId or requiredStageId can be set.',
+        );
+
+      if (dto.requiredContentId)
+        await this.contentExistsAnywhere(
+          dto.requiredContentId,
+          draftId,
+          organizationId,
+        );
+      if (dto.requiredStageId)
+        await this.stageExists(dto.requiredStageId, draftId, organizationId);
+
+      if (dto.requiredContentId || dto.requiredStageId) {
+        const targetNode = contentId
+          ? `content:${contentId}`
+          : `stage:${stageId}`;
+        const requiredNode = dto.requiredContentId
+          ? `content:${dto.requiredContentId}`
+          : `stage:${dto.requiredStageId}`;
+
+        const completions = await this.db.unlockCondition.findMany({
+          where: {
+            versionId: draftId,
+            organizationId,
+            type: UnlockConditionType.completion,
+            id: { not: conditionId },
+          },
+          select: {
+            contentId: true,
+            stageId: true,
+            requiredContentId: true,
+            requiredStageId: true,
+          },
+        });
+
+        if (this.wouldCreateCycle(completions, targetNode, requiredNode))
+          throw new ConflictException(
+            'This would create a circular dependency between contents/stages.',
+          );
+      }
+    }
+
+    try {
+      const condition = await this.db.$transaction(async (tx) => {
+        await tx.programVersion.update({
+          where: {
+            id_organizationId: {
+              id: draftId,
+              organizationId,
+            },
+          },
+          data: { lastEditedById: userId },
+          select: { id: true },
+        });
+
+        await tx.unlockCondition.update({
+          where: { id: conditionId },
+          data:
+            existing.type === UnlockConditionType.relativeDays
+              ? { days: dto.days }
+              : {
+                  requiredContentId: dto.requiredContentId ?? null,
+                  requiredStageId: dto.requiredStageId ?? null,
+                },
+        });
+
+        return tx.unlockCondition.findUniqueOrThrow({
+          where: { id: conditionId },
+          include: UNLOCK_CONDITIONS_INCLUDES,
+        });
+      });
+
+      return new ApiResponse(new UnlockConditionEntity(condition));
+    } catch (e) {
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to update condition. (internal error)',
+      );
+    }
+  }
+
+  async deleteCondition(
+    userId: string,
+    organizationId: string,
+    programId: string,
+    stageId: string,
+    contentId: string | null,
+    conditionId: string,
+  ) {
+    const program = await this.exists(organizationId, programId);
+    const draftId = program.draftVersionId;
+    if (!draftId)
+      throw new UnprocessableEntityException(
+        'No draft version for this program.',
+      );
+
+    await this.stageExists(stageId, draftId, organizationId);
+    if (contentId)
+      await this.contentExists(contentId, draftId, organizationId, stageId);
+
+    try {
+      await this.db.$transaction(async (tx) => {
+        await tx.programVersion.update({
+          where: {
+            id_organizationId: {
+              id: draftId,
+              organizationId,
+            },
+          },
+          data: { lastEditedById: userId },
+          select: { id: true },
+        });
+
+        await tx.unlockCondition.delete({
+          where: {
+            id: conditionId,
+            versionId: draftId,
+            organizationId,
+            ...(contentId ? { contentId } : { stageId }),
+          },
+        });
+      });
+    } catch (e) {
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to delete condition. (internal error)',
+      );
+    }
+  }
+
+  /** Whether adding an edge `targetNode -> requiredNode` (meaning
+   * `targetNode` depends on `requiredNode`'s completion) would close a
+   * cycle, given the existing completion-condition dependency graph. */
+  private wouldCreateCycle(
+    completions: Array<{
+      contentId: string | null;
+      stageId: string | null;
+      requiredContentId: string | null;
+      requiredStageId: string | null;
+    }>,
+    targetNode: string,
+    requiredNode: string,
+  ): boolean {
+    if (targetNode === requiredNode) return true;
+
+    const edges = new Map<string, string[]>();
+    for (const c of completions) {
+      const node = c.contentId ? `content:${c.contentId}` : `stage:${c.stageId}`;
+      const dep = c.requiredContentId
+        ? `content:${c.requiredContentId}`
+        : `stage:${c.requiredStageId}`;
+      if (!edges.has(node)) edges.set(node, []);
+      edges.get(node)!.push(dep);
+    }
+
+    const visited = new Set<string>();
+    const stack = [requiredNode];
+    while (stack.length) {
+      const current = stack.pop()!;
+      if (current === targetNode) return true;
+      if (visited.has(current)) continue;
+      visited.add(current);
+      for (const dep of edges.get(current) ?? []) stack.push(dep);
+    }
+    return false;
   }
 }

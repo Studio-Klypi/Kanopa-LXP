@@ -5,13 +5,15 @@ import {
 import type {
   ApiResponse,
   Content,
+  Nullable,
   Program,
   ProgramVersion,
   Section,
   SectionType,
   Stage,
+  UnlockCondition,
 } from '@kanopa/types';
-import { Language } from '@kanopa/types';
+import { Language, UnlockConditionType } from '@kanopa/types';
 import type { CreateStagePayload } from '~/types/forms/stages/create-stage.form.ts';
 import type { UpdateStagePayload } from '~/types/forms/stages/update-stage.form.ts';
 import type { CreateContentPayload } from '~/types/forms/contents/create-content.form.ts';
@@ -232,6 +234,93 @@ export const useProgram = defineStore('program', {
 
       return state;
     },
+    async duplicateContent(
+      stageId: string,
+      contentId: string,
+    ): Promise<Nullable<Content>> {
+      if (this.loading.duplicate.content.includes(contentId) || !this.program)
+        return null;
+      this.loading.duplicate.content.push(contentId);
+      let created: Nullable<Content> = null;
+
+      try {
+        const response = await $fetch<ApiResponse<Content>>(
+          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/contents/${contentId}/duplicate`,
+          {
+            method: 'POST',
+            ...useApiOptions(),
+          },
+        );
+        created = response.data;
+
+        this.program.draftVersion.stages = this.program.draftVersion.stages.map(
+          stage =>
+            stage.id === stageId
+              ? {
+                  ...stage,
+                  contents: [
+                    ...stage.contents.map(content =>
+                      content.position >= response.data.position
+                        ? { ...content, position: content.position + 1 }
+                        : content,
+                    ),
+                    response.data,
+                  ].sort((a, b) => a.position - b.position),
+                }
+              : stage,
+        );
+      }
+      catch {
+        created = null;
+      }
+      finally {
+        this.loading.duplicate.content.splice(
+          this.loading.duplicate.content.indexOf(contentId),
+          1,
+        );
+      }
+
+      return created;
+    },
+    async deleteContent(stageId: string, contentId: string) {
+      if (this.loading.delete.content.includes(contentId) || !this.program)
+        return false;
+      this.loading.delete.content.push(contentId);
+      let state = true;
+
+      try {
+        await $fetch(
+          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/contents/${contentId}`,
+          {
+            method: 'DELETE',
+            ...useApiOptions(),
+          },
+        );
+
+        this.program.draftVersion.stages = this.program.draftVersion.stages.map(
+          stage =>
+            stage.id === stageId
+              ? {
+                  ...stage,
+                  contents: stage.contents.filter(
+                    content => content.id !== contentId,
+                  ),
+                }
+              : stage,
+        );
+      }
+      catch {
+        state = false;
+      }
+      finally {
+        this.loading.delete.content.splice(
+          this.loading.delete.content.indexOf(contentId),
+          1,
+        );
+      }
+
+      return state;
+    },
 
     // sections
     async createSection(stageId: string, contentId: string, type: SectionType) {
@@ -448,6 +537,62 @@ export const useProgram = defineStore('program', {
 
       return state;
     },
+    async duplicateSection(
+      stageId: string,
+      contentId: string,
+      sectionId: string,
+    ): Promise<Nullable<Section>> {
+      if (this.loading.duplicate.section.includes(sectionId) || !this.program)
+        return null;
+      this.loading.duplicate.section.push(sectionId);
+      let created: Nullable<Section> = null;
+
+      try {
+        const response = await $fetch<ApiResponse<Section>>(
+          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/contents/${contentId}/sections/${sectionId}/duplicate`,
+          {
+            method: 'POST',
+            ...useApiOptions(),
+          },
+        );
+        created = response.data;
+
+        this.program.draftVersion.stages = this.program.draftVersion.stages.map(
+          s =>
+            s.id === stageId
+              ? {
+                  ...s,
+                  contents: s.contents.map(c =>
+                    c.id === contentId
+                      ? {
+                          ...c,
+                          sections: [
+                            ...c.sections.map(sec =>
+                              sec.position >= response.data.position
+                                ? { ...sec, position: sec.position + 1 }
+                                : sec,
+                            ),
+                            response.data,
+                          ].sort((a, b) => a.position - b.position),
+                        }
+                      : c,
+                  ),
+                }
+              : s,
+        );
+      }
+      catch {
+        created = null;
+      }
+      finally {
+        this.loading.duplicate.section.splice(
+          this.loading.duplicate.section.indexOf(sectionId),
+          1,
+        );
+      }
+
+      return created;
+    },
 
     async updateCover(coverId: string | null) {
       if (this.loading.save.cover || !this.program) return false;
@@ -470,6 +615,128 @@ export const useProgram = defineStore('program', {
       }
       finally {
         this.loading.save.cover = false;
+      }
+
+      return state;
+    },
+
+    // conditions
+    async createCondition(
+      target: { stageId: string; contentId?: string },
+      payload: {
+        type: UnlockConditionType;
+        days?: number;
+        requiredContentId?: string;
+        requiredStageId?: string;
+      },
+    ): Promise<Nullable<UnlockCondition>> {
+      if (this.loading.create.condition || !this.program) return null;
+      this.loading.create.condition = true;
+      let created: Nullable<UnlockCondition> = null;
+
+      try {
+        const base = target.contentId
+          ? `stages/${target.stageId}/contents/${target.contentId}`
+          : `stages/${target.stageId}`;
+        const response = await $fetch<ApiResponse<UnlockCondition>>(
+          `${this.apiUrl}/programs/builder/${this.program.id}/${base}/conditions`,
+          {
+            method: 'POST',
+            ...useApiOptions({ body: payload }),
+          },
+        );
+        created = response.data;
+
+        this.program.draftVersion.conditions = [
+          ...this.program.draftVersion.conditions,
+          created,
+        ];
+      }
+      catch {
+        created = null;
+      }
+      finally {
+        this.loading.create.condition = false;
+      }
+
+      return created;
+    },
+    async updateCondition(
+      target: { stageId: string; contentId?: string },
+      conditionId: string,
+      payload: {
+        days?: number;
+        requiredContentId?: string;
+        requiredStageId?: string;
+      },
+    ): Promise<Nullable<UnlockCondition>> {
+      if (this.loading.save.condition.includes(conditionId) || !this.program)
+        return null;
+      this.loading.save.condition.push(conditionId);
+      let updated: Nullable<UnlockCondition> = null;
+
+      try {
+        const base = target.contentId
+          ? `stages/${target.stageId}/contents/${target.contentId}`
+          : `stages/${target.stageId}`;
+        const response = await $fetch<ApiResponse<UnlockCondition>>(
+          `${this.apiUrl}/programs/builder/${this.program.id}/${base}/conditions/${conditionId}`,
+          {
+            method: 'PUT',
+            ...useApiOptions({ body: payload }),
+          },
+        );
+        updated = response.data;
+
+        this.program.draftVersion.conditions = this.program.draftVersion.conditions.map(
+          c => (c.id === conditionId ? updated! : c),
+        );
+      }
+      catch {
+        updated = null;
+      }
+      finally {
+        this.loading.save.condition.splice(
+          this.loading.save.condition.indexOf(conditionId),
+          1,
+        );
+      }
+
+      return updated;
+    },
+    async deleteCondition(
+      target: { stageId: string; contentId?: string },
+      conditionId: string,
+    ) {
+      if (this.loading.delete.condition.includes(conditionId) || !this.program)
+        return false;
+      this.loading.delete.condition.push(conditionId);
+      let state = true;
+
+      try {
+        const base = target.contentId
+          ? `stages/${target.stageId}/contents/${target.contentId}`
+          : `stages/${target.stageId}`;
+        await $fetch(
+          `${this.apiUrl}/programs/builder/${this.program.id}/${base}/conditions/${conditionId}`,
+          {
+            method: 'DELETE',
+            ...useApiOptions(),
+          },
+        );
+
+        this.program.draftVersion.conditions = this.program.draftVersion.conditions.filter(
+          c => c.id !== conditionId,
+        );
+      }
+      catch {
+        state = false;
+      }
+      finally {
+        this.loading.delete.condition.splice(
+          this.loading.delete.condition.indexOf(conditionId),
+          1,
+        );
       }
 
       return state;

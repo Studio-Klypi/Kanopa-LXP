@@ -46,6 +46,8 @@ import { UpdateSectionTextConfigDto } from './dto/section/config/update-text-sec
 import { UpdateSectionTimelineConfigDto } from './dto/section/config/update-timeline-section-config.dto';
 import { UpdateSectionUploadConfigDto } from './dto/section/config/update-upload-section-config.dto';
 import { UpdateSectionVideoConfigDto } from './dto/section/config/update-video-section-config.dto';
+import { CreateConditionDto } from './dto/condition/create-condition.dto';
+import { UpdateConditionDto } from './dto/condition/update-condition.dto';
 
 @ApiTags('Program/Builder')
 @UseGuards(
@@ -168,6 +170,50 @@ export class BuilderController {
       stageId,
       contentId,
       body,
+    );
+  }
+
+  @Delete(':programId/stages/:stageId/contents/:contentId')
+  @ApiOperation({ summary: 'Delete a content' })
+  @ApiNotFoundResponse({ description: 'Program, stage or content not found.' })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async deleteContent(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('contentId') contentId: string,
+  ) {
+    return this.builderService.deleteContent(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      contentId,
+    );
+  }
+
+  @Post(':programId/stages/:stageId/contents/:contentId/duplicate')
+  @ApiOperation({ summary: 'Duplicate a content' })
+  @ApiNotFoundResponse({ description: 'Program, stage or content not found.' })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async duplicateContent(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('contentId') contentId: string,
+  ) {
+    return this.builderService.duplicateContent(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      contentId,
     );
   }
 
@@ -308,6 +354,188 @@ export class BuilderController {
       stageId,
       contentId,
       sectionId,
+    );
+  }
+
+  @Post(
+    ':programId/stages/:stageId/contents/:contentId/sections/:sectionId/duplicate',
+  )
+  @ApiOperation({ summary: 'Duplicate a section' })
+  @ApiNotFoundResponse({
+    description: 'Program, stage, content or section not found.',
+  })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async duplicateSection(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('contentId') contentId: string,
+    @Param('sectionId') sectionId: string,
+  ) {
+    return this.builderService.duplicateSection(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      contentId,
+      sectionId,
+    );
+  }
+
+  // conditions
+  @Post(':programId/stages/:stageId/conditions')
+  @ApiOperation({ summary: 'Create a stage unlock condition' })
+  @ApiBody({ type: CreateConditionDto })
+  @ApiNotFoundResponse({ description: 'Program or stage not found.' })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async createStageCondition(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Body() body: CreateConditionDto,
+  ) {
+    return this.builderService.createCondition(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      null,
+      body,
+    );
+  }
+
+  @Post(':programId/stages/:stageId/contents/:contentId/conditions')
+  @ApiOperation({ summary: 'Create a content unlock condition' })
+  @ApiBody({ type: CreateConditionDto })
+  @ApiNotFoundResponse({ description: 'Program, stage or content not found.' })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async createContentCondition(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('contentId') contentId: string,
+    @Body() body: CreateConditionDto,
+  ) {
+    return this.builderService.createCondition(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      contentId,
+      body,
+    );
+  }
+
+  @Put(':programId/stages/:stageId/conditions/:conditionId')
+  @ApiOperation({ summary: 'Update a stage unlock condition' })
+  @ApiBody({ type: UpdateConditionDto })
+  @ApiNotFoundResponse({
+    description: 'Program, stage or condition not found.',
+  })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async updateStageCondition(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('conditionId') conditionId: string,
+    @Body() body: UpdateConditionDto,
+  ) {
+    return this.builderService.updateCondition(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      null,
+      conditionId,
+      body,
+    );
+  }
+
+  @Put(':programId/stages/:stageId/contents/:contentId/conditions/:conditionId')
+  @ApiOperation({ summary: 'Update a content unlock condition' })
+  @ApiBody({ type: UpdateConditionDto })
+  @ApiNotFoundResponse({
+    description: 'Program, stage, content or condition not found.',
+  })
+  @ApiUnprocessableEntityResponse({
+    description: 'No draft version for this program.',
+  })
+  async updateContentCondition(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('contentId') contentId: string,
+    @Param('conditionId') conditionId: string,
+    @Body() body: UpdateConditionDto,
+  ) {
+    return this.builderService.updateCondition(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      contentId,
+      conditionId,
+      body,
+    );
+  }
+
+  @Delete(':programId/stages/:stageId/conditions/:conditionId')
+  @ApiOperation({ summary: 'Delete a stage unlock condition' })
+  @ApiNotFoundResponse({
+    description: 'Program, stage or condition not found.',
+  })
+  async deleteStageCondition(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('conditionId') conditionId: string,
+  ) {
+    return this.builderService.deleteCondition(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      null,
+      conditionId,
+    );
+  }
+
+  @Delete(
+    ':programId/stages/:stageId/contents/:contentId/conditions/:conditionId',
+  )
+  @ApiOperation({ summary: 'Delete a content unlock condition' })
+  @ApiNotFoundResponse({
+    description: 'Program, stage, content or condition not found.',
+  })
+  async deleteContentCondition(
+    @ActiveUser() user: UserEntity,
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Param('contentId') contentId: string,
+    @Param('conditionId') conditionId: string,
+  ) {
+    return this.builderService.deleteCondition(
+      user.id,
+      organization.id,
+      programId,
+      stageId,
+      contentId,
+      conditionId,
     );
   }
 }

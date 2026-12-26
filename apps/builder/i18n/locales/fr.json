@@ -208,6 +208,50 @@
             ]
           }
         }
+      },
+      "config": {
+        "required": {
+          "title": "Obligatoire pour terminer le module",
+          "description": "Un contenu facultatif peut être sauté sans bloquer la suite."
+        }
+      },
+      "delete": {
+        "title": "Supprimer le contenu",
+        "description": "Supprimer le contenu supprimera également toutes les sections qu'il contient. Les résultats déjà construits sur une version publiée seront conservés."
+      }
+    },
+    "section": {
+      "delete": {
+        "title": "Supprimer la section",
+        "description": "Cette action est irréversible. Les résultats déjà construits sur une version publiée seront conservés."
+      }
+    },
+    "conditions": {
+      "label": "Disponibilité",
+      "free": "Libre",
+      "conditioned": "Sous conditions",
+      "relative-days": {
+        "from-label": "À partir de",
+        "prefix": "J+",
+        "suffix": "après le début de la cohorte",
+        "example": "Avec une cohorte qui démarre le {start} : ouverture le {end}."
+      },
+      "completion": {
+        "label": "Quand l'apprenant a terminé",
+        "placeholder": "Sélectionnez une cible",
+        "group-contents": "Contenus",
+        "group-stages": "Modules"
+      },
+      "summary": {
+        "prefix": "S'ouvre",
+        "relative-days": "à partir de J+{days}",
+        "completion": "quand {titles} est terminé | quand {titles} sont terminés",
+        "and": "et"
+      },
+      "free-switch": {
+        "title": "Repasser en mode libre ?",
+        "description": "Toutes les conditions configurées seront supprimées. Cette action est irréversible.",
+        "confirm": "Supprimer les conditions"
       }
     },
     "stage": {

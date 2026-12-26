@@ -4,6 +4,8 @@ import { Plus } from '@lucide/vue';
 import AddStageDialog from '~/components/program/dialogs/AddStageDialog.vue';
 import CollapsibleStage from '~/components/program/entities/CollapsibleStage.vue';
 import SectionExtendedConfig from '~/components/program/sections/SectionExtendedConfig.vue';
+import StageConfig from '~/components/program/config/StageConfig.vue';
+import ContentConfig from '~/components/program/config/ContentConfig.vue';
 
 const addStageOpen = ref<boolean>(false);
 
@@ -119,14 +121,19 @@ provide('section', section);
       class="shrink-0 w-full max-w-xs bg-background border-l p-4 overflow-y-auto"
     >
       <template v-if="content">
-        <SectionExtendedConfig v-if="sectionId" />
-        <p v-else>
-          content config
-        </p>
+        <SectionExtendedConfig
+          v-if="sectionId"
+          :key="sectionId"
+        />
+        <ContentConfig
+          v-else
+          :key="content.id"
+        />
       </template>
-      <p v-else>
-        stage config
-      </p>
+      <StageConfig
+        v-else
+        :key="stage.id"
+      />
     </aside>
   </UiPage>
 </template>

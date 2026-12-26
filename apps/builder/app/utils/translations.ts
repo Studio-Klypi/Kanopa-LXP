@@ -84,9 +84,9 @@ export function collectSectionTranslationFields(
   section: Section,
 ): SectionTranslationField[] {
   const fields: SectionTranslationField[] = [];
-  if (hasContent(section.title)) {
-    fields.push({ path: [], fieldKey: 'fields.section-title.label', translation: section.title });
-  }
+  // section.title is a pure display override: the UI already falls back to the section
+  // type's own label (e.g. "Texte", "Quiz") when it's empty in the active language, so an
+  // untranslated title never actually degrades anything and shouldn't be tracked at all
 
   // the type claims `config` always matches the section's type, but a freshly created
   // section can reach us before its config exists — treat it as untranslated, not a crash

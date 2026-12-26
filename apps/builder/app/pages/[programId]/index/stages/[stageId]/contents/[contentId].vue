@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useForm } from 'vee-validate';
-import { Settings } from '@lucide/vue';
 import { toTypedSchema } from '@vee-validate/zod';
 import {
   type UpdateContentPayload,
@@ -60,13 +59,6 @@ useAutosave(
               :placeholder="`${$t('fields.title')} (${lang})`"
             />
           </UiFormControl>
-
-          <UiButton
-            variant="outline"
-            size="icon-sm"
-          >
-            <Settings />
-          </UiButton>
         </UiFormItem>
       </UiFormField>
     </header>

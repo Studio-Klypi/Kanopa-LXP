@@ -12,14 +12,22 @@ export interface ProgramState {
       stage: boolean;
       content: boolean;
       section: boolean;
+      condition: boolean;
     };
     save: {
       stage: boolean;
       content: boolean;
       section: List<string>;
       cover: boolean;
+      condition: List<string>;
     };
     delete: {
+      content: List<string>;
+      section: List<string>;
+      condition: List<string>;
+    };
+    duplicate: {
+      content: List<string>;
       section: List<string>;
     };
   };
@@ -35,14 +43,22 @@ export const initialState: ProgramState = {
       stage: false,
       content: false,
       section: false,
+      condition: false,
     },
     save: {
       stage: false,
       content: false,
       section: [],
       cover: false,
+      condition: [],
     },
     delete: {
+      content: [],
+      section: [],
+      condition: [],
+    },
+    duplicate: {
+      content: [],
       section: [],
     },
   },
