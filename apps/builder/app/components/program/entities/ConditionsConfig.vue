@@ -66,27 +66,47 @@ async function handleAdd(type: UnlockConditionType) {
 }
 
 const summary = computed(() => {
+  const formatter = new Intl.ListFormat(lang.value, { style: 'long', type: 'conjunction' });
   const parts: string[] = [];
   if (relative.value)
     parts.push(
       $t('program.conditions.summary.relative-days', { days: relative.value.days ?? 0 }),
     );
-  if (completions.value.length) {
-    const titles = completions.value.map(c => (c.content ?? c.stage)!.title[lang.value]);
-    const formatter = new Intl.ListFormat(lang.value, {
-      style: 'long',
-      type: 'conjunction',
-    });
-    const joined = formatter.format(titles.map(title => `« ${title} »`));
+
+  const stageCompletions = completions.value.filter(c => c.requiredStage);
+  const contentCompletions = completions.value.filter(c => c.requiredContent);
+  const totalCompletions = stageCompletions.length + contentCompletions.length;
+
+  if (totalCompletions) {
+    const targets: string[] = [];
+
+    if (stageCompletions.length) {
+      const titles = stageCompletions.map(c => c.requiredStage!.title[lang.value]);
+      targets.push(
+        $t('program.conditions.summary.completion-stage-label', stageCompletions.length, {
+          named: { titles: formatter.format(titles.map(title => `« ${title} »`)) },
+        }),
+      );
+    }
+
+    if (contentCompletions.length) {
+      const titles = contentCompletions.map(c => c.requiredContent!.title[lang.value]);
+      targets.push(
+        $t('program.conditions.summary.completion-content-label', contentCompletions.length, {
+          named: { titles: formatter.format(titles.map(title => `« ${title} »`)) },
+        }),
+      );
+    }
+
     parts.push(
-      $t('program.conditions.summary.completion', completions.value.length, {
-        named: { titles: joined },
+      $t('program.conditions.summary.completion', totalCompletions, {
+        named: { targets: formatter.format(targets) },
       }),
     );
   }
+
   if (!parts.length) return null;
-  const and = $t('program.conditions.summary.and');
-  return `${$t('program.conditions.summary.prefix')} ${parts.join(` ${and} `)}.`;
+  return `${$t('program.conditions.summary.prefix')} ${formatter.format(parts)}.`;
 });
 </script>
 

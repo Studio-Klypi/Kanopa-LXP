@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronUp, GripVertical, Plus } from '@lucide/vue';
-import type { Content, Stage } from '@kanopa/types';
+import { Calendar, CheckCheck, ChevronDown, ChevronUp, GripVertical, Lock, Plus } from '@lucide/vue';
+import type { Content, Stage, UnlockCondition } from '@kanopa/types';
+import { UnlockConditionType } from '@kanopa/types';
 import { useDraggable, useDropContainer, type DragDropResult } from '@kanopa/dnd';
 import AddContentDialog from '~/components/program/dialogs/AddContentDialog.vue';
 import ContentListItem from '~/components/program/entities/ContentListItem.vue';
@@ -12,8 +13,31 @@ const props = defineProps<{
   showPlaceholderBefore: boolean;
 }>();
 
-const { lang } = storeToRefs(useProgram());
 const store = useProgram();
+const { lang } = storeToRefs(store);
+
+const conditions = computed(() =>
+  (store.program?.draftVersion.conditions ?? []).filter(
+    c => c.stage?.id === props.stage.id,
+  ),
+);
+const relative = computed(
+  () => conditions.value.find(c => c.type === UnlockConditionType.RelativeDays) ?? null,
+);
+const completions = computed(() =>
+  conditions.value.filter(c => c.type === UnlockConditionType.Completion),
+);
+
+function completionLabel(condition: UnlockCondition) {
+  if (condition.requiredContent) {
+    return $t('program.conditions.popover.completion.content', {
+      title: condition.requiredContent.title[lang.value],
+    });
+  }
+  return $t('program.conditions.popover.completion.stage', {
+    title: condition.requiredStage!.title[lang.value],
+  });
+}
 
 const itemEl = ref<HTMLElement | null>(null);
 const handleEl = ref<HTMLElement | null>(null);
@@ -84,6 +108,47 @@ const { insertionIndex: contentInsertionIndex } = useDropContainer<Content>(
           </p>
           <p class="text-xs text-muted-foreground leading-none">Libre</p>
         </div>
+
+        <UiPopover v-if="conditions.length">
+          <UiPopoverTrigger as-child>
+            <span
+              class="shrink-0 text-muted-foreground"
+              @click.prevent.stop
+            >
+              <Lock class="size-3.5" />
+            </span>
+          </UiPopoverTrigger>
+
+          <UiPopoverContent
+            align="end"
+            class="w-72 p-0"
+          >
+            <header class="p-3 border-b">
+              <p class="text-sm font-medium">
+                {{ $t('program.conditions.popover.heading') }}
+              </p>
+            </header>
+
+            <ul class="flex flex-col gap-0.5 p-2">
+              <li
+                v-if="relative"
+                class="flex items-center gap-2 text-sm text-muted-foreground px-1 py-0.5"
+              >
+                <Calendar class="size-3.5 shrink-0" />
+                {{ $t('program.conditions.popover.relative-days', { days: relative.days ?? 0 }) }}
+              </li>
+              <li
+                v-for="condition in completions"
+                :key="condition.id"
+                class="flex items-center gap-2 text-sm text-muted-foreground px-1 py-0.5"
+              >
+                <CheckCheck class="size-3.5 shrink-0" />
+                {{ completionLabel(condition) }}
+              </li>
+            </ul>
+          </UiPopoverContent>
+        </UiPopover>
+
         <UiCollapsibleTrigger
           class="[&>svg]:size-4 [&>svg]:text-muted-foreground"
           @click.prevent.stop

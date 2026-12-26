@@ -245,13 +245,22 @@
       "summary": {
         "prefix": "S'ouvre",
         "relative-days": "à partir de J+{days}",
-        "completion": "quand {titles} est terminé | quand {titles} sont terminés",
-        "and": "et"
+        "completion-stage-label": "le module {titles} | les modules {titles}",
+        "completion-content-label": "le contenu {titles} | les contenus {titles}",
+        "completion": "quand {targets} est terminé | quand {targets} sont terminés"
       },
       "free-switch": {
         "title": "Repasser en mode libre ?",
         "description": "Toutes les conditions configurées seront supprimées. Cette action est irréversible.",
         "confirm": "Supprimer les conditions"
+      },
+      "popover": {
+        "heading": "Conditions de déblocage",
+        "relative-days": "À partir de J+{days}",
+        "completion": {
+          "content": "Quand le contenu « {title} » est terminé",
+          "stage": "Quand le module « {title} » est terminé"
+        }
       }
     },
     "stage": {
