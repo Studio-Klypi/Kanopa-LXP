@@ -1,0 +1,31 @@
+{
+  "name": "@kanopa/dnd",
+  "type": "module",
+  "version": "0.1.0",
+  "license": "CC-BY-NC-ND-4.0",
+  "description": "Kanopa universal drag-and-drop engine (sortable lists, bucket classification, grid layout).",
+  "author": "Loic Maes",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "postinstall": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@atlaskit/pragmatic-drag-and-drop": "^4.0.2",
+    "@atlaskit/pragmatic-drag-and-drop-hitbox": "^3.0.1"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vue": "^3.5.0"
+  }
+}
