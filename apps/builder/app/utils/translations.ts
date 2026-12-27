@@ -412,3 +412,16 @@ export function fallbackTranslation(
   if (!translation) return null;
   return Object.values(translation).find(isFilled) ?? null;
 }
+
+// a muted dot for an untouched language keeps every row visually consistent while still
+// reading as neutral ("nothing here yet") rather than as a problem to fix, unlike the
+// amber dot reserved for a language the author actually started and left unfinished
+export function translationStatusDotClass(
+  language: Language,
+  completeLanguages: Language[],
+  partialLanguages: Language[],
+): string {
+  if (completeLanguages.includes(language)) return 'bg-emerald-600 dark:bg-emerald-500';
+  if (partialLanguages.includes(language)) return 'bg-amber-600 dark:bg-amber-500';
+  return 'bg-muted-foreground/40';
+}

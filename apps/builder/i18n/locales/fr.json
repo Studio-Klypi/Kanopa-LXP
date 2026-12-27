@@ -27,11 +27,7 @@
 
   "translations": {
     "missing": {
-      "trigger": "Traductions manquantes",
-      "heading": "Traductions manquantes ({lang})",
-      "all-complete": "Toutes les traductions sont complètes pour cette langue.",
-      "not-started": "Cette langue n'a pas encore été commencée.",
-      "not-started-count": "{count} champ à traduire au total. | {count} champs à traduire au total.",
+      "trigger": "Traductions en cours",
       "program": "Programme",
       "program-item": "Titre et description",
       "program-hint": "Le titre et la description du programme se modifient depuis ses paramètres.",

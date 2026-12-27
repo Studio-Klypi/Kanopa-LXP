@@ -4,17 +4,30 @@ import {
   CloudUpload,
   DoorOpen,
   Download,
+  Eye,
   FileDown,
   GitCompare,
   Undo2,
 } from '@lucide/vue';
-import MissingTranslationsPopover from '~/components/program/MissingTranslationsPopover.vue';
+import TranslationsStatusPopover from '~/components/program/TranslationsStatusPopover.vue';
 
 const languages = Object.values(Language);
 const program = useActiveProgram();
 const organization = useActiveOrganization();
 
-const { lang } = storeToRefs(useProgram());
+const { lang, completeLanguages, partialLanguages } = storeToRefs(useProgram());
+
+const hasInProgressTranslations = computed(
+  () => partialLanguages.value.length > 0,
+);
+
+function dotClassFor(language: Language): string {
+  return translationStatusDotClass(
+    language,
+    completeLanguages.value,
+    partialLanguages.value,
+  );
+}
 
 function computeLink(path: string): string {
   return `/${program.value.id}/${path.startsWith('/') ? path.substring(1) : path}`;
@@ -23,7 +36,7 @@ function computeLink(path: string): string {
 
 <template>
   <header
-    class="bg-background flex items-center justify-between px-4 py-4 gap-12 border-b"
+    class="bg-background flex items-center justify-between p-3 gap-12 border-b"
   >
     <nav class="flex items-center gap-1">
       <UiDropdownMenu>
@@ -90,87 +103,122 @@ function computeLink(path: string): string {
           {{ $t("navigation.stages-and-contents") }}
         </NuxtLink>
       </UiButton>
-      <UiButton
-        variant="ghost"
-        size="sm"
-        as-child
-      >
-        <NuxtLink
-          :to="computeLink('/badges')"
-          active-class="bg-secondary text-secondary-foreground"
+      <template v-if="false">
+        <UiButton
+          variant="ghost"
+          size="sm"
+          as-child
         >
-          {{ $t("navigation.badges") }}
-        </NuxtLink>
-      </UiButton>
-      <UiButton
-        variant="ghost"
-        size="sm"
-        as-child
-      >
-        <NuxtLink
-          :to="computeLink('/qualiopi-evaluations')"
-          active-class="bg-secondary text-secondary-foreground"
+          <NuxtLink
+            :to="computeLink('/badges')"
+            active-class="bg-secondary text-secondary-foreground"
+          >
+            {{ $t("navigation.badges") }}
+          </NuxtLink>
+        </UiButton>
+        <UiButton
+          variant="ghost"
+          size="sm"
+          as-child
         >
-          {{ $t("navigation.qualiopi-evaluations") }}
-        </NuxtLink>
-      </UiButton>
-      <UiButton
-        variant="ghost"
-        size="sm"
-        as-child
-      >
-        <NuxtLink
-          :to="computeLink('/notifications')"
-          active-class="bg-secondary text-secondary-foreground"
+          <NuxtLink
+            :to="computeLink('/qualiopi-evaluations')"
+            active-class="bg-secondary text-secondary-foreground"
+          >
+            {{ $t("navigation.qualiopi-evaluations") }}
+          </NuxtLink>
+        </UiButton>
+        <UiButton
+          variant="ghost"
+          size="sm"
+          as-child
         >
-          {{ $t("navigation.notifications") }}
-        </NuxtLink>
-      </UiButton>
-      <UiButton
-        variant="ghost"
-        size="sm"
-        as-child
-      >
-        <NuxtLink
-          :to="computeLink('/public-card')"
-          active-class="bg-secondary text-secondary-foreground"
+          <NuxtLink
+            :to="computeLink('/notifications')"
+            active-class="bg-secondary text-secondary-foreground"
+          >
+            {{ $t("navigation.notifications") }}
+          </NuxtLink>
+        </UiButton>
+        <UiButton
+          variant="ghost"
+          size="sm"
+          as-child
         >
-          {{ $t("navigation.public-card") }}
-        </NuxtLink>
-      </UiButton>
+          <NuxtLink
+            :to="computeLink('/public-card')"
+            active-class="bg-secondary text-secondary-foreground"
+          >
+            {{ $t("navigation.public-card") }}
+          </NuxtLink>
+        </UiButton>
+      </template>
     </nav>
 
     <div class="flex items-center gap-2">
-      <UiTabs v-model="lang">
-        <UiTabsList>
-          <div
-            v-for="language in languages"
-            :key="language"
-            class="relative flex items-center"
+      <div
+        class="flex items-center h-8 rounded-md border border-input dark:bg-input/30 px-1 pr-0 gap-1"
+        :class="{ 'px-0!': !hasInProgressTranslations }"
+      >
+        <template v-if="hasInProgressTranslations">
+          <TranslationsStatusPopover />
+          <div class="w-px h-4 bg-border" />
+        </template>
+
+        <UiSelect v-model="lang">
+          <UiSelectTrigger
+            size="sm"
+            class="h-full border-0 shadow-none px-1.5 dark:bg-transparent"
+            :class="{ 'pl-2.5': !hasInProgressTranslations }"
           >
-            <UiTabsTrigger
+            <UiSelectValue />
+          </UiSelectTrigger>
+          <UiSelectContent>
+            <UiSelectItem
+              v-for="language in languages"
+              :key="language"
               :value="language"
-              class="pr-5"
             >
-              <span class="uppercase">
-                {{ language }}
-              </span>
-            </UiTabsTrigger>
+              <span
+                class="block size-1.5 rounded-full shrink-0"
+                :class="dotClassFor(language)"
+              />
+              <span>{{ $t(`common.languages.${language}`) }}</span>
+            </UiSelectItem>
+          </UiSelectContent>
+        </UiSelect>
+      </div>
 
-            <span class="absolute right-1.5 top-1/2 -translate-y-1/2">
-              <MissingTranslationsPopover :language="language" />
-            </span>
-          </div>
-        </UiTabsList>
-      </UiTabs>
+      <UiTooltip>
+        <UiTooltipTrigger as-child>
+          <UiButton
+            variant="outline"
+            size="icon-sm"
+            disabled
+          >
+            <Eye />
+          </UiButton>
+        </UiTooltipTrigger>
+        <UiTooltipContent side="bottom">
+          <p>{{ $t("header.preview") }}</p>
+        </UiTooltipContent>
+      </UiTooltip>
 
-      <UiButton variant="outline">
-        {{ $t("header.preview") }}
-      </UiButton>
-
-      <UiButton>
-        {{ $t("header.publish", { version: program.nextVersionNumber }) }}
-      </UiButton>
+      <UiTooltip>
+        <UiTooltipTrigger as-child>
+          <UiButton
+            size="icon-sm"
+            disabled
+          >
+            <CloudUpload />
+          </UiButton>
+        </UiTooltipTrigger>
+        <UiTooltipContent side="bottom">
+          <p>
+            {{ $t("header.publish", { version: program.nextVersionNumber }) }}
+          </p>
+        </UiTooltipContent>
+      </UiTooltip>
     </div>
   </header>
 </template>
