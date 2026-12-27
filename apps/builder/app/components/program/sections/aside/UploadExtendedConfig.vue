@@ -46,7 +46,7 @@ function toggleType(type: FileCategory) {
   else form.setFieldValue('acceptedTypes', [...existingTypes, type]);
 }
 
-useAutosave(
+const { status } = useAutosave(
   () => form.values,
   async values =>
     store.updateSectionConfig(
@@ -68,6 +68,8 @@ useAutosave(
 
 <template>
   <div class="flex flex-col gap-4">
+    <AutosaveError :status="status" />
+
     <UiFormField name="acceptedTypes">
       <UiFormItem>
         <UiFormLabel>{{ $t("fields.accepted-types") }}</UiFormLabel>

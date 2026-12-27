@@ -30,7 +30,7 @@ const form = useForm({
   keepValuesOnUnmount: true,
 });
 
-useAutosave(
+const { status } = useAutosave(
   () => form.values,
   async values =>
     await store.updateSectionConfig(
@@ -52,6 +52,8 @@ useAutosave(
 
 <template>
   <div class="flex flex-col gap-4">
+    <AutosaveError :status="status" />
+
     <UiFormField
       v-slot="{ value, handleChange }"
       name="assetId"

@@ -63,7 +63,7 @@ function removeStep(index: number) {
   form.setFieldValue('items', items);
 }
 
-useAutosave(
+const { status } = useAutosave(
   () => form.values,
   async values =>
     await store.updateSectionConfig(
@@ -85,6 +85,8 @@ useAutosave(
 
 <template>
   <div class="flex flex-col gap-4">
+    <AutosaveError :status="status" />
+
     <div class="flex flex-col gap-1">
       <div
         v-for="(item, index) in form.values.items"

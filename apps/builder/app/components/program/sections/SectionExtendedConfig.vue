@@ -50,7 +50,7 @@ const form = useForm({
   keepValuesOnUnmount: true,
 });
 
-useAutosave(
+const { status } = useAutosave(
   () => form.values,
   async values =>
     store.updateSection(
@@ -82,6 +82,8 @@ useAutosave(
 
       <UiSpinner v-if="loading.save.section.includes(section.id)" />
     </header>
+
+    <AutosaveError :status="status" />
 
     <div class="flex flex-col gap-4">
       <UiFormField

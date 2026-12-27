@@ -24,7 +24,7 @@ const form = useForm({
   keepValuesOnUnmount: true,
 });
 
-useAutosave(
+const { status } = useAutosave(
   () => form.values,
   async values =>
     await store.updateSectionConfig(
@@ -46,6 +46,8 @@ useAutosave(
 
 <template>
   <div class="flex flex-col gap-4">
+    <AutosaveError :status="status" />
+
     <div class="flex flex-col @xl/page:flex-row @xl/page:items-end gap-4">
       <UiFormField
         v-slot="{ componentField }"

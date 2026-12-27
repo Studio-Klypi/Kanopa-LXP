@@ -1,4 +1,7 @@
 {
+  "autosave": {
+    "error": "Une erreur est survenue, les dernières modifications n'ont pas été enregistrées."
+  },
   "header": {
     "version": "Version {version}",
     "preview": "Aperçu apprenant",

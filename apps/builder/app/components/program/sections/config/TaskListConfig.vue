@@ -65,7 +65,7 @@ function toggleTaskRequired(index: number) {
   form.setFieldValue('tasks', tasks);
 }
 
-useAutosave(
+const { status } = useAutosave(
   () => form.values,
   async values =>
     store.updateSectionConfig(
@@ -87,6 +87,7 @@ useAutosave(
 
 <template>
   <div class="flex flex-col gap-3">
+    <AutosaveError :status="status" />
     <div
       v-for="(item, index) in form.values.tasks ?? []"
       :key="item.lineageId ?? `tmp_task_${index}`"

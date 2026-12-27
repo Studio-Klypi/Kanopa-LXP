@@ -103,7 +103,7 @@ function removeQuestion(index: number) {
   form.setFieldValue('questions', questions);
 }
 
-useAutosave(
+const { status } = useAutosave(
   () => form.values,
   async values =>
     store.updateSectionConfig(
@@ -125,6 +125,8 @@ useAutosave(
 
 <template>
   <div class="flex flex-col gap-3">
+    <AutosaveError :status="status" />
+
     <UiCard
       v-for="(question, index) in form.values.questions"
       :key="question.lineageId ?? `tmp_question_${index}`"

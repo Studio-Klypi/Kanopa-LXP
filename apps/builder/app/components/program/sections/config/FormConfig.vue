@@ -66,7 +66,7 @@ function removePage(index: number) {
     selectedPageIndex.value = pages.length - 1;
 }
 
-useAutosave(
+const { status } = useAutosave(
   () => form.values,
   async values =>
     store.updateSectionConfig(
@@ -88,6 +88,8 @@ useAutosave(
 
 <template>
   <div class="flex flex-col gap-3">
+    <AutosaveError :status="status" />
+
     <UiFormField
       v-slot="{ componentField }"
       :name="`intro.${lang}`"

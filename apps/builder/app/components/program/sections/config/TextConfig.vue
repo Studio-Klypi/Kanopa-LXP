@@ -23,7 +23,7 @@ const form = useForm({
 
 const store = useProgram();
 const { lang } = storeToRefs(store);
-useAutosave(
+const { status } = useAutosave(
   () => form.values,
   async values =>
     await store.updateSectionConfig(
@@ -44,6 +44,8 @@ useAutosave(
 </script>
 
 <template>
+  <AutosaveError :status="status" />
+
   <UiFormField
     v-slot="{ componentField }"
     :name="`body.${lang}`"

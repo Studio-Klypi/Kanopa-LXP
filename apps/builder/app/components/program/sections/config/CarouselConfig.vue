@@ -58,7 +58,7 @@ function removeSlide(index: number) {
   form.setFieldValue('slides', slides);
 }
 
-useAutosave(
+const { status } = useAutosave(
   () => form.values,
   async values =>
     await store.updateSectionConfig(
@@ -80,6 +80,8 @@ useAutosave(
 
 <template>
   <div class="flex flex-col gap-4">
+    <AutosaveError :status="status" />
+
     <template v-if="selectedSlideIndex !== -1">
       <CarouselSlideConfig
         :key="
