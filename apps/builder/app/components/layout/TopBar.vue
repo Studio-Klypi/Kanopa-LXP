@@ -9,13 +9,34 @@ import {
   GitCompare,
   Undo2,
 } from '@lucide/vue';
+import { useIntervalFn, useTimeAgoIntl } from '@vueuse/core';
 import TranslationsStatusPopover from '~/components/program/TranslationsStatusPopover.vue';
 
 const languages = Object.values(Language);
 const program = useActiveProgram();
 const organization = useActiveOrganization();
+const { locale } = useI18n();
 
 const { lang, completeLanguages, partialLanguages } = storeToRefs(useProgram());
+
+const updatedAt = computed(() => program.value.draftVersion.updatedAt);
+
+const { timeAgoIntl: savedAt, pause, resume } = useTimeAgoIntl(
+  () => new Date(updatedAt.value),
+  {
+    locale: locale.value,
+    controls: true,
+    scheduler: cb => useIntervalFn(cb, 15000, { immediateCallback: true }),
+  },
+);
+
+// a scheduled tick alone can leave `now` stale right after an autosave bumps updatedAt,
+// making the freshly-saved timestamp look like it's in the future ("dans 14 secondes")
+// until the next tick — restarting the scheduler re-syncs `now` the instant it happens
+watch(updatedAt, () => {
+  pause();
+  resume();
+});
 
 const hasInProgressTranslations = computed(
   () => partialLanguages.value.length > 0,
@@ -156,6 +177,13 @@ function computeLink(path: string): string {
     </nav>
 
     <div class="flex items-center gap-2">
+      <p
+        v-if="program.draftVersion.updatedAt !== program.draftVersion.createdAt"
+        class="text-xs text-muted-foreground"
+      >
+        {{ $t("header.saved", { time: savedAt }) }}
+      </p>
+
       <div
         class="flex items-center h-8 rounded-md border border-input dark:bg-input/30 px-1 pr-0 gap-1"
         :class="{ 'px-0!': !hasInProgressTranslations }"

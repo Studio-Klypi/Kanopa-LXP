@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@kanopa/dnd": "*",
+    "@vueuse/core": "^15.1.0",
     "nuxt": "^4.6.4",
     "vue": "^3.5.45",
     "vue-router": "^5.4.0"

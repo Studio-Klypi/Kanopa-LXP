@@ -6,7 +6,7 @@
     "version": "Version {version}",
     "preview": "Aperçu apprenant",
     "publish": "Publier la version {version}",
-    "saved": "enregistré il y a 2 minutes"
+    "saved": "Enregistré {time}"
   },
   "navigation": {
     "file": {

@@ -94,6 +94,13 @@ export const useProgram = defineStore('program', {
       }
     },
 
+    // the section/stage/content/condition endpoints only ever return the entity they
+    // just touched, never the parent draft version — so the backend's own updatedAt bump
+    // never reaches the client. This approximates it locally right after a successful save.
+    touchDraftVersion() {
+      if (this.program) this.program.draftVersion.updatedAt = new Date();
+    },
+
     // stages
     async createStage(payload: CreateStagePayload) {
       if (this.loading.create.stage || !this.program) return false;
@@ -115,6 +122,7 @@ export const useProgram = defineStore('program', {
           ...this.program.draftVersion.stages,
           response.data,
         ].sort((a, b) => a.position - b.position);
+        this.touchDraftVersion();
       }
       catch {
         state = false;
@@ -144,6 +152,7 @@ export const useProgram = defineStore('program', {
         this.program.draftVersion.stages = this.program.draftVersion.stages.map(
           s => (s.id === response.data.id ? response.data : s),
         );
+        this.touchDraftVersion();
       }
       catch {
         state = false;
@@ -172,6 +181,7 @@ export const useProgram = defineStore('program', {
         this.program.draftVersion.stages = this.program.draftVersion.stages.filter(
           s => s.id !== stageId,
         );
+        this.touchDraftVersion();
       }
       catch {
         state = false;
@@ -209,6 +219,7 @@ export const useProgram = defineStore('program', {
           ),
           created,
         ].sort((a, b) => a.position - b.position);
+        this.touchDraftVersion();
       }
       catch {
         created = null;
@@ -236,6 +247,7 @@ export const useProgram = defineStore('program', {
         ...s,
         position: index,
       }));
+      this.touchDraftVersion();
 
       try {
         await $fetch(
@@ -279,6 +291,7 @@ export const useProgram = defineStore('program', {
                 }
               : stage,
         );
+        this.touchDraftVersion();
       }
       catch {
         state = false;
@@ -320,6 +333,7 @@ export const useProgram = defineStore('program', {
                 }
               : stage,
         );
+        this.touchDraftVersion();
       }
       catch {
         state = false;
@@ -365,6 +379,7 @@ export const useProgram = defineStore('program', {
                 }
               : stage,
         );
+        this.touchDraftVersion();
       }
       catch {
         created = null;
@@ -404,6 +419,7 @@ export const useProgram = defineStore('program', {
                 }
               : stage,
         );
+        this.touchDraftVersion();
       }
       catch {
         state = false;
@@ -484,6 +500,7 @@ export const useProgram = defineStore('program', {
           },
         );
       }
+      this.touchDraftVersion();
 
       try {
         await $fetch(
@@ -538,6 +555,7 @@ export const useProgram = defineStore('program', {
                 }
               : s,
         );
+        this.touchDraftVersion();
       }
       catch {
         state = false;
@@ -588,6 +606,7 @@ export const useProgram = defineStore('program', {
                 }
               : s,
         );
+        this.touchDraftVersion();
       }
       catch {
         state = false;
@@ -657,6 +676,7 @@ export const useProgram = defineStore('program', {
                 }
               : s,
         );
+        this.touchDraftVersion();
       }
       catch {
         state = false;
@@ -703,6 +723,7 @@ export const useProgram = defineStore('program', {
                 }
               : s,
         );
+        this.touchDraftVersion();
       }
       catch {
         state = false;
@@ -759,6 +780,7 @@ export const useProgram = defineStore('program', {
                 }
               : s,
         );
+        this.touchDraftVersion();
       }
       catch {
         created = null;
@@ -820,6 +842,7 @@ export const useProgram = defineStore('program', {
           return content;
         }),
       }));
+      this.touchDraftVersion();
 
       try {
         await $fetch(
@@ -897,6 +920,7 @@ export const useProgram = defineStore('program', {
           ...this.program.draftVersion.conditions,
           created,
         ];
+        this.touchDraftVersion();
       }
       catch {
         created = null;
@@ -937,6 +961,7 @@ export const useProgram = defineStore('program', {
         this.program.draftVersion.conditions = this.program.draftVersion.conditions.map(
           c => (c.id === conditionId ? updated! : c),
         );
+        this.touchDraftVersion();
       }
       catch {
         updated = null;
@@ -974,6 +999,7 @@ export const useProgram = defineStore('program', {
         this.program.draftVersion.conditions = this.program.draftVersion.conditions.filter(
           c => c.id !== conditionId,
         );
+        this.touchDraftVersion();
       }
       catch {
         state = false;
