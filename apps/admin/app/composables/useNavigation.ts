@@ -1,7 +1,7 @@
 import type { LucideIcon } from '@lucide/vue';
 import {
+  BadgeCheck,
   BookBookmark,
-  BookOpen,
   CircleQuestionMark,
   LayoutDashboard,
   Settings,
@@ -103,7 +103,7 @@ export default function useNavigation() {
             enabled: organization.value.qualiopiCertified,
             display:
               hasRole().value && hasFeature(EntitlementKey.Qualiopi).value,
-            icon: BookOpen,
+            icon: BadgeCheck,
           },
           {
             key: 'settings',

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import OrganizationSelector from '@kanopa/design/app/components/menus/OrganizationSelector.vue';
 import {
+  BookOpen,
   Calendar,
   ChevronsUpDown,
   LibraryBig,
@@ -219,6 +220,25 @@ const learnersProgress = computed(() => {
           >
             <PartyPopper />
             {{ $t("navigation.news") }}
+            <SquareArrowOutUpRight
+              v-if="false"
+              class="size-3! text-muted-foreground! ml-auto"
+            />
+            <UiBadge
+              variant="secondary"
+              class="ml-auto"
+            >
+              {{ $t("common.labels.soon") }}
+            </UiBadge>
+          </UiSidebarMenuButton>
+        </UiSidebarMenuItem>
+        <UiSidebarMenuItem>
+          <UiSidebarMenuButton
+            :tooltip="$t('navigation.docs')"
+            disabled
+          >
+            <BookOpen />
+            {{ $t("navigation.docs") }}
             <SquareArrowOutUpRight
               v-if="false"
               class="size-3! text-muted-foreground! ml-auto"
