@@ -22,11 +22,13 @@ export interface ProgramState {
       condition: List<string>;
     };
     delete: {
+      stage: List<string>;
       content: List<string>;
       section: List<string>;
       condition: List<string>;
     };
     duplicate: {
+      stage: List<string>;
       content: List<string>;
       section: List<string>;
     };
@@ -53,11 +55,13 @@ export const initialState: ProgramState = {
       condition: [],
     },
     delete: {
+      stage: [],
       content: [],
       section: [],
       condition: [],
     },
     duplicate: {
+      stage: [],
       content: [],
       section: [],
     },
