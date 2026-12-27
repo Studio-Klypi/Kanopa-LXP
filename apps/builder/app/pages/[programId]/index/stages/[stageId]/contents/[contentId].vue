@@ -8,7 +8,7 @@ import {
 import AddSectionDialog from '~/components/program/dialogs/AddSectionDialog.vue';
 import SectionCard from '~/components/program/sections/SectionCard.vue';
 import type { Nullable, Section } from '@kanopa/types';
-import { useDropContainer, type DragDropResult } from '@kanopa/dnd';
+import { type DragDropResult, useDropContainer } from '@kanopa/dnd';
 
 const store = useProgram();
 const { lang } = storeToRefs(store);
@@ -71,7 +71,7 @@ useAutosave(
   >
     <header class="shrink-0 flex flex-col gap-2">
       <p class="text-sm text-muted-foreground">
-        {{ stage.title[lang] }} &gt; {{ content.title[lang] }}
+        {{ stage.title[lang] }}
       </p>
 
       <UiFormField
