@@ -1,6 +1,7 @@
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
+import remarkBreaks from 'remark-breaks';
 import remarkRehype from 'remark-rehype';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import rehypeStringify from 'rehype-stringify';
@@ -16,6 +17,13 @@ const schema = {
 const processor = unified()
   .use(remarkParse)
   .use(remarkGfm)
+  // A bare newline is a CommonMark "soft break" — spec-ambiguous on whether
+  // it renders as a space or a line break. Without this, the editor's HTML
+  // output collapses it to a space (HTML whitespace rules), so a line break
+  // the user actually typed silently disappears. This turns every soft break
+  // into a hard one (`<br>`), matching what typing a newline in a WYSIWYG
+  // editor should do.
+  .use(remarkBreaks)
   // allowDangerousHtml defaults to false: raw HTML is escaped as text, never
   // turned into real nodes, so rehype-sanitize isn't the only thing standing
   // between untrusted Markdown and the DOM.
