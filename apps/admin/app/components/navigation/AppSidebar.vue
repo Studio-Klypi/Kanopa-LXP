@@ -116,6 +116,13 @@ const learnersProgress = computed(() => {
               >
                 <component :is="item.icon" />
                 {{ $t(`navigation.${group.key}.${item.key}`) }}
+                <UiBadge
+                  v-if="item.wip"
+                  variant="secondary"
+                  class="ml-auto"
+                >
+                  {{ $t("common.labels.soon") }}
+                </UiBadge>
               </UiSidebarMenuButton>
             </UiSidebarMenuItem>
           </UiSidebarMenu>

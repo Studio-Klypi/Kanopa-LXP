@@ -9,8 +9,12 @@ import {
   UserGroup,
   Users,
 } from '@lucide/vue';
-import type { List } from '@kanopa/types';
-import { EntitlementKey, OrganizationRole } from '@kanopa/types';
+import {
+  EntitlementKey,
+  type List,
+  OrganizationRole,
+  OrganizationType,
+} from '@kanopa/types';
 
 interface NavItem {
   key: string;
@@ -19,6 +23,7 @@ interface NavItem {
   enabled?: boolean;
   icon: LucideIcon;
   exact?: boolean;
+  wip?: boolean;
 }
 
 interface NavGroup {
@@ -61,6 +66,8 @@ export default function useNavigation() {
             display: hasRole(OrganizationRole.Creator, OrganizationRole.Trainer)
               .value,
             icon: UserGroup,
+            enabled: false,
+            wip: true,
           },
         ],
       },
@@ -87,6 +94,8 @@ export default function useNavigation() {
             url: '/users',
             icon: Users,
             display: hasRole().value,
+            enabled: false,
+            wip: true,
           },
           {
             key: 'support',
@@ -96,14 +105,19 @@ export default function useNavigation() {
               OrganizationRole.Support2,
             ).value,
             icon: CircleQuestionMark,
+            enabled: false,
+            wip: true,
           },
           {
             key: 'qualiopi-audit',
             url: '/qualiopi-audit',
-            enabled: organization.value.qualiopiCertified,
+            enabled: organization.value.qualiopiCertified && false, // todo: enable it when developed — @loicmaes
             display:
-              hasRole().value && hasFeature(EntitlementKey.Qualiopi).value,
+              hasRole().value
+              && hasFeature(EntitlementKey.Qualiopi).value
+              && organization.value.type === OrganizationType.LearningProvider,
             icon: BadgeCheck,
+            wip: true,
           },
           {
             key: 'settings',
