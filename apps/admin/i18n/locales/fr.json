@@ -150,6 +150,7 @@
       },
       "purpose": {
         "programCover": "Couvertures de programme",
+        "stageCover": "Couvertures de module",
         "orgBranding": "Image de marque",
         "sectionImage": "Images de section",
         "sectionFile": "Fichiers de section",
