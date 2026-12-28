@@ -23,6 +23,7 @@ const program = useActiveProgram();
         {{ $t("navigation.file.label") }}
       </UiButton>
     </UiDropdownMenuTrigger>
+
     <UiDropdownMenuContent align="start">
       <UiDropdownMenuGroup>
         <NuxtLink
@@ -42,11 +43,17 @@ const program = useActiveProgram();
           <CloudUpload />
           {{ $t("header.publish", { version: program.nextVersionNumber }) }}
         </UiDropdownMenuItem>
-        <UiDropdownMenuItem disabled>
+        <UiDropdownMenuItem
+          v-if="false"
+          disabled
+        >
           <GitCompare />
           {{ $t("navigation.file.version.compare") }}
         </UiDropdownMenuItem>
-        <UiDropdownMenuItem disabled>
+        <UiDropdownMenuItem
+          v-if="false"
+          disabled
+        >
           <Undo2 />
           {{ $t("navigation.file.version.rollback") }}
         </UiDropdownMenuItem>
