@@ -1,8 +1,20 @@
 <script setup lang="ts">
-import { Calendar, CheckCheck, ChevronDown, ChevronUp, GripVertical, Lock, Plus } from '@lucide/vue';
+import {
+  Calendar,
+  CheckCheck,
+  ChevronDown,
+  ChevronUp,
+  GripVertical,
+  Lock,
+  Plus,
+} from '@lucide/vue';
 import type { Content, Stage, UnlockCondition } from '@kanopa/types';
 import { UnlockConditionType } from '@kanopa/types';
-import { useDraggable, useDropContainer, type DragDropResult } from '@kanopa/dnd';
+import {
+  type DragDropResult,
+  useDraggable,
+  useDropContainer,
+} from '@kanopa/dnd';
 import AddContentDialog from '~/components/program/dialogs/AddContentDialog.vue';
 import ContentListItem from '~/components/program/entities/ContentListItem.vue';
 
@@ -22,7 +34,9 @@ const conditions = computed(() =>
   ),
 );
 const relative = computed(
-  () => conditions.value.find(c => c.type === UnlockConditionType.RelativeDays) ?? null,
+  () =>
+    conditions.value.find(c => c.type === UnlockConditionType.RelativeDays)
+    ?? null,
 );
 const completions = computed(() =>
   conditions.value.filter(c => c.type === UnlockConditionType.Completion),
@@ -94,7 +108,8 @@ const { insertionIndex: contentInsertionIndex } = useDropContainer<Content>(
       <NuxtLink
         :to="useProgramLink(`/stages/${stage.id}`).value"
         draggable="false"
-        class="flex items-center gap-2"
+        class="flex items-center gap-2 py-2 px-2 -mx-2 rounded-md"
+        exact-active-class="bg-primary/15 text-primary"
       >
         <span
           ref="handleEl"
@@ -125,7 +140,7 @@ const { insertionIndex: contentInsertionIndex } = useDropContainer<Content>(
           >
             <header class="p-3 border-b">
               <p class="text-sm font-medium">
-                {{ $t('program.conditions.popover.heading') }}
+                {{ $t("program.conditions.popover.heading") }}
               </p>
             </header>
 
@@ -135,7 +150,11 @@ const { insertionIndex: contentInsertionIndex } = useDropContainer<Content>(
                 class="flex items-center gap-2 text-sm text-muted-foreground px-1 py-0.5"
               >
                 <Calendar class="size-3.5 shrink-0" />
-                {{ $t('program.conditions.popover.relative-days', { days: relative.days ?? 0 }) }}
+                {{
+                  $t("program.conditions.popover.relative-days", {
+                    days: relative.days ?? 0,
+                  })
+                }}
               </li>
               <li
                 v-for="condition in completions"
@@ -159,7 +178,7 @@ const { insertionIndex: contentInsertionIndex } = useDropContainer<Content>(
       </NuxtLink>
 
       <UiCollapsibleContent>
-        <div class="flex flex-col gap-0.5 pt-2">
+        <div class="flex flex-col gap-0.5 pt-0.5">
           <div
             ref="contentsEl"
             class="flex flex-col gap-0.5"
