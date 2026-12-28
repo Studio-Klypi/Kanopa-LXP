@@ -1,34 +1,27 @@
 <script setup lang="ts">
-import { Language, StringUtils } from '@kanopa/types';
-import {
-  CloudUpload,
-  DoorOpen,
-  Download,
-  Eye,
-  FileDown,
-  GitCompare,
-  Undo2,
-} from '@lucide/vue';
+import { Language } from '@kanopa/types';
+import { CloudUpload, Eye } from '@lucide/vue';
 import { useIntervalFn, useTimeAgoIntl } from '@vueuse/core';
 import TranslationsStatusPopover from '~/components/program/TranslationsStatusPopover.vue';
+import ProgramActions from '~/components/layout/ProgramActions.vue';
 
 const languages = Object.values(Language);
 const program = useActiveProgram();
-const organization = useActiveOrganization();
 const { locale } = useI18n();
 
 const { lang, completeLanguages, partialLanguages } = storeToRefs(useProgram());
 
 const updatedAt = computed(() => program.value.draftVersion.updatedAt);
 
-const { timeAgoIntl: savedAt, pause, resume } = useTimeAgoIntl(
-  () => new Date(updatedAt.value),
-  {
-    locale: locale.value,
-    controls: true,
-    scheduler: cb => useIntervalFn(cb, 15000, { immediateCallback: true }),
-  },
-);
+const {
+  timeAgoIntl: savedAt,
+  pause,
+  resume,
+} = useTimeAgoIntl(() => new Date(updatedAt.value), {
+  locale: locale.value,
+  controls: true,
+  scheduler: cb => useIntervalFn(cb, 15000, { immediateCallback: true }),
+});
 
 // a scheduled tick alone can leave `now` stale right after an autosave bumps updatedAt,
 // making the freshly-saved timestamp look like it's in the future ("dans 14 secondes")
@@ -60,57 +53,7 @@ function computeLink(path: string): string {
     class="bg-background flex items-center justify-between p-3 gap-12 border-b"
   >
     <nav class="flex items-center gap-1">
-      <UiDropdownMenu>
-        <UiDropdownMenuTrigger as-child>
-          <UiButton
-            size="sm"
-            variant="ghost"
-          >
-            {{ $t("navigation.file.label") }}
-          </UiButton>
-        </UiDropdownMenuTrigger>
-        <UiDropdownMenuContent align="start">
-          <UiDropdownMenuGroup>
-            <NuxtLink
-              :to="`${StringUtils.replace(useRuntimeConfig().public.apps.admin, { alias: organization.alias })}/programs/${program.id}`"
-              external
-            >
-              <UiDropdownMenuItem>
-                <DoorOpen />
-                {{ $t("common.buttons.close") }}
-              </UiDropdownMenuItem>
-            </NuxtLink>
-          </UiDropdownMenuGroup>
-          <UiDropdownMenuSeparator />
-
-          <UiDropdownMenuGroup>
-            <UiDropdownMenuItem disabled>
-              <CloudUpload />
-              {{ $t("header.publish", { version: program.nextVersionNumber }) }}
-            </UiDropdownMenuItem>
-            <UiDropdownMenuItem disabled>
-              <GitCompare />
-              {{ $t("navigation.file.version.compare") }}
-            </UiDropdownMenuItem>
-            <UiDropdownMenuItem disabled>
-              <Undo2 />
-              {{ $t("navigation.file.version.rollback") }}
-            </UiDropdownMenuItem>
-          </UiDropdownMenuGroup>
-          <UiDropdownMenuSeparator />
-
-          <UiDropdownMenuGroup>
-            <UiDropdownMenuItem disabled>
-              <FileDown />
-              {{ $t("navigation.file.download-plan") }}
-            </UiDropdownMenuItem>
-            <UiDropdownMenuItem disabled>
-              <Download />
-              {{ $t("navigation.file.export") }}
-            </UiDropdownMenuItem>
-          </UiDropdownMenuGroup>
-        </UiDropdownMenuContent>
-      </UiDropdownMenu>
+      <ProgramActions />
 
       <UiButton
         variant="ghost"
