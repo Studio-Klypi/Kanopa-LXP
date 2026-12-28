@@ -1,16 +1,14 @@
 import { StringUtils } from '@kanopa/types';
 
 export default defineNuxtRouteMiddleware(() => {
-  const store = useAuth();
-  const { user, organization } = storeToRefs(store);
+  const { user, organization } = storeToRefs(useAuth());
+  const alias = useSubdomain();
 
   if (!user.value) {
     const login = useRuntimeConfig().public.apps.login;
 
-    if (organization.value)
-      useExternalNavigation(
-        StringUtils.replace(login, { alias: organization.value.alias }),
-      );
+    if (alias.value)
+      useExternalNavigation(StringUtils.replace(login, { alias: alias.value }));
     else useExternalNavigation(login.replace('{alias}.', ''));
     return abortNavigation();
   }

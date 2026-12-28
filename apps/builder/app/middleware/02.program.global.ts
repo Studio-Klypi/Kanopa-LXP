@@ -6,7 +6,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const programId = to.params.programId as string;
 
   if (program.value && program.value.id === programId) return;
-  console.log('no program stored or different id');
 
   await store.load(programId);
 
