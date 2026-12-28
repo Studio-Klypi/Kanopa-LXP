@@ -16,6 +16,7 @@ export interface ProgramState {
     };
     save: {
       stage: boolean;
+      stageCover: boolean;
       content: boolean;
       section: List<string>;
       cover: boolean;
@@ -49,6 +50,7 @@ export const initialState: ProgramState = {
     },
     save: {
       stage: false,
+      stageCover: false,
       content: false,
       section: [],
       cover: false,

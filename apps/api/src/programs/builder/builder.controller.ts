@@ -31,6 +31,7 @@ import { CreateStageDto } from './dto/stage/create-stage.dto';
 import { ActiveUser } from '../../common/decorators/active-user.decorator';
 import { UserEntity } from '../../common/entities/auth/user.entity';
 import { UpdateStageDto } from './dto/stage/update-stage.dto';
+import { UpdateStageCoverDto } from './dto/stage/update-stage-cover.dto';
 import { MoveStageDto } from './dto/stage/move-stage.dto';
 import { CreateContentDto } from './dto/content/create-content.dto';
 import { UpdateContentDto } from './dto/content/update-content.dto';
@@ -120,6 +121,24 @@ export class BuilderController {
   ) {
     return this.builderService.updateStage(
       user.id,
+      organization.id,
+      programId,
+      stageId,
+      body,
+    );
+  }
+
+  @Put(':programId/stages/:stageId/cover')
+  @ApiOperation({ summary: 'Update stage cover' })
+  @ApiBody({ type: UpdateStageCoverDto })
+  @ApiNotFoundResponse({ description: 'Program or stage not found.' })
+  async updateStageCover(
+    @ActiveOrganization() organization: OrganizationEntity,
+    @Param('programId') programId: string,
+    @Param('stageId') stageId: string,
+    @Body() body: UpdateStageCoverDto,
+  ) {
+    return this.builderService.updateStageCover(
       organization.id,
       programId,
       stageId,

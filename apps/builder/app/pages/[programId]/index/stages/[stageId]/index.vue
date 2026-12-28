@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { AssetPurpose } from '@kanopa/types';
+import AssetField from '@kanopa/design/app/components/storage/AssetField.vue';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import {
@@ -15,8 +17,13 @@ const form = useForm({
   validationSchema: toTypedSchema(updateStageSchema),
   initialValues: {
     title: stage.value.title,
+    description: stage.value.description,
   },
 });
+
+function onCoverChange(assetId: string | null) {
+  store.updateStageCover(stage.value.id, assetId);
+}
 
 useAutosave(
   () => form.values,
@@ -37,6 +44,13 @@ useAutosave(
     name="program.stage"
     class="gap-4"
   >
+    <AssetField
+      :model-value="stage.cover?.id ?? null"
+      :asset="stage.cover"
+      :purpose="AssetPurpose.StageCover"
+      @update:model-value="onCoverChange"
+    />
+
     <UiFormField
       v-slot="{ componentField }"
       :name="`title.${lang}`"
@@ -52,6 +66,18 @@ useAutosave(
       </UiFormItem>
     </UiFormField>
 
-    <UiCard />
+    <UiFormField
+      v-slot="{ componentField }"
+      :name="`description.${lang}`"
+    >
+      <UiFormItem>
+        <UiFormControl>
+          <UiMarkdownEditor
+            v-bind="componentField"
+            :placeholder="$t('fields.stage.description', { lang })"
+          />
+        </UiFormControl>
+      </UiFormItem>
+    </UiFormField>
   </UiPage>
 </template>

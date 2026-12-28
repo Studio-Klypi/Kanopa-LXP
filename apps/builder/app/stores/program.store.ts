@@ -144,7 +144,11 @@ export const useProgram = defineStore('program', {
           {
             method: 'PUT',
             ...useApiOptions({
-              body: { ...payload, title: normalizeTranslation(payload.title) },
+              body: {
+                ...payload,
+                title: normalizeTranslation(payload.title),
+                description: normalizeTranslation(payload.description),
+              },
             }),
           },
         );
@@ -159,6 +163,34 @@ export const useProgram = defineStore('program', {
       }
       finally {
         this.loading.save.stage = false;
+      }
+
+      return state;
+    },
+    async updateStageCover(stageId: string, coverId: string | null) {
+      if (this.loading.save.stageCover || !this.program) return false;
+      this.loading.save.stageCover = true;
+      let state = true;
+
+      try {
+        const response = await $fetch<ApiResponse<Stage>>(
+          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/cover`,
+          {
+            method: 'PUT',
+            ...useApiOptions({ body: { coverId } }),
+          },
+        );
+
+        this.program.draftVersion.stages = this.program.draftVersion.stages.map(
+          s => (s.id === response.data.id ? response.data : s),
+        );
+        this.touchDraftVersion();
+      }
+      catch {
+        state = false;
+      }
+      finally {
+        this.loading.save.stageCover = false;
       }
 
       return state;

@@ -6,6 +6,7 @@ enum AssetStatus {
 
 enum AssetPurpose {
   programCover
+  stageCover
   orgBranding
   sectionImage
   sectionFile
@@ -42,6 +43,7 @@ model Asset {
   relUploader     User?        @relation(name: "uploader", fields: [uploadedById], references: [id], onDelete: SetNull)
 
   linkedProgramCovers     Program[]
+  linkedStageCovers       Stage[]
   linkedImageSections     SectionImage[]
   linkedFileSections      SectionFile[]
   linkedCarouselSlides    CarouselSlide[]

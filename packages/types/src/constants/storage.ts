@@ -37,6 +37,12 @@ export const STORAGE_PURPOSE_RULES: Record<AssetPurpose, StoragePurposeRule> = {
     maxSizeMb: 10,
     countsTowardQuota: true,
   },
+  [AssetPurpose.StageCover]: {
+    visibility: AssetVisibility.Public,
+    acceptedMimeTypes: IMAGE_MIME_TYPES,
+    maxSizeMb: 10,
+    countsTowardQuota: true,
+  },
   [AssetPurpose.OrgBranding]: {
     visibility: AssetVisibility.Public,
     acceptedMimeTypes: IMAGE_MIME_TYPES,

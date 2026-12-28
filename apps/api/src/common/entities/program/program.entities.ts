@@ -56,6 +56,7 @@ export type ContentPayload = Prisma.ContentGetPayload<object> & {
   linkedSections?: List<SectionPayload>;
 };
 export type StagePayload = Prisma.StageGetPayload<object> & {
+  relCover?: Nullable<AssetPayload>;
   linkedContents?: List<ContentPayload>;
 };
 export type ProgramVersionPayload = Prisma.ProgramVersionGetPayload<object> & {
@@ -233,21 +234,28 @@ export class StageEntity {
   @ApiProperty() lineageId: string;
   @ApiProperty() position: number;
   @ApiProperty({ type: TranslationEntity }) title: TranslationEntity;
+  @ApiProperty({ type: TranslationEntity }) description: TranslationEntity;
   @ApiProperty() required: boolean;
   @ApiProperty() createdAt: Date;
   @ApiProperty() updatedAt: Date;
 
+  @ApiProperty({ type: AssetEntity, nullable: true })
+  cover: Nullable<AssetEntity>;
   @ApiProperty({ type: ContentEntity, isArray: true })
   contents: List<ContentEntity>;
 
   @Exclude() versionId: string;
   @Exclude() organizationId: string;
+  @Exclude() coverId: Nullable<string>;
+  @Exclude() relCover: Nullable<AssetPayload>;
   @Exclude() linkedContents?: List<ContentPayload>;
 
   constructor(partial: StagePayload) {
     Object.assign(this, partial);
 
     this.title = new TranslationEntity(partial.title);
+    this.description = new TranslationEntity(partial.description);
+    this.cover = this.relCover ? new AssetEntity(this.relCover) : null;
     this.contents =
       this.linkedContents?.map((content) => new ContentEntity(content)) ?? [];
   }

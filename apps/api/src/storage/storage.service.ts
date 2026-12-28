@@ -34,6 +34,7 @@ import { QUOTA_EXEMPT_PURPOSES, rulesFor } from './storage-purpose.util';
 /** Purposes the builder's/account's upload endpoint currently serves. */
 const SUPPORTED_PURPOSES: AssetPurpose[] = [
   AssetPurpose.programCover,
+  AssetPurpose.stageCover,
   AssetPurpose.orgBranding,
   AssetPurpose.sectionImage,
   AssetPurpose.sectionFile,

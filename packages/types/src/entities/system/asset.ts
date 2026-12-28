@@ -9,6 +9,7 @@ export enum AssetStatus {
 
 export enum AssetPurpose {
   ProgramCover = 'programCover',
+  StageCover = 'stageCover',
   OrgBranding = 'orgBranding',
   SectionImage = 'sectionImage',
   SectionFile = 'sectionFile',

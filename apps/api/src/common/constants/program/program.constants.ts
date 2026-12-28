@@ -14,6 +14,15 @@ export const CONTENT_INCLUDES = {
 } satisfies Prisma.ContentInclude;
 
 export const STAGE_INCLUDES = {
+  relCover: {
+    include: {
+      relUploader: {
+        include: {
+          linkedPreferences: true,
+        },
+      },
+    },
+  },
   linkedContents: {
     orderBy: {
       position: 'asc',

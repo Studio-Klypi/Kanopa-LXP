@@ -37,6 +37,7 @@ import {
 import { UpdateProgramCoverDto } from './dto/program/update-cover.dto';
 import { CreateStageDto } from './dto/stage/create-stage.dto';
 import { UpdateStageDto } from './dto/stage/update-stage.dto';
+import { UpdateStageCoverDto } from './dto/stage/update-stage-cover.dto';
 import { MoveStageDto } from './dto/stage/move-stage.dto';
 import { CreateContentDto } from './dto/content/create-content.dto';
 import { UpdateContentDto } from './dto/content/update-content.dto';
@@ -258,6 +259,7 @@ export class BuilderService {
             organizationId,
             position: (last._max.position ?? -1) + 1,
             title: TranslationUtils.buildTranslation(dto.title),
+            description: TranslationUtils.buildTranslation(),
           },
           include: {
             ...STAGE_INCLUDES,
@@ -311,6 +313,7 @@ export class BuilderService {
           },
           data: {
             title: TranslationUtils.buildTranslation(dto.title),
+            description: TranslationUtils.buildTranslation(dto.description ?? undefined),
           },
           include: STAGE_INCLUDES,
         });
@@ -321,6 +324,47 @@ export class BuilderService {
       this.logger.error(e);
       throw new InternalServerErrorException(
         'Unable to update stage. (internal error)',
+      );
+    }
+  }
+  async updateStageCover(
+    organizationId: string,
+    programId: string,
+    stageId: string,
+    dto: UpdateStageCoverDto,
+  ) {
+    const program = await this.exists(organizationId, programId);
+    if (!program.draftVersionId)
+      throw new UnprocessableEntityException(
+        'No draft version for this program.',
+      );
+    await this.stageExists(stageId, program.draftVersionId, organizationId);
+
+    try {
+      const stage = await this.db.stage.update({
+        where: {
+          id_versionId_organizationId: {
+            id: stageId,
+            versionId: program.draftVersionId,
+            organizationId,
+          },
+        },
+        data: { coverId: dto.coverId ?? null },
+        include: STAGE_INCLUDES,
+      });
+
+      return new ApiResponse(new StageEntity(stage));
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if (e.code === 'P2025')
+          throw new NotFoundException('Stage not found.');
+        if (e.code === 'P2003')
+          throw new UnprocessableEntityException('Invalid cover asset.');
+      }
+
+      this.logger.error(e);
+      throw new InternalServerErrorException(
+        'Unable to update stage cover. (internal error)',
       );
     }
   }
@@ -441,6 +485,8 @@ export class BuilderService {
             organizationId,
             position: source.position + 1,
             title: this.copyJson(source.title),
+            description: this.copyJson(source.description),
+            coverId: source.coverId,
             required: source.required,
           },
         });

@@ -94,6 +94,8 @@ export interface Stage {
   lineageId: string;
   position: number;
   title: Translation;
+  description: Translation;
+  cover: Nullable<Asset>;
   required: boolean;
   createdAt: Date;
   updatedAt: Date;

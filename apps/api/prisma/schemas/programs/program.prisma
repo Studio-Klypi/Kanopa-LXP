@@ -98,11 +98,14 @@ model Stage {
   lineageId      String   @default(cuid())
   position       Int      @default(0)
   title          Json
+  description    Json
+  coverId        String?
   required       Boolean  @default(true)
   createdAt      DateTime @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime @updatedAt @db.Timestamptz(3)
 
   relVersion ProgramVersion @relation(fields: [versionId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  relCover   Asset?         @relation(fields: [coverId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
 
   linkedContents         Content[]
   linkedUnlockConditions UnlockCondition[] @relation("targetStage")
@@ -111,6 +114,7 @@ model Stage {
   @@unique([id, versionId, organizationId])
   @@unique([versionId, lineageId])
   @@index([versionId, position])
+  @@index([coverId])
   @@map("stages")
 }
 

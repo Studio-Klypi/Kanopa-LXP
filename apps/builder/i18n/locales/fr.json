@@ -103,6 +103,9 @@
     "max-files": "Fichiers",
     "max-size": "Taille max.",
 
+    "stage": {
+      "description": "Description ({lang}, facultative)"
+    },
     "image": {
       "decorative": "Image décorative",
       "alt": "Texte alternatif ({lang})",
@@ -263,9 +266,6 @@
       }
     },
     "stage": {
-      "info": {
-        "title": "Informations"
-      },
       "unlocking": {
         "title": "Déblocage"
       },

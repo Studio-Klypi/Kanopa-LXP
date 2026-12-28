@@ -303,6 +303,9 @@ export function collectTranslations(
 
   for (const stage of program.draftVersion.stages) {
     translations.push(stage.title);
+    // an untouched (all-null) description isn't "missing" anything — it only joins
+    // the tracked set once the author actually starts filling it in some language
+    if (hasContent(stage.description)) translations.push(stage.description);
 
     for (const content of stage.contents) {
       translations.push(content.title);
@@ -363,12 +366,19 @@ export function collectMissingTranslations(
   }
 
   for (const stage of program.draftVersion.stages) {
+    const stageFields: MissingField[] = [];
     if (!isFilled(stage.title[lang])) {
+      stageFields.push({ path: [], fieldKey: 'fields.title' });
+    }
+    if (hasContent(stage.description) && !isFilled(stage.description[lang])) {
+      stageFields.push({ path: [], fieldKey: 'fields.description' });
+    }
+    if (stageFields.length > 0) {
       nodes.push({
         scope: 'stage',
         stageId: stage.id,
         title: stage.title,
-        fields: [{ path: [], fieldKey: 'fields.title' }],
+        fields: stageFields,
       });
     }
 
