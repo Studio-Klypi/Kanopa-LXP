@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FormFieldType } from '@kanopa/types';
+import { FormFieldScaleTemplate, FormFieldType } from '@kanopa/types';
 import { toTypedSchema } from '@vee-validate/zod';
 import type { InferInput, InferOutput } from 'vee-validate';
 import { translatedField } from '~/types/forms/translated-field.schema.ts';
@@ -19,6 +19,9 @@ const formFieldForm = z.object({
   scaleMax: z.number().nullable().optional(),
   scaleMinLabel: translatedField.nullable().optional(),
   scaleMaxLabel: translatedField.nullable().optional(),
+  scaleTemplate: z.enum(FormFieldScaleTemplate).nullable().optional(),
+  numberMin: z.number().nullable().optional(),
+  numberMax: z.number().nullable().optional(),
   options: z.array(formFieldOptionForm),
 });
 

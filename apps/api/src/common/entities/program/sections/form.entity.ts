@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { FormFieldType, Prisma } from '@prisma/client';
+import { FormFieldScaleTemplate, FormFieldType, Prisma } from '@prisma/client';
 import type { List, Nullable } from '@kanopa/types';
 import { Exclude } from 'class-transformer';
 import { TranslationEntity } from '../../translation.entity';
@@ -33,6 +33,10 @@ export class FormFieldEntity {
   scaleMinLabel: Nullable<TranslationEntity>;
   @ApiProperty({ type: TranslationEntity, nullable: true })
   scaleMaxLabel: Nullable<TranslationEntity>;
+  @ApiProperty({ enum: FormFieldScaleTemplate, nullable: true })
+  scaleTemplate: Nullable<FormFieldScaleTemplate>;
+  @ApiProperty({ type: Number, nullable: true }) numberMin: Nullable<number>;
+  @ApiProperty({ type: Number, nullable: true }) numberMax: Nullable<number>;
   @ApiProperty() updatedAt: Date;
 
   @ApiProperty({ type: FormFieldOptionEntity, isArray: true })

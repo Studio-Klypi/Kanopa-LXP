@@ -156,6 +156,34 @@
       "scale-max": "Maximum",
       "scale-min-label": "Libellé du minimum ({lang})",
       "scale-max-label": "Libellé du maximum ({lang})",
+      "scale-template": "Modèle",
+      "scale-presets": {
+        "custom": {
+          "label": "Personnalisé"
+        },
+        "satisfaction": {
+          "label": "Satisfaction",
+          "min": "Très insatisfait",
+          "max": "Très satisfait"
+        },
+        "numeric": {
+          "label": "Numérique",
+          "min": "",
+          "max": ""
+        },
+        "evaluation": {
+          "label": "Évaluation",
+          "min": "Faible",
+          "max": "Excellent"
+        },
+        "alphabetic": {
+          "label": "Alphabétique",
+          "min": "A",
+          "max": "E"
+        }
+      },
+      "number-min": "Minimum",
+      "number-max": "Maximum",
       "allow-edit": "Autoriser la modification des réponses"
     }
   },

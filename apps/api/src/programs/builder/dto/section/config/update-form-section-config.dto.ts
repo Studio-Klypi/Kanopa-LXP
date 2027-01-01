@@ -1,5 +1,5 @@
 import type { Nullable, Translation } from '@kanopa/types';
-import { FormFieldType } from '@prisma/client';
+import { FormFieldScaleTemplate, FormFieldType } from '@prisma/client';
 import {
   IsArray,
   IsBoolean,
@@ -76,6 +76,21 @@ export class UpdateFormFieldDto {
   @IsTranslation()
   @ApiProperty({ type: TranslationDto, nullable: true, required: false })
   scaleMaxLabel?: Nullable<Translation>;
+
+  @IsOptional()
+  @IsEnum(FormFieldScaleTemplate)
+  @ApiProperty({ enum: FormFieldScaleTemplate, nullable: true, required: false })
+  scaleTemplate?: Nullable<FormFieldScaleTemplate>;
+
+  @IsOptional()
+  @IsInt()
+  @ApiProperty({ nullable: true, required: false })
+  numberMin?: Nullable<number>;
+
+  @IsOptional()
+  @IsInt()
+  @ApiProperty({ nullable: true, required: false })
+  numberMax?: Nullable<number>;
 
   @IsArray()
   @ValidateNested({ each: true })

@@ -1601,6 +1601,9 @@ export class BuilderService {
                   field.scaleMaxLabel === null
                     ? Prisma.DbNull
                     : (field.scaleMaxLabel as Prisma.InputJsonValue),
+                scaleTemplate: field.scaleTemplate,
+                numberMin: field.numberMin,
+                numberMax: field.numberMax,
               },
             });
             for (const option of field.linkedOptions) {
@@ -2401,6 +2404,9 @@ export class BuilderService {
                 scaleMaxLabel: field.scaleMaxLabel
                   ? TranslationUtils.buildTranslation(field.scaleMaxLabel)
                   : Prisma.DbNull,
+                scaleTemplate: field.scaleTemplate ?? null,
+                numberMin: field.numberMin ?? null,
+                numberMax: field.numberMax ?? null,
               };
 
               const fieldRow =

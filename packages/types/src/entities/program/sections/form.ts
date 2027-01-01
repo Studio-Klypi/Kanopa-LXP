@@ -13,6 +13,13 @@ export enum FormFieldType {
   Date = "date",
 }
 
+export enum FormFieldScaleTemplate {
+  Satisfaction = "satisfaction",
+  Numeric = "numeric",
+  Evaluation = "evaluation",
+  Alphabetic = "alphabetic",
+}
+
 export interface SectionForm {
   intro: Nullable<Translation>;
   allowEdit: boolean;
@@ -44,6 +51,9 @@ export interface FormField {
   scaleMax: Nullable<number>;
   scaleMinLabel: Nullable<Translation>;
   scaleMaxLabel: Nullable<Translation>;
+  scaleTemplate: Nullable<FormFieldScaleTemplate>;
+  numberMin: Nullable<number>;
+  numberMax: Nullable<number>;
   updatedAt: Date;
 
   options: List<FormFieldOption>;
