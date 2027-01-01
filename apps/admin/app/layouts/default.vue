@@ -23,7 +23,7 @@ const organization = useActiveOrganization();
               :organization
               :urls="{
                 api: useRuntimeConfig().public.api.url,
-                login: useRuntimeConfig().public.apps.login,
+                login: useRuntimeConfig().public.apps.auth.login,
               }"
             />
           </div>

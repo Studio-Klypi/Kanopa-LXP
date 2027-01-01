@@ -54,10 +54,10 @@ const passwordLevel = usePasswordLevel(computed(() => form.values.password));
 const learnLink = computed(() => {
   if (!user.value) return null;
   if (user.value.organizations.length === 1)
-    return StringUtils.replace(useRuntimeConfig().public.apps.learner, {
+    return StringUtils.replace(useRuntimeConfig().public.apps.learn, {
       alias: user.value.organizations[0]!.alias,
     });
-  return useRuntimeConfig().public.apps.learner.replace('{alias}.', '');
+  return useRuntimeConfig().public.apps.learn.replace('{alias}.', '');
 });
 </script>
 

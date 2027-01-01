@@ -14,6 +14,7 @@ definePageMeta({
         return navigateTo('/organizations/new');
       if (user.value.organizations.length === 1) {
         const alias = user.value.organizations[0]!.alias;
+        if (useSubdomain().value === alias) return;
         useExternalNavigation(
           StringUtils.replace(useRuntimeConfig().public.apps.learn, { alias }),
         );

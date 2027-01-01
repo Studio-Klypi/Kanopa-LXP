@@ -18,8 +18,8 @@ const { organization } = storeToRefs(useAuth());
       :organization
       :app="App.Learn"
       :urls="{
-        adminPortal: useRuntimeConfig().public.apps.admin.url,
-        adminSettings: useRuntimeConfig().public.apps.admin.settings,
+        adminPortal: useRuntimeConfig().public.apps.admin,
+        adminSettings: `${useRuntimeConfig().public.apps.admin}/settings`,
         learn: useRuntimeConfig().public.apps.learn,
       }"
     />

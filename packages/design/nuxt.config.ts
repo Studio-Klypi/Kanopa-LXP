@@ -43,11 +43,19 @@ export default defineNuxtConfig({
       api: {
         url: '',
       },
+      website: {
+        url: '',
+      },
       apps: {
-        login: '',
+        auth: {
+          login: '',
+          verify: '',
+        },
         learn: '',
         admin: '',
         builder: '',
+        shop: '',
+        invitation: '',
       },
     },
   },

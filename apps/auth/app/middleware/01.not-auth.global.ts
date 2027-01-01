@@ -9,18 +9,18 @@ export default defineNuxtRouteMiddleware(() => {
   const { organization } = storeToRefs(useOrganization());
   if (organization.value)
     useExternalNavigation(
-      StringUtils.replace(useRuntimeConfig().public.apps.learner, {
+      StringUtils.replace(useRuntimeConfig().public.apps.learn, {
         alias: organization.value.alias,
       }),
     );
   else if (user.value.organizations.length === 1)
     useExternalNavigation(
-      StringUtils.replace(useRuntimeConfig().public.apps.learner, {
+      StringUtils.replace(useRuntimeConfig().public.apps.learn, {
         alias: user.value.organizations[0]!.alias,
       }),
     );
   else
     useExternalNavigation(
-      useRuntimeConfig().public.apps.learner.replace('{alias}.', ''),
+      useRuntimeConfig().public.apps.learn.replace('{alias}.', ''),
     );
 });

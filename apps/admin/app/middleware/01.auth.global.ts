@@ -6,7 +6,7 @@ export default defineNuxtRouteMiddleware(() => {
   const alias = useSubdomain();
 
   if (!user.value) {
-    const login = useRuntimeConfig().public.apps.login;
+    const login = useRuntimeConfig().public.apps.auth.login;
 
     if (alias.value)
       useExternalNavigation(StringUtils.replace(login, { alias: alias.value }));

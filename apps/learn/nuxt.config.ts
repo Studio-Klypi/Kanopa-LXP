@@ -4,24 +4,6 @@ export default defineNuxtConfig({
   ssr: false,
   devtools: { enabled: true },
 
-  runtimeConfig: {
-    public: {
-      api: {
-        url: '',
-      },
-      apps: {
-        auth: {
-          url: '',
-          login: '',
-        },
-        learn: '',
-        admin: {
-          url: '',
-          settings: '',
-        },
-      },
-    },
-  },
   compatibilityDate: '2025-07-15',
   i18n: {
     langDir: 'locales',

@@ -3,13 +3,6 @@ export default defineNuxtConfig({
   extends: ['../../packages/design'],
   ssr: false,
   devtools: { enabled: true },
-  runtimeConfig: {
-    public: {
-      api: {
-        url: '',
-      },
-    },
-  },
   compatibilityDate: '2025-07-15',
   i18n: {
     langDir: 'locales',

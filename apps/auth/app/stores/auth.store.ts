@@ -85,14 +85,14 @@ export const useAuth = defineStore('auth', {
         this.user = response.data;
 
         const organizationToNavigateTo = this.organization
-          ? StringUtils.replace(useRuntimeConfig().public.apps.learner, {
+          ? StringUtils.replace(useRuntimeConfig().public.apps.learn, {
               alias: this.organization.alias,
             })
           : this.user?.organizations.length === 1
-            ? StringUtils.replace(useRuntimeConfig().public.apps.learner, {
+            ? StringUtils.replace(useRuntimeConfig().public.apps.learn, {
                 alias: this.user.organizations[0]!.alias,
               })
-            : useRuntimeConfig().public.apps.learner.replace('{alias}.', '');
+            : useRuntimeConfig().public.apps.learn.replace('{alias}.', '');
         useExternalNavigation(organizationToNavigateTo);
       }
       catch (e) {
