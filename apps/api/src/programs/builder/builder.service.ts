@@ -139,6 +139,40 @@ export class BuilderService {
     if (!section) throw new NotFoundException('Section not found.');
     return section;
   }
+  /**
+   * `moveStage`/`moveContent`/`moveSection` all do the same dance: read a
+   * row's current position, shift its siblings to make room, then write the
+   * new position. Under Postgres's default Read Committed isolation, two of
+   * these running concurrently on the same list (two overlapping drags, or
+   * two browser tabs) can each read a position that's about to change under
+   * them — the individual statements are fine, but combined they leave the
+   * list's positions corrupted, with nothing surfacing it until something
+   * else later sorts by `position` and reveals the drift.
+   *
+   * Running the whole thing at Serializable isolation makes Postgres reject
+   * one of the two transactions outright (error code `P2034`) instead of
+   * silently interleaving them. `fn` must re-read whatever position it needs
+   * from `tx` itself (not from a variable captured before the transaction)
+   * so a retry sees a fresh value rather than replaying a stale one.
+   */
+  private async runSerializedMove<T>(
+    fn: (tx: Prisma.TransactionClient) => Promise<T>,
+  ): Promise<T> {
+    const maxAttempts = 5;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await this.db.$transaction(fn, {
+          isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        });
+      } catch (e) {
+        const isSerializationConflict
+          = e instanceof Prisma.PrismaClientKnownRequestError
+            && e.code === 'P2034';
+        if (!isSerializationConflict || attempt >= maxAttempts) throw e;
+      }
+    }
+  }
+
   /** Unlike `contentExists`, not scoped to a particular stage — a completion
    * condition's required content may live anywhere in the program. */
   private async contentExistsAnywhere(
@@ -555,14 +589,24 @@ export class BuilderService {
         'No draft version for this program.',
       );
 
-    const stage = await this.stageExists(stageId, draftId, organizationId);
+    await this.stageExists(stageId, draftId, organizationId);
 
     try {
-      await this.db.$transaction(async (tx) => {
+      await this.runSerializedMove(async (tx) => {
         await tx.programVersion.update({
           where: { id_organizationId: { id: draftId, organizationId } },
           data: { lastEditedById: userId },
           select: { id: true },
+        });
+
+        const stage = await tx.stage.findUniqueOrThrow({
+          where: {
+            id_versionId_organizationId: {
+              id: stageId,
+              versionId: draftId,
+              organizationId,
+            },
+          },
         });
 
         const count = await tx.stage.count({
@@ -870,23 +914,28 @@ export class BuilderService {
       );
 
     await this.stageExists(stageId, draftId, organizationId);
-    const content = await this.contentExists(
-      contentId,
-      draftId,
-      organizationId,
-      stageId,
-    );
+    await this.contentExists(contentId, draftId, organizationId, stageId);
 
     const targetStageId = dto.toStageId ?? stageId;
     if (targetStageId !== stageId)
       await this.stageExists(targetStageId, draftId, organizationId);
 
     try {
-      await this.db.$transaction(async (tx) => {
+      await this.runSerializedMove(async (tx) => {
         await tx.programVersion.update({
           where: { id_organizationId: { id: draftId, organizationId } },
           data: { lastEditedById: userId },
           select: { id: true },
+        });
+
+        const content = await tx.content.findUniqueOrThrow({
+          where: {
+            id_versionId_organizationId: {
+              id: contentId,
+              versionId: draftId,
+              organizationId,
+            },
+          },
         });
 
         if (targetStageId === stageId) {
@@ -1587,12 +1636,7 @@ export class BuilderService {
 
     await this.stageExists(stageId, draftId, organizationId);
     await this.contentExists(contentId, draftId, organizationId, stageId);
-    const section = await this.sectionExists(
-      sectionId,
-      draftId,
-      organizationId,
-      contentId,
-    );
+    await this.sectionExists(sectionId, draftId, organizationId, contentId);
 
     const targetContentId = dto.toContentId ?? contentId;
     if (targetContentId !== contentId)
@@ -1603,11 +1647,21 @@ export class BuilderService {
       );
 
     try {
-      await this.db.$transaction(async (tx) => {
+      await this.runSerializedMove(async (tx) => {
         await tx.programVersion.update({
           where: { id_organizationId: { id: draftId, organizationId } },
           data: { lastEditedById: userId },
           select: { id: true },
+        });
+
+        const section = await tx.section.findUniqueOrThrow({
+          where: {
+            id_versionId_organizationId: {
+              id: sectionId,
+              versionId: draftId,
+              organizationId,
+            },
+          },
         });
 
         if (targetContentId === contentId) {

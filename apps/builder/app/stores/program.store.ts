@@ -36,6 +36,31 @@ import type { FormConfigPayload } from '~/types/forms/sections/config/form-confi
 import type { FormConfigExtPayload } from '~/types/forms/sections/extended-config/form-config.ext.form.ts';
 import type { MissingTranslationNode } from '~/utils/translations.ts';
 
+// `moveStage`/`moveContent`/`moveSection` apply their local reorder instantly
+// (safe to run concurrently) but each also fires an immediate, undebounced
+// PUT against the same position-shifting logic on the backend. Two of those
+// in flight together (two quick drags, or the same drag firing twice) race
+// at the database: each reads a position that's about to change under the
+// other. Chaining the requests themselves — not the local state — through
+// one promise per move type keeps them from ever overlapping, without
+// slowing down the instant visual reorder.
+function createMoveQueue() {
+  let queue: Promise<unknown> = Promise.resolve();
+
+  return function serialize<T>(run: () => Promise<T>): Promise<T> {
+    const result = queue.then(run, run);
+    queue = result.then(
+      () => {},
+      () => {},
+    );
+    return result;
+  };
+}
+
+const serializeStageMove = createMoveQueue();
+const serializeContentMove = createMoveQueue();
+const serializeSectionMove = createMoveQueue();
+
 export const useProgram = defineStore('program', {
   state: (): ProgramState => ({ ...initialState }),
   getters: {
@@ -282,12 +307,14 @@ export const useProgram = defineStore('program', {
       this.touchDraftVersion();
 
       try {
-        await $fetch(
-          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/position`,
-          {
-            method: 'PUT',
-            ...useApiOptions({ body: { toIndex } }),
-          },
+        await serializeStageMove(() =>
+          $fetch(
+            `${this.apiUrl}/programs/builder/${this.program!.id}/stages/${stageId}/position`,
+            {
+              method: 'PUT',
+              ...useApiOptions({ body: { toIndex } }),
+            },
+          ),
         );
       }
       catch {
@@ -535,14 +562,16 @@ export const useProgram = defineStore('program', {
       this.touchDraftVersion();
 
       try {
-        await $fetch(
-          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/contents/${contentId}/position`,
-          {
-            method: 'PUT',
-            ...useApiOptions({
-              body: { toIndex, toStageId: sameStage ? undefined : toStageId },
-            }),
-          },
+        await serializeContentMove(() =>
+          $fetch(
+            `${this.apiUrl}/programs/builder/${this.program!.id}/stages/${stageId}/contents/${contentId}/position`,
+            {
+              method: 'PUT',
+              ...useApiOptions({
+                body: { toIndex, toStageId: sameStage ? undefined : toStageId },
+              }),
+            },
+          ),
         );
       }
       catch {
@@ -877,17 +906,19 @@ export const useProgram = defineStore('program', {
       this.touchDraftVersion();
 
       try {
-        await $fetch(
-          `${this.apiUrl}/programs/builder/${this.program.id}/stages/${stageId}/contents/${contentId}/sections/${sectionId}/position`,
-          {
-            method: 'PUT',
-            ...useApiOptions({
-              body: {
-                toIndex,
-                toContentId: sameContent ? undefined : toContentId,
-              },
-            }),
-          },
+        await serializeSectionMove(() =>
+          $fetch(
+            `${this.apiUrl}/programs/builder/${this.program!.id}/stages/${stageId}/contents/${contentId}/sections/${sectionId}/position`,
+            {
+              method: 'PUT',
+              ...useApiOptions({
+                body: {
+                  toIndex,
+                  toContentId: sameContent ? undefined : toContentId,
+                },
+              }),
+            },
+          ),
         );
       }
       catch {
