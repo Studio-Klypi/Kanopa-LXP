@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { Plus, Type } from '@lucide/vue';
+import { Plus } from '@lucide/vue';
 import type { Nullable, SectionCarousel } from '@kanopa/types';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
+import { type DragDropResult, useDropContainer } from '@kanopa/dnd';
 import {
   type CarouselConfigPayload,
   carouselConfigSchema,
 } from '~/types/forms/sections/config/carousel-config.form.ts';
 import CarouselSlideConfig from '~/components/program/sections/config/carousel/CarouselSlideConfig.vue';
+import CarouselSlideItem from '~/components/program/sections/config/carousel/CarouselSlideItem.vue';
+
+type Slide = CarouselConfigPayload['slides'][number];
 
 const props = defineProps<{
   stageId: string;
@@ -58,6 +62,35 @@ function removeSlide(index: number) {
   form.setFieldValue('slides', slides);
 }
 
+const slidesGroupId = `carousel-${props.sectionId}-slides`;
+const slidesEl = ref<HTMLElement | null>(null);
+const { insertionIndex: slideInsertionIndex } = useDropContainer<Slide>(
+  slidesEl,
+  {
+    groupId: slidesGroupId,
+    containerId: 'slides',
+    axis: 'horizontal',
+    onDrop: (result: DragDropResult<Slide>) => {
+      if (!result.to) return;
+      const toIndex
+        = result.from.index < result.to.index
+          ? result.to.index - 1
+          : result.to.index;
+
+      const slides = [...(form.values.slides ?? [])];
+      const selected
+        = selectedSlideIndex.value >= 0 ? slides[selectedSlideIndex.value] : null;
+
+      const [moved] = slides.splice(result.from.index, 1);
+      if (!moved) return;
+      slides.splice(toIndex, 0, moved);
+
+      form.setFieldValue('slides', slides);
+      if (selected) selectedSlideIndex.value = slides.indexOf(selected);
+    },
+  },
+);
+
 const { status } = useAutosave(
   () => form.values,
   async values =>
@@ -98,38 +131,26 @@ const { status } = useAutosave(
       <UiSeparator />
     </template>
 
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
-      <div
+    <div
+      ref="slidesEl"
+      class="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3"
+    >
+      <CarouselSlideItem
         v-for="(slide, index) in form.values.slides"
         :key="slide.lineageId ?? `tmp_slide_${index}`"
-        class="flex flex-col gap-2 rounded-md cursor-pointer"
-        @click="
-          () => (selectedSlideIndex = index === selectedSlideIndex ? -1 : index)
-        "
-      >
-        <div
-          class="outline-offset-2 w-full aspect-video rounded-md overflow-hidden"
-          :class="{ 'outline outline-primary': selectedSlideIndex === index }"
-        >
-          <div
-            class="aspect-video w-full bg-muted grid place-items-center [&>svg]:size-4 [&>svg]:text-muted-foreground"
-          >
-            <img
-              v-if="config?.slides[index]?.asset?.url"
-              :src="config?.slides[index]?.asset?.url"
-              :alt="slide.alt?.[lang] ?? ''"
-              class="size-full object-cover"
-            >
-            <Type v-else />
-          </div>
-        </div>
-        <p class="text-xs text-muted-foreground">
-          {{ index + 1 }}. {{ slide.title?.[lang] || "" }}
-        </p>
-      </div>
+        :index
+        :group-id="slidesGroupId"
+        :show-placeholder-before="slideInsertionIndex === index"
+        :selected="selectedSlideIndex === index"
+        :lang
+        :slide
+        :asset="config?.slides[index]?.asset"
+        @select="(i) => (selectedSlideIndex = i === selectedSlideIndex ? -1 : i)"
+      />
 
       <UiButton
         variant="dashed"
+        data-dnd-ignore="true"
         class="aspect-video h-auto!"
         @click="addSlide"
       >

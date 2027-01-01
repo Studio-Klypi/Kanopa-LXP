@@ -23,7 +23,8 @@
         "option": "Ajouter une option",
         "page": "Ajouter une page",
         "field": "Ajouter un champ",
-        "condition": "Ajouter une condition"
+        "condition": "Ajouter une condition",
+        "image": "Ajouter une image"
       },
       "join": {
         "default": "Rejoindre",

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GripVertical, Plus } from '@lucide/vue';
+import { Plus } from '@lucide/vue';
 import {
   type Nullable,
   type SectionTaskList,
@@ -7,11 +7,14 @@ import {
 } from '@kanopa/types';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
+import { type DragDropResult, useDropContainer } from '@kanopa/dnd';
 import {
   tasklistConfigForm,
   type TaskListConfigPayload,
 } from '~/types/forms/sections/config/tasklist-config.form.ts';
-import TaskItemConfig from '~/components/program/sections/config/tasklist/TaskItemConfig.vue';
+import TaskListItem from '~/components/program/sections/config/tasklist/TaskListItem.vue';
+
+type Task = TaskListConfigPayload['tasks'][number];
 
 const props = defineProps<{
   stageId: string;
@@ -65,6 +68,35 @@ function toggleTaskRequired(index: number) {
   form.setFieldValue('tasks', tasks);
 }
 
+const tasksGroupId = `tasklist-${props.sectionId}-tasks`;
+const tasksEl = ref<HTMLElement | null>(null);
+const { insertionIndex: taskInsertionIndex } = useDropContainer<Task>(
+  tasksEl,
+  {
+    groupId: tasksGroupId,
+    containerId: 'tasks',
+    axis: 'vertical',
+    onDrop: (result: DragDropResult<Task>) => {
+      if (!result.to) return;
+      const toIndex
+        = result.from.index < result.to.index
+          ? result.to.index - 1
+          : result.to.index;
+
+      const tasks = [...(form.values.tasks ?? [])];
+      const selected
+        = selectedTaskIndex.value >= 0 ? tasks[selectedTaskIndex.value] : null;
+
+      const [moved] = tasks.splice(result.from.index, 1);
+      if (!moved) return;
+      tasks.splice(toIndex, 0, moved);
+
+      form.setFieldValue('tasks', tasks);
+      if (selected) selectedTaskIndex.value = tasks.indexOf(selected);
+    },
+  },
+);
+
 const { status } = useAutosave(
   () => form.values,
   async values =>
@@ -88,49 +120,30 @@ const { status } = useAutosave(
 <template>
   <div class="flex flex-col gap-3">
     <AutosaveError :status="status" />
+
     <div
-      v-for="(item, index) in form.values.tasks ?? []"
-      :key="item.lineageId ?? `tmp_task_${index}`"
-      class="flex items-center gap-3"
+      ref="tasksEl"
+      class="flex flex-col gap-0.5"
     >
-      <GripVertical class="size-3.5 text-muted-foreground" />
-
-      <UiCheckbox disabled />
-
-      <TaskItemConfig
-        v-if="selectedTaskIndex === index"
+      <TaskListItem
+        v-for="(item, index) in form.values.tasks ?? []"
+        :key="item.lineageId ?? `tmp_task_${index}`"
+        :index
+        :group-id="tasksGroupId"
+        :show-placeholder-before="taskInsertionIndex === index"
+        :open="selectedTaskIndex === index"
         :lang="lang"
-        :index="index"
         :required="!!form.values.tasks?.[index]?.required"
+        :task="item"
+        @update:open="(value) => (selectedTaskIndex = value ? index : -1)"
         @update:required="toggleTaskRequired"
-        @validate="() => (selectedTaskIndex = -1)"
         @remove="removeTask"
       />
       <div
-        v-else
-        class="flex-1 flex items-center justify-between gap-4"
-      >
-        <p
-          class="flex-1 font-medium"
-          @click="selectedTaskIndex = index"
-        >
-          {{ item.label[lang] || "??" }}
-        </p>
-
-        <UiBadge
-          :variant="
-            form.values.tasks?.[index]?.required ? 'default' : 'secondary'
-          "
-          class="cursor-pointer"
-          @click="toggleTaskRequired(index)"
-        >
-          {{
-            $t(
-              `common.labels.${form.values.tasks?.[index]?.required ? "required" : "optional"}`,
-            )
-          }}
-        </UiBadge>
-      </div>
+        v-if="taskInsertionIndex === (form.values.tasks?.length ?? 0)"
+        data-dnd-ignore="true"
+        class="h-0.5 rounded-full bg-primary"
+      />
     </div>
 
     <UiButton

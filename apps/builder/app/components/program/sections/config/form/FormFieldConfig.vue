@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Check, Trash } from '@lucide/vue';
 import { type Language, FormFieldType } from '@kanopa/types';
 import type { FormContext } from 'vee-validate';
 import type {
@@ -8,16 +7,13 @@ import type {
 } from '~/types/forms/sections/config/form-config.form.ts';
 import FormFieldOptions from '~/components/program/sections/config/form/types/FormFieldOptions.vue';
 import FormFieldScale from '~/components/program/sections/config/form/types/FormFieldScale.vue';
+import FormFieldNumber from '~/components/program/sections/config/form/types/FormFieldNumber.vue';
 
 const props = defineProps<{
   pageIndex: number;
   fieldIndex: number;
   lang: Language;
   form: FormContext<FormConfigValues, FormConfigPayload>;
-}>();
-defineEmits<{
-  validate: [];
-  remove: [number];
 }>();
 
 const CHOICE_TYPES = [
@@ -33,65 +29,31 @@ const isChoice = computed(
   () => !!field.value && CHOICE_TYPES.includes(field.value.type),
 );
 const isScale = computed(() => field.value?.type === FormFieldType.Scale);
+const isNumber = computed(() => field.value?.type === FormFieldType.Number);
 </script>
 
 <template>
   <UiCardContent class="flex flex-col gap-3 p-4">
-    <div class="flex items-center gap-2">
-      <UiFormField
-        v-slot="{ componentField }"
-        :name="`pages[${pageIndex}].fields[${fieldIndex}].label.${lang}`"
-      >
-        <UiFormItem class="flex-1">
-          <UiFormControl>
-            <UiInput
-              v-bind="componentField"
-              :placeholder="$t('fields.form.label', { lang })"
-            />
-          </UiFormControl>
-        </UiFormItem>
-      </UiFormField>
-
-      <UiTooltip>
-        <UiTooltipTrigger as-child>
-          <UiButton
-            variant="outline"
-            size="icon"
-            @click="() => $emit('validate')"
-          >
-            <Check />
-          </UiButton>
-        </UiTooltipTrigger>
-        <UiTooltipContent>
-          <p>{{ $t("common.buttons.validate") }}</p>
-        </UiTooltipContent>
-      </UiTooltip>
-      <UiTooltip>
-        <UiTooltipTrigger as-child>
-          <UiButton
-            variant="softDestructive"
-            size="icon"
-            @click="() => $emit('remove', fieldIndex)"
-          >
-            <Trash />
-          </UiButton>
-        </UiTooltipTrigger>
-        <UiTooltipContent>
-          <p>{{ $t("common.buttons.delete.default") }}</p>
-        </UiTooltipContent>
-      </UiTooltip>
-    </div>
+    <UiFormField
+      v-slot="{ componentField }"
+      :name="`pages[${pageIndex}].fields[${fieldIndex}].label.${lang}`"
+    >
+      <UiFormItem>
+        <UiFormLabel>{{ $t('fields.form.label', { lang }) }}</UiFormLabel>
+        <UiFormControl>
+          <UiInput v-bind="componentField" />
+        </UiFormControl>
+      </UiFormItem>
+    </UiFormField>
 
     <UiFormField
       v-slot="{ componentField }"
       :name="`pages[${pageIndex}].fields[${fieldIndex}].help.${lang}`"
     >
       <UiFormItem>
+        <UiFormLabel>{{ $t('fields.form.help', { lang }) }}</UiFormLabel>
         <UiFormControl>
-          <UiInput
-            v-bind="componentField"
-            :placeholder="$t('fields.form.help', { lang })"
-          />
+          <UiInput v-bind="componentField" />
         </UiFormControl>
       </UiFormItem>
     </UiFormField>
@@ -108,6 +70,12 @@ const isScale = computed(() => field.value?.type === FormFieldType.Scale);
       :page-index="pageIndex"
       :field-index="fieldIndex"
       :lang="lang"
+      :form="form"
+    />
+    <FormFieldNumber
+      v-else-if="isNumber"
+      :page-index="pageIndex"
+      :field-index="fieldIndex"
     />
   </UiCardContent>
 </template>

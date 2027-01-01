@@ -18,22 +18,20 @@ defineEmits<{
 <template>
   <UiCard class="flex-1 py-4 gap-4">
     <UiCardContent class="flex flex-col gap-4 px-4">
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex items-end justify-between gap-3">
         <UiFormField
           v-slot="{ componentField }"
           :name="`tasks[${index}].label.${lang}`"
         >
           <UiFormItem class="w-full">
+            <UiFormLabel>{{ $t('fields.task.label', { lang }) }}</UiFormLabel>
             <UiFormControl>
-              <UiInput
-                v-bind="componentField"
-                :placeholder="$t('fields.task.label', { lang })"
-              />
+              <UiInput v-bind="componentField" />
             </UiFormControl>
           </UiFormItem>
         </UiFormField>
 
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-1 shrink-0">
           <UiBadge
             :variant="required ? 'default' : 'secondary'"
             class="cursor-pointer"
@@ -78,11 +76,11 @@ defineEmits<{
         :name="`tasks[${index}].description.${lang}`"
       >
         <UiFormItem>
+          <UiFormLabel>{{ $t('fields.task.description', { lang }) }}</UiFormLabel>
           <UiFormControl>
             <UiTextarea
               v-bind="componentField"
               class="h-24 resize-none"
-              :placeholder="$t('fields.task.description', { lang })"
             />
           </UiFormControl>
         </UiFormItem>

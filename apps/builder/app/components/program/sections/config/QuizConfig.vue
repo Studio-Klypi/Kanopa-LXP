@@ -1,20 +1,23 @@
 <script setup lang="ts">
-import { GripVertical, Plus } from '@lucide/vue';
+import { Plus } from '@lucide/vue';
 import {
-  Language,
   type Nullable,
   QuizQuestionType,
   type SectionQuiz,
   type Translation,
   TranslationUtils,
 } from '@kanopa/types';
-import QuizQuestionConfig from '~/components/program/sections/config/quiz/QuizQuestionConfig.vue';
+import { type DragDropResult, useDropContainer } from '@kanopa/dnd';
+import QuizQuestionItem from '~/components/program/sections/config/quiz/QuizQuestionItem.vue';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import {
   quizConfigForm,
   type QuizConfigPayload,
+  type QuizConfigValues,
 } from '~/types/forms/sections/config/quiz-config.form.ts';
+
+type Question = NonNullable<QuizConfigValues['questions']>[number];
 
 const props = defineProps<{
   stageId: string;
@@ -31,10 +34,13 @@ const store = useProgram();
 const { lang } = storeToRefs(store);
 const { t } = useI18n();
 
-function translateInEveryLanguage(key: string): Translation {
-  return Object.fromEntries(
-    Object.values(Language).map(l => [l, t(key, {}, { locale: l })]),
-  ) as Translation;
+// only seeds the language currently being edited — seeding every language would mark
+// the field as "started" in languages the author never touched (translation-completeness
+// tracking would then flag them as incomplete instead of simply not-started)
+function defaultOptionLabel(key: string): Translation {
+  return TranslationUtils.buildTranslation({
+    [lang.value]: t(key, {}, { locale: lang.value }),
+  } as Translation);
 }
 
 function defaultOptions(type: QuizQuestionType) {
@@ -42,11 +48,11 @@ function defaultOptions(type: QuizQuestionType) {
 
   return [
     {
-      label: translateInEveryLanguage('common.quiz-option.true'),
+      label: defaultOptionLabel('common.quiz-option.true'),
       isCorrect: true,
     },
     {
-      label: translateInEveryLanguage('common.quiz-option.false'),
+      label: defaultOptionLabel('common.quiz-option.false'),
       isCorrect: false,
     },
   ];
@@ -103,6 +109,37 @@ function removeQuestion(index: number) {
   form.setFieldValue('questions', questions);
 }
 
+const questionsGroupId = `quiz-${props.sectionId}-questions`;
+const questionsEl = ref<HTMLElement | null>(null);
+const { insertionIndex: questionInsertionIndex } = useDropContainer<Question>(
+  questionsEl,
+  {
+    groupId: questionsGroupId,
+    containerId: 'questions',
+    axis: 'vertical',
+    onDrop: (result: DragDropResult<Question>) => {
+      if (!result.to) return;
+      const toIndex
+        = result.from.index < result.to.index
+          ? result.to.index - 1
+          : result.to.index;
+
+      const questions = [...(form.values.questions ?? [])];
+      const selected
+        = selectedQuestionIndex.value >= 0
+          ? questions[selectedQuestionIndex.value]
+          : null;
+
+      const [moved] = questions.splice(result.from.index, 1);
+      if (!moved) return;
+      questions.splice(toIndex, 0, moved);
+
+      form.setFieldValue('questions', questions);
+      if (selected) selectedQuestionIndex.value = questions.indexOf(selected);
+    },
+  },
+);
+
 const { status } = useAutosave(
   () => form.values,
   async values =>
@@ -127,94 +164,30 @@ const { status } = useAutosave(
   <div class="flex flex-col gap-3">
     <AutosaveError :status="status" />
 
-    <UiCard
-      v-for="(question, index) in form.values.questions"
-      :key="question.lineageId ?? `tmp_question_${index}`"
-      class="py-0 gap-0"
+    <div
+      ref="questionsEl"
+      class="flex flex-col gap-3"
     >
-      <UiCardHeader
-        class="flex flex-row items-center p-4"
-        @click="
-          () =>
-            (selectedQuestionIndex
-              = selectedQuestionIndex === index ? -1 : index)
-        "
-      >
-        <GripVertical class="size-3.5 text-muted-foreground" />
-
-        <p class="text-sm text-muted-foreground font-medium">
-          {{
-            $t("common.labels.question", index + 1, {
-              named: { index: index + 1 },
-            })
-          }}
-        </p>
-
-        <p
-          v-if="form.values.questions?.[index]?.prompt[lang]"
-          class="truncate"
-        >
-          {{ form.values.questions?.[index]?.prompt[lang] }}
-        </p>
-
-        <UiFormField
-          v-slot="{ componentField }"
-          :name="`questions[${index}].type`"
-        >
-          <UiFormItem class="ml-auto">
-            <UiSelect
-              :model-value="componentField.modelValue"
-              @update:model-value="
-                (value) => changeQuestionType(index, value as QuizQuestionType)
-              "
-            >
-              <UiFormControl>
-                <UiSelectTrigger>
-                  <UiSelectValue />
-                </UiSelectTrigger>
-              </UiFormControl>
-              <UiSelectContent align="end">
-                <UiSelectItem
-                  v-for="type in questionTypes"
-                  :key="type"
-                  :value="type"
-                >
-                  {{ $t(`common.quiz-question-type.${type}`) }}
-                </UiSelectItem>
-              </UiSelectContent>
-            </UiSelect>
-          </UiFormItem>
-        </UiFormField>
-      </UiCardHeader>
-
-      <template v-if="selectedQuestionIndex === index">
-        <QuizQuestionConfig
-          :index="selectedQuestionIndex"
-          :lang
-          :form
-          :asset="config?.questions[selectedQuestionIndex]?.asset"
-          @validate="() => (selectedQuestionIndex = -1)"
-          @remove="removeQuestion"
-        />
-
-        <UiCardFooter class="px-4 pb-4 justify-end">
-          <UiFormField
-            v-slot="{ componentField }"
-            :name="`questions[${index}].required`"
-          >
-            <UiFormItem class="space-y-0 flex items-center gap-2">
-              <UiFormLabel>{{ $t("fields.quiz.required") }}</UiFormLabel>
-              <UiFormControl>
-                <UiSwitch
-                  :model-value="componentField.modelValue"
-                  @update:model-value="componentField['onUpdate:modelValue']"
-                />
-              </UiFormControl>
-            </UiFormItem>
-          </UiFormField>
-        </UiCardFooter>
-      </template>
-    </UiCard>
+      <QuizQuestionItem
+        v-for="(question, index) in form.values.questions"
+        :key="question.lineageId ?? `tmp_question_${index}`"
+        :index
+        :group-id="questionsGroupId"
+        :show-placeholder-before="questionInsertionIndex === index"
+        :open="selectedQuestionIndex === index"
+        :lang
+        :form
+        :config
+        @update:open="(value) => (selectedQuestionIndex = value ? index : -1)"
+        @remove="removeQuestion"
+        @change-type="(type) => changeQuestionType(index, type)"
+      />
+      <div
+        v-if="questionInsertionIndex === (form.values.questions?.length ?? 0)"
+        data-dnd-ignore="true"
+        class="h-0.5 rounded-full bg-primary"
+      />
+    </div>
 
     <UiDropdownMenu>
       <UiDropdownMenuTrigger as-child>

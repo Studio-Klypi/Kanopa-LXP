@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus } from '@lucide/vue';
+import { Plus, X } from '@lucide/vue';
 import type { Nullable, SectionForm } from '@kanopa/types';
 import FormPageConfig from '~/components/program/sections/config/form/FormPageConfig.vue';
 import { useForm } from 'vee-validate';
@@ -95,31 +95,46 @@ const { status } = useAutosave(
       :name="`intro.${lang}`"
     >
       <UiFormItem>
+        <UiFormLabel>{{ $t('fields.form.intro', { lang }) }}</UiFormLabel>
         <UiFormControl>
           <UiTextarea
             v-bind="componentField"
             class="h-20 resize-none"
-            :placeholder="$t('fields.form.intro', { lang })"
           />
         </UiFormControl>
       </UiFormItem>
     </UiFormField>
 
     <div class="flex items-center gap-2 flex-wrap">
-      <UiButton
+      <div
         v-for="(page, index) in form.values.pages"
         :key="page.lineageId ?? `tmp_page_${index}`"
-        :variant="selectedPageIndex === index ? 'default' : 'outline'"
-        size="sm"
-        class="rounded-full"
-        @click="selectedPageIndex = index"
+        class="flex items-center"
       >
-        {{
-          $t("common.labels.page", index + 1, {
-            named: { index: index + 1 },
-          })
-        }}
-      </UiButton>
+        <UiButton
+          :variant="selectedPageIndex === index ? 'default' : 'outline'"
+          size="sm"
+          class="rounded-full"
+          :class="{ 'rounded-r-none': selectedPageIndex === index }"
+          @click="selectedPageIndex = index"
+        >
+          {{
+            $t("common.labels.page", index + 1, {
+              named: { index: index + 1 },
+            })
+          }}
+        </UiButton>
+
+        <UiButton
+          v-if="selectedPageIndex === index"
+          variant="default"
+          size="icon-sm"
+          class="rounded-full rounded-l-none -ml-px"
+          @click="removePage(index)"
+        >
+          <X class="size-3.5" />
+        </UiButton>
+      </div>
 
       <UiButton
         variant="dashed"
@@ -134,10 +149,10 @@ const { status } = useAutosave(
 
     <FormPageConfig
       v-if="form.values.pages?.[selectedPageIndex]"
+      :key="selectedPageIndex"
       :index="selectedPageIndex"
       :lang
       :form
-      @remove="removePage"
     />
   </div>
 </template>

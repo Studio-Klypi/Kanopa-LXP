@@ -8,11 +8,14 @@ import {
 } from '@kanopa/types';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
+import { type DragDropResult, useDropContainer } from '@kanopa/dnd';
 import {
   type TimelineConfigPayload,
   timelineSchema,
 } from '~/types/forms/sections/config/timeline-config.form.ts';
-import TimelineItemConfig from '~/components/program/sections/config/timeline/TimelineItemConfig.vue';
+import TimelineStepItem from '~/components/program/sections/config/timeline/TimelineStepItem.vue';
+
+type Item = TimelineConfigPayload['items'][number];
 
 const props = defineProps<{
   stageId: string;
@@ -60,8 +63,38 @@ function addStep() {
 function removeStep(index: number) {
   const items = [...(form.values.items ?? [])];
   items.splice(index, 1);
+  if (selectedItemIndex.value === index) selectedItemIndex.value = -1;
   form.setFieldValue('items', items);
 }
+
+const itemsGroupId = `timeline-${props.sectionId}-items`;
+const itemsEl = ref<HTMLElement | null>(null);
+const { insertionIndex: itemInsertionIndex } = useDropContainer<Item>(
+  itemsEl,
+  {
+    groupId: itemsGroupId,
+    containerId: 'items',
+    axis: 'vertical',
+    onDrop: (result: DragDropResult<Item>) => {
+      if (!result.to) return;
+      const toIndex
+        = result.from.index < result.to.index
+          ? result.to.index - 1
+          : result.to.index;
+
+      const items = [...(form.values.items ?? [])];
+      const selected
+        = selectedItemIndex.value >= 0 ? items[selectedItemIndex.value] : null;
+
+      const [moved] = items.splice(result.from.index, 1);
+      if (!moved) return;
+      items.splice(toIndex, 0, moved);
+
+      form.setFieldValue('items', items);
+      if (selected) selectedItemIndex.value = items.indexOf(selected);
+    },
+  },
+);
 
 const { status } = useAutosave(
   () => form.values,
@@ -87,61 +120,35 @@ const { status } = useAutosave(
   <div class="flex flex-col gap-4">
     <AutosaveError :status="status" />
 
-    <div class="flex flex-col gap-1">
-      <div
+    <div
+      ref="itemsEl"
+      class="flex flex-col gap-1"
+    >
+      <TimelineStepItem
         v-for="(item, index) in form.values.items"
         :key="item.lineageId ?? `tmp_item_${index}`"
-        class="flex gap-3"
-      >
-        <div
-          class="shrink-0 flex flex-col items-center gap-1 text-muted"
-          :class="{ 'text-primary': selectedItemIndex === index }"
-        >
-          <span
-            class="size-3 rounded-full bg-current"
-            @click="
-              () =>
-                (selectedItemIndex = selectedItemIndex === index ? -1 : index)
-            "
-          />
-          <hr
-            v-if="index < (form.values.items?.length ?? 0) - 1"
-            class="w-0.5 flex-1 bg-current"
-          >
-        </div>
-
-        <div class="flex-1 flex flex-col pb-2">
-          <TimelineItemConfig
-            v-if="selectedItemIndex === index"
-            :lang
-            :index
-            :asset="config?.items[index]?.asset"
-            @validate="() => (selectedItemIndex = -1)"
-            @remove="removeStep"
-          />
-          <div
-            v-else
-            class="flex flex-col"
-            @click="() => (selectedItemIndex = index)"
-          >
-            <p class="text-xs text-muted-foreground mb-1">
-              {{ item.label[lang] || "??" }}
-            </p>
-            <p class="font-medium">
-              {{ item.title[lang] || "??" }}
-            </p>
-            <p v-if="isFilled(item.body?.[lang])">
-              {{ item.body?.[lang] }}
-            </p>
-          </div>
-        </div>
-      </div>
+        :index
+        :count="form.values.items?.length ?? 0"
+        :group-id="itemsGroupId"
+        :show-placeholder-before="itemInsertionIndex === index"
+        :open="selectedItemIndex === index"
+        :lang
+        :item
+        :asset="config?.items[index]?.asset"
+        @update:open="(value) => (selectedItemIndex = value ? index : -1)"
+        @remove="removeStep"
+      />
+      <div
+        v-if="itemInsertionIndex === (form.values.items?.length ?? 0)"
+        data-dnd-ignore="true"
+        class="h-0.5 rounded-full bg-primary"
+      />
     </div>
 
     <UiButton
-      variant="link"
+      variant="outline"
       size="sm"
-      class="self-start px-0!"
+      class="self-start"
       @click="() => addStep()"
     >
       <Plus />

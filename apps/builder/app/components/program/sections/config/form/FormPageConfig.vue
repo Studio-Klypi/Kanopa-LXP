@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { GripVertical, Plus, Trash } from '@lucide/vue';
+import { Plus } from '@lucide/vue';
 import { FormFieldType, type Language, TranslationUtils } from '@kanopa/types';
 import type { FormContext } from 'vee-validate';
+import { type DragDropResult, useDropContainer } from '@kanopa/dnd';
 import type {
   FormConfigPayload,
   FormConfigValues,
 } from '~/types/forms/sections/config/form-config.form.ts';
-import FormFieldConfig from '~/components/program/sections/config/form/FormFieldConfig.vue';
+import FormFieldItem from '~/components/program/sections/config/form/FormFieldItem.vue';
+
+type Field = NonNullable<FormConfigValues['pages']>[number]['fields'][number];
 
 const props = defineProps<{
   index: number;
   lang: Language;
   form: FormContext<FormConfigValues, FormConfigPayload>;
-}>();
-defineEmits<{
-  remove: [number];
 }>();
 
 const fieldTypes = Object.values(FormFieldType);
@@ -50,6 +50,9 @@ function addField(type: FormFieldType) {
       scaleMax: type === FormFieldType.Scale ? 5 : null,
       scaleMinLabel: null,
       scaleMaxLabel: null,
+      scaleTemplate: null,
+      numberMin: type === FormFieldType.Number ? 0 : null,
+      numberMax: type === FormFieldType.Number ? 100 : null,
       options: [],
     },
   ];
@@ -71,6 +74,7 @@ function changeFieldType(fieldIndex: number, type: FormFieldType) {
   const keepOptions
     = CHOICE_TYPES.includes(type) && CHOICE_TYPES.includes(current.type);
   const wasScale = current.type === FormFieldType.Scale;
+  const wasNumber = current.type === FormFieldType.Number;
 
   const next = [...fields.value];
   next[fieldIndex] = {
@@ -83,53 +87,68 @@ function changeFieldType(fieldIndex: number, type: FormFieldType) {
       type === FormFieldType.Scale ? (wasScale ? current.scaleMax : 5) : null,
     scaleMinLabel: type === FormFieldType.Scale ? current.scaleMinLabel : null,
     scaleMaxLabel: type === FormFieldType.Scale ? current.scaleMaxLabel : null,
+    scaleTemplate: type === FormFieldType.Scale ? current.scaleTemplate : null,
+    numberMin:
+      type === FormFieldType.Number ? (wasNumber ? current.numberMin : 0) : null,
+    numberMax:
+      type === FormFieldType.Number ? (wasNumber ? current.numberMax : 100) : null,
   };
   updateFields(next);
 }
+
+const fieldsGroupId = `form-page-${props.index}-fields`;
+const fieldsEl = ref<HTMLElement | null>(null);
+const { insertionIndex: fieldInsertionIndex } = useDropContainer<Field>(
+  fieldsEl,
+  {
+    groupId: fieldsGroupId,
+    containerId: 'fields',
+    axis: 'vertical',
+    onDrop: (result: DragDropResult<Field>) => {
+      if (!result.to) return;
+      const toIndex
+        = result.from.index < result.to.index
+          ? result.to.index - 1
+          : result.to.index;
+
+      const next = [...fields.value];
+      const selected
+        = selectedFieldIndex.value >= 0 ? next[selectedFieldIndex.value] : null;
+
+      const [moved] = next.splice(result.from.index, 1);
+      if (!moved) return;
+      next.splice(toIndex, 0, moved);
+
+      updateFields(next);
+      if (selected) selectedFieldIndex.value = next.indexOf(selected);
+    },
+  },
+);
 </script>
 
 <template>
   <div class="flex flex-col gap-3">
-    <div class="flex items-center gap-2">
-      <UiFormField
-        v-slot="{ componentField }"
-        :name="`pages[${index}].title.${lang}`"
-      >
-        <UiFormItem class="flex-1">
-          <UiFormControl>
-            <UiInput
-              v-bind="componentField"
-              :placeholder="$t('fields.form.page-title', { lang })"
-            />
-          </UiFormControl>
-        </UiFormItem>
-      </UiFormField>
-
-      <UiTooltip>
-        <UiTooltipTrigger as-child>
-          <UiButton
-            variant="softDestructive"
-            size="icon"
-            @click="() => $emit('remove', index)"
-          >
-            <Trash />
-          </UiButton>
-        </UiTooltipTrigger>
-        <UiTooltipContent>
-          <p>{{ $t("common.buttons.delete.default") }}</p>
-        </UiTooltipContent>
-      </UiTooltip>
-    </div>
+    <UiFormField
+      v-slot="{ componentField }"
+      :name="`pages[${index}].title.${lang}`"
+    >
+      <UiFormItem>
+        <UiFormLabel>{{ $t('fields.form.page-title', { lang }) }}</UiFormLabel>
+        <UiFormControl>
+          <UiInput v-bind="componentField" />
+        </UiFormControl>
+      </UiFormItem>
+    </UiFormField>
 
     <UiFormField
       v-slot="{ componentField }"
       :name="`pages[${index}].description.${lang}`"
     >
       <UiFormItem>
+        <UiFormLabel>{{ $t('fields.form.page-description', { lang }) }}</UiFormLabel>
         <UiFormControl>
           <UiTextarea
             v-bind="componentField"
-            :placeholder="$t('fields.form.page-description', { lang })"
             class="min-h-24 resize-none"
           />
         </UiFormControl>
@@ -139,95 +158,32 @@ function changeFieldType(fieldIndex: number, type: FormFieldType) {
     <UiSeparator />
 
     <div class="flex flex-col gap-3">
-      <UiCard
-        v-for="(field, fieldIndex) in fields"
-        :key="field.lineageId ?? `tmp_field_${fieldIndex}`"
-        class="py-0 gap-0"
+      <div
+        ref="fieldsEl"
+        class="flex flex-col gap-3"
       >
-        <UiCardHeader
-          class="p-4! flex flex-row items-center"
-          :class="{ 'bg-muted/50 border-b': selectedFieldIndex === fieldIndex }"
-          @click="
-            () =>
-              (selectedFieldIndex
-                = selectedFieldIndex === fieldIndex ? -1 : fieldIndex)
+        <FormFieldItem
+          v-for="(field, fieldIndex) in fields"
+          :key="field.lineageId ?? `tmp_field_${fieldIndex}`"
+          :page-index="index"
+          :field-index="fieldIndex"
+          :group-id="fieldsGroupId"
+          :show-placeholder-before="fieldInsertionIndex === fieldIndex"
+          :open="selectedFieldIndex === fieldIndex"
+          :lang="lang"
+          :form="form"
+          @update:open="
+            (value) => (selectedFieldIndex = value ? fieldIndex : -1)
           "
-        >
-          <GripVertical class="size-3.5 text-muted-foreground" />
-
-          <p class="text-sm text-muted-foreground font-medium">
-            {{
-              $t("common.labels.field", fieldIndex + 1, {
-                named: { index: fieldIndex + 1 },
-              })
-            }}
-          </p>
-
-          <p
-            v-if="field.label?.[lang]"
-            class="truncate"
-          >
-            {{ field.label[lang] }}
-          </p>
-
-          <UiFormField
-            v-slot="{ componentField }"
-            :name="`pages[${index}].fields[${fieldIndex}].type`"
-          >
-            <UiFormItem class="ml-auto">
-              <UiSelect
-                :model-value="componentField.modelValue"
-                @update:model-value="
-                  (value) => changeFieldType(fieldIndex, value as FormFieldType)
-                "
-              >
-                <UiFormControl>
-                  <UiSelectTrigger>
-                    <UiSelectValue />
-                  </UiSelectTrigger>
-                </UiFormControl>
-                <UiSelectContent align="end">
-                  <UiSelectItem
-                    v-for="type in fieldTypes"
-                    :key="type"
-                    :value="type"
-                  >
-                    {{ $t(`common.form-field-type.${type}`) }}
-                  </UiSelectItem>
-                </UiSelectContent>
-              </UiSelect>
-            </UiFormItem>
-          </UiFormField>
-        </UiCardHeader>
-
-        <template v-if="selectedFieldIndex === fieldIndex">
-          <FormFieldConfig
-            :page-index="index"
-            :field-index="fieldIndex"
-            :lang="lang"
-            :form="form"
-            @validate="() => (selectedFieldIndex = -1)"
-            @remove="removeField"
-          />
-
-          <UiCardFooter class="px-4 pb-4 justify-end">
-            <UiFormField
-              v-slot="{ componentField }"
-              :name="`pages[${index}].fields[${fieldIndex}].required`"
-            >
-              <UiFormItem class="space-y-0 flex items-center gap-2">
-                <UiFormLabel>{{ $t("fields.form.required") }}</UiFormLabel>
-                <UiFormControl>
-                  <UiSwitch
-                    :model-value="componentField.modelValue"
-                    @update:model-value="componentField['onUpdate:modelValue']"
-                  />
-                </UiFormControl>
-              </UiFormItem>
-            </UiFormField>
-          </UiCardFooter>
-        </template>
-      </UiCard>
+          @remove="removeField"
+          @change-type="(type) => changeFieldType(fieldIndex, type)"
+        />
+        <div
+          v-if="fieldInsertionIndex === fields.length"
+          data-dnd-ignore="true"
+          class="h-0.5 rounded-full bg-primary"
+        />
+      </div>
 
       <UiDropdownMenu>
         <UiDropdownMenuTrigger as-child>

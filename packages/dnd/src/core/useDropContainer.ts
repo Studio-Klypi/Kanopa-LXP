@@ -27,9 +27,38 @@ function childElements(container: HTMLElement): HTMLElement[] {
   );
 }
 
+/** A run of children sharing (roughly) the same top offset — one visual row
+ * of a wrapping grid. For a plain single-column/single-row list this is
+ * just one row containing everything. */
+interface Row {
+  top: number;
+  start: number;
+  end: number;
+}
+
+function rowsOf(children: HTMLElement[]): Row[] {
+  const rows: Row[] = [];
+  children.forEach((child, i) => {
+    const top = child.getBoundingClientRect().top;
+    const row = rows.find(r => Math.abs(r.top - top) < 1);
+    if (row) row.end = i;
+    else rows.push({ top, start: i, end: i });
+  });
+  return rows;
+}
+
 /** Compares a point against the midpoints of the container's current
  * children to find where it would land — this is what drives the live
- * placeholder position, and it's recomputed on every `onDrag` tick. */
+ * placeholder position, and it's recomputed on every `onDrag` tick.
+ *
+ * `horizontal` additionally copes with a *wrapping* row (a thumbnail grid,
+ * not just a single horizontal strip): children are grouped into rows by
+ * their top offset, the row under the point is picked first, and only then
+ * is the x position compared against that row's own children. Comparing x
+ * against every child regardless of row — the naive one-pass version this
+ * replaced — made the index jump to whatever the first row's column happened
+ * to line up with, landing the placeholder on a different row than the
+ * cursor. */
 function indexForPoint(
   container: HTMLElement,
   axis: Axis,
@@ -37,14 +66,30 @@ function indexForPoint(
   y: number,
 ): number {
   const children = childElements(container);
-  for (let i = 0; i < children.length; i++) {
-    const rect = children[i]!.getBoundingClientRect();
-    const mid
-      = axis === "horizontal" ? rect.left + rect.width / 2 : rect.top + rect.height / 2;
-    const pos = axis === "horizontal" ? x : y;
-    if (pos < mid) return i;
+  if (children.length === 0) return 0;
+
+  if (axis === "vertical") {
+    for (let i = 0; i < children.length; i++) {
+      const rect = children[i]!.getBoundingClientRect();
+      if (y < rect.top + rect.height / 2) return i;
+    }
+    return children.length;
   }
-  return children.length;
+
+  const rows = rowsOf(children);
+  const row
+    = rows.find((r) => {
+      const rect = children[r.start]!.getBoundingClientRect();
+      return y >= rect.top && y <= rect.top + rect.height;
+    })
+    ?? rows.reduce((closest, r) =>
+      Math.abs(r.top - y) < Math.abs(closest.top - y) ? r : closest);
+
+  for (let i = row.start; i <= row.end; i++) {
+    const rect = children[i]!.getBoundingClientRect();
+    if (x < rect.left + rect.width / 2) return i;
+  }
+  return row.end + 1;
 }
 
 /**

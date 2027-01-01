@@ -1,4 +1,6 @@
 import { draggable } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
+import { setCustomNativeDragPreview } from "@atlaskit/pragmatic-drag-and-drop/utils/set-custom-native-drag-preview";
+import { preserveOffsetOnSource } from "@atlaskit/pragmatic-drag-and-drop/utils/preserve-offset-on-source";
 import { ref, watchEffect, type Ref } from "vue";
 
 export interface UseDraggableOptions<T> {
@@ -16,9 +18,14 @@ export interface UseDraggableOptions<T> {
 
 /**
  * Makes an element draggable. On pointer-down past the browser's native drag
- * threshold, the element leaves the flow and follows the cursor — the
- * dragged visual itself (ghost/preview) is left entirely to the consumer's
- * own markup and CSS, this composable only tracks intent.
+ * threshold, the element leaves the flow and follows the cursor. The floating
+ * preview is a clone of the element itself (positioned to keep it under the
+ * same spot you grabbed) rather than the browser's automatic snapshot —
+ * on anything with an overflow-hidden/rounded/absolutely-positioned child
+ * (an image thumbnail, a handle badge), that automatic snapshot renders as a
+ * glitchy duplicate instead of a clean drag affordance. `isDragging` is still
+ * left for the consumer's own CSS to style the source element left behind
+ * (e.g. dimming it).
  */
 export function useDraggable<T>(
   el: Ref<HTMLElement | null>,
@@ -38,6 +45,23 @@ export function useDraggable<T>(
         source: options.source(),
         item: options.item(),
       }),
+      onGenerateDragPreview: ({ nativeSetDragImage, location }) => {
+        const rect = element.getBoundingClientRect();
+        setCustomNativeDragPreview({
+          nativeSetDragImage,
+          getOffset: preserveOffsetOnSource({
+            element,
+            input: location.initial.input,
+          }),
+          render: ({ container }) => {
+            const clone = element.cloneNode(true) as HTMLElement;
+            clone.style.width = `${rect.width}px`;
+            clone.style.height = `${rect.height}px`;
+            container.appendChild(clone);
+            return () => clone.remove();
+          },
+        });
+      },
       onDragStart: () => {
         isDragging.value = true;
       },
