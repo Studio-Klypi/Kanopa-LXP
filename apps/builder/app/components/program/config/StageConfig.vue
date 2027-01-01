@@ -1,11 +1,31 @@
 <script setup lang="ts">
 import type { Stage } from '@kanopa/types';
+import { useForm } from 'vee-validate';
 import ConditionsConfig from '~/components/program/entities/ConditionsConfig.vue';
 
 const stage = inject<Ref<Stage>>('stage')!;
 
 const store = useProgram();
 const { lang, loading, program } = storeToRefs(store);
+
+const form = useForm({
+  initialValues: {
+    required: stage.value.required,
+  },
+});
+
+const { status } = useAutosave(
+  () => form.values,
+  async values =>
+    store.updateStage(stage.value.id, {
+      title: stage.value.title,
+      description: stage.value.description,
+      required: values.required,
+    }),
+  {
+    validate: () => form.values,
+  },
+);
 
 async function handleDuplicate() {
   const created = await store.duplicateStage(stage.value.id);
@@ -39,7 +59,34 @@ async function handleDelete() {
       </p>
     </header>
 
+    <AutosaveError :status="status" />
+
     <main class="flex flex-col gap-4">
+      <UiFormField
+        v-slot="{ componentField }"
+        name="required"
+      >
+        <UiFormItem class="space-y-0 flex items-start justify-between">
+          <div class="flex flex-col">
+            <UiFormLabel>
+              {{ $t("program.stage.config.required.title") }}
+            </UiFormLabel>
+            <UiFormDescription>
+              {{ $t("program.stage.config.required.description") }}
+            </UiFormDescription>
+          </div>
+
+          <UiFormControl>
+            <UiSwitch
+              :model-value="componentField.modelValue"
+              @update:model-value="componentField['onUpdate:modelValue']"
+            />
+          </UiFormControl>
+        </UiFormItem>
+      </UiFormField>
+
+      <UiSeparator />
+
       <ConditionsConfig :stage-id="stage.id" />
     </main>
 

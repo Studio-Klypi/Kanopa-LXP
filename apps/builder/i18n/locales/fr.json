@@ -269,6 +269,12 @@
       "unlocking": {
         "title": "Déblocage"
       },
+      "config": {
+        "required": {
+          "title": "Obligatoire pour terminer le programme",
+          "description": "Un module facultatif peut être sauté sans bloquer la suite."
+        }
+      },
       "delete": {
         "title": "Supprimer le module",
         "description": "Supprimer le module supprimera également tous les contenus qu'il contient. Les résultats déjà construits sur une version publiée seront conservés."

@@ -348,6 +348,7 @@ export class BuilderService {
           data: {
             title: TranslationUtils.buildTranslation(dto.title),
             description: TranslationUtils.buildTranslation(dto.description ?? undefined),
+            ...(dto.required !== undefined ? { required: dto.required } : {}),
           },
           include: STAGE_INCLUDES,
         });
@@ -749,6 +750,7 @@ export class BuilderService {
           },
           data: {
             title: TranslationUtils.buildTranslation(dto.title),
+            ...(dto.required !== undefined ? { required: dto.required } : {}),
           },
           include: CONTENT_INCLUDES,
         });

@@ -15,6 +15,18 @@ const form = useForm({
   },
 });
 
+const { status } = useAutosave(
+  () => form.values,
+  async values =>
+    store.updateContent(stage.value.id, content.value.id, {
+      title: content.value.title,
+      required: values.required,
+    }),
+  {
+    validate: () => form.values,
+  },
+);
+
 async function handleDuplicate() {
   const created = await store.duplicateContent(stage.value.id, content.value.id);
   if (created)
@@ -51,6 +63,8 @@ async function handleDelete() {
         {{ stage.title[lang] }} • {{ content.title[lang] }}
       </p>
     </header>
+
+    <AutosaveError :status="status" />
 
     <main class="flex flex-col gap-4">
       <UiFormField

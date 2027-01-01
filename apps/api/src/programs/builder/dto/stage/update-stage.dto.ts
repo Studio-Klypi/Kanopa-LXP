@@ -1,5 +1,5 @@
 import type { Nullable, Translation } from '@kanopa/types';
-import { IsOptional } from 'class-validator';
+import { IsBoolean, IsOptional } from 'class-validator';
 import { IsTranslation } from '../../../../common/validators/is-translation.validator';
 import { MinLanguage } from '../../../../common/validators/min-language.validator';
 import { ApiProperty } from '@nestjs/swagger';
@@ -15,4 +15,9 @@ export class UpdateStageDto {
   @IsTranslation()
   @ApiProperty({ type: TranslationDto, nullable: true, required: false })
   description?: Nullable<Translation>;
+
+  @IsOptional()
+  @IsBoolean()
+  @ApiProperty({ required: false })
+  required?: boolean;
 }
