@@ -121,7 +121,12 @@ const { insertionIndex: contentInsertionIndex } = useDropContainer<Content>(
           <p class="text-sm flex-1 truncate">
             {{ stage.title[lang] || "??" }}
           </p>
-          <p class="text-xs text-muted-foreground leading-none">Libre</p>
+          <p
+            v-if="isFilled(stage.description?.[lang])"
+            class="text-xs text-muted-foreground leading-none truncate"
+          >
+            {{ stage.description[lang] }}
+          </p>
         </div>
 
         <UiPopover v-if="conditions.length">
